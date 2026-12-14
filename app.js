@@ -153,7 +153,7 @@ function exportChoices(){
 const page=()=>location.hash.slice(1).split('?')[0]||'home';
 function route(navigate=true){
   const params=new URLSearchParams(location.hash.split('?')[1]);
-  const pages=['home','scores','account','guide','settings','export','player','about','competitions'];
+  const pages=['home','scores','account','guide','settings','export','player','about','competitions','friends'];
   const active=pages.includes(page())?page():'home';
   for(const id of pages)el(id).hidden=id!==active;
   document.querySelectorAll('nav a').forEach(a=>{
@@ -164,11 +164,9 @@ function route(navigate=true){
     current=params.get('board');
     el('search').value=el('findCountry').value=el('findPlayer').value='';
   }
-  if(active==='player'){
-    const name=params.get('player');
-    el('profile').textContent=name;
-    grid('bests',scores.filter(r=>r.player===name),{Table:r=>link(label(r),tableLink(r).hash.slice(1)),Score:points});
-  }
+  if(active==='player')showPlayer(params.get('player'));
+  if(active==='friends')showFriends();
+  if(active==='competitions')loadEvents();
   if(active==='scores')filter();
   if(active==='competitions')contestChoices();
   if(active==='export')exportChoices();
@@ -185,6 +183,7 @@ async function personal(){
 function signedIn(request,handle){
   session++;
   accountRequest=request;
+  resetCommunity();
   el('personal').hidden=!request;
   el('mine').replaceChildren();
   el('identity').textContent=handle||'';
@@ -192,6 +191,7 @@ function signedIn(request,handle){
   for(const node of document.querySelectorAll('.guest,.owner'))node.hidden=node.classList.contains('guest')?!!handle:!handle;
   exportChoices();
   personal();
+  route(false);
 }
 async function load(){
   const id=++loading;
@@ -276,6 +276,146 @@ el('reload').onclick=load;
 const old=new URLSearchParams(location.search);
 if(old.has('player')||old.has('board'))history.replaceState(null,'',location.pathname+'#'+(old.has('player')?'player':'scores')+'?'+old);
 window.onhashchange=()=>{route();window.scrollTo(0,0);};
+let friendships=[],eventsList=[],friendSerial=0,eventSerial=0,scoreSerial=0;
+const me=()=>el('identity').textContent;
+const profileLink=name=>link(name,'player?player='+encodeURIComponent(name));
+function resetCommunity(){
+  friendSerial++;
+  eventSerial++;
+  friendships=[];
+  for(const id of ['audit','adminNote','friendList','friendNote','myProfile','friendRanks','inviteNote'])el(id).replaceChildren();
+  for(const id of ['moderate','createEvent','addFriend'])el(id).reset();
+  el('subject').disabled=false;
+  el('manager').hidden=true;
+  el('manager').open=false;
+}
+function showPlayer(name){
+  const bests=scores.filter(r=>r.player===name);
+  const count=new Set(bests.map(r=>r.table)).size;
+  const wins=bests.filter(r=>r.rank===1).length;
+  if(el('profile').textContent!==name)el('inviteNote').textContent='';
+  el('profile').textContent=name;
+  el('playerBio').textContent=[bests[0]?.country?countryName(bests[0]):'',count+' tables',wins+' first places'].filter(Boolean).join(' · ');
+  el('invite').hidden=!me()||name===me()||!bests.length;
+  el('invite').onclick=()=>changeFriend(name,'request','inviteNote');
+  const awards=el('awards');
+  awards.replaceChildren();
+  for(const [title,earned,description] of [
+    ['First game',count>0,'Submit a score'],['Explorer',count>=5,'Play five different tables'],
+    ['Table leader',wins>0,'Hold first place'],['Triple crown',wins>=3,'Lead three variants'],
+    ['Million club',bests.some(r=>BigInt(r.score)>=1000000n),'Score one million']]){
+    const badge=document.createElement('article');
+    badge.classList.toggle('earned',earned);
+    const h=document.createElement('h3');
+    h.textContent=(earned?'★ ':'☆ ')+title;
+    badge.append(h,description);
+    awards.append(badge);
+  }
+  grid('bests',bests,{Table:r=>link(label(r),tableLink(r).hash.slice(1)),Rank:columns.Rank,Date:date,Score:points});
+}
+function compareFriends(){
+  const handles=new Set([me(),...friendships.filter(f=>f.status==='friends').map(f=>f.player)]);
+  const rows=scores.filter(r=>variant(r)===el('friendBoard').value&&handles.has(r.player));
+  grid('friendRanks',ranked(rows),columns,'No scores in your group for this table.');
+}
+el('friendBoard').onchange=compareFriends;
+async function showFriends(){
+  const serial=++friendSerial;
+  if(!me())return;
+  el('myProfile').replaceChildren('My profile · ',profileLink(me()));
+  try{
+    const data=await accountRequest('/friends');
+    if(serial!==friendSerial)return;
+    friendships=data;
+    const list=el('friendList');
+    list.replaceChildren();
+    for(const item of data){
+      const row=document.createElement('div');
+      row.className='relationship';
+      row.append(profileLink(item.player),{friends:'Friends',sent:'Pending',received:'Incoming request'}[item.status]);
+      function action(label,kind){
+        const button=document.createElement('button');
+        button.textContent=label;
+        button.onclick=()=>changeFriend(item.player,kind,'friendNote');
+        row.append(button);
+      }
+      if(item.status==='received')action('Accept','accept');
+      action({received:'Decline',sent:'Withdraw',friends:'Remove'}[item.status],'remove');
+      list.append(row);
+    }
+    if(!data.length)list.textContent='No requests or friends yet.';
+    options('friendBoard',boards.map(r=>[label(r),variant(r)]));
+    compareFriends();
+  }catch{if(serial===friendSerial)el('friendNote').textContent='Friends unavailable. Check the API update and your account.';}
+}
+async function changeFriend(player,action,target){
+  const id=session;
+  try{
+    await accountRequest('/friends','POST',{player,action});
+    if(id!==session)return;
+    el(target).textContent={request:'Request sent.',accept:'Friend added.',remove:'Connection removed.'}[action];
+    if(page()==='friends')showFriends();
+  }catch{if(id===session)el(target).textContent='Check the public handle and existing requests.';}
+}
+el('addFriend').onsubmit=e=>{e.preventDefault();changeFriend(el('otherPlayer').value.trim(),'request','friendNote');};
+async function showEvent(){
+  const serial=++scoreSerial;
+  const event=eventsList.find(x=>x.id===el('eventList').value);
+  el('eventScores').replaceChildren();
+  if(!event){el('eventInfo').textContent='No scheduled tournaments yet.';return;}
+  const state=event.cancelled?'Cancelled':Date.now()<Date.parse(event.start)?'Upcoming':Date.now()>=Date.parse(event.end)?'Ended':'Live';
+  el('eventInfo').textContent=[state,label(event),new Date(event.start).toUTCString()+' – '+new Date(event.end).toUTCString()].join(' · ');
+  if(event.cancelled)return;
+  try{
+    const rows=await get('events/'+event.id);
+    if(serial===scoreSerial)grid('eventScores',ranked(rows),columns,'No qualifying scores yet.');
+  }catch{if(serial===scoreSerial)el('eventScores').textContent='Could not retrieve results.';}
+}
+el('eventList').onchange=showEvent;
+async function loadEvents(selectName){
+  const seq=++eventSerial;
+  try{
+    const data=await get('events');
+    if(seq!==eventSerial)return;
+    eventsList=data;
+    options('eventList',data.map(e=>[e.name+(e.cancelled?' (cancelled)':''),e.id]),data.find(e=>e.name===selectName)?.id);
+    showEvent();
+    if(!me())return;
+    const access=await accountRequest('/management');
+    if(seq!==eventSerial)return;
+    el('manager').hidden=!access.admin;
+    if(!access.admin)return;
+    options('eventBoard',boards.map(r=>[label(r),variant(r)]));
+    grid('audit',access.audit,{Tournament:r=>data.find(e=>e.id===r.eventId)?.name||'—',Player:r=>r.player||'—',
+      Decision:r=>r.action,Reason:r=>r.reason,Date:r=>date({received:r.recorded})},'No decisions yet.');
+  }catch{if(seq===eventSerial)el('eventInfo').textContent='Tournament service unavailable.';}
+}
+async function manage(path,body){
+  const id=session;
+  try{
+    await accountRequest(path,'POST',body);
+    if(id!==session)return;
+    el('adminNote').textContent='Saved.';
+    el('reason').value='';
+    await loadEvents(body.name);
+  }catch{if(id===session)el('adminNote').textContent='Could not save. Check permissions, event dates and player eligibility.';}
+}
+el('createEvent').onsubmit=e=>{
+  e.preventDefault();
+  const row=boards.find(r=>variant(r)===el('eventBoard').value);
+  if(!row)return;
+  manage('/events',{name:el('eventTitle').value,table:row.table,version:row.version,rules:row.rules,
+    start:el('eventStart').value+'Z',end:el('eventEnd').value+'Z'});
+};
+el('decision').onchange=()=>el('subject').disabled=el('decision').value==='cancel';
+el('moderate').onsubmit=e=>{
+  e.preventDefault();
+  const event=eventsList.find(x=>x.id===el('eventList').value);
+  if(!event||event.cancelled)return;
+  const action=el('decision').value,player=action==='cancel'?'':el('subject').value.trim();
+  if(confirm(action.toUpperCase()+' '+player+' in '+event.name+'?'))manage('/moderate',{event:event.id,action,player,reason:el('reason').value});
+};
+
 let timer;
 function schedule(){
   clearInterval(timer);

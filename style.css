@@ -85,3 +85,13 @@ summary:hover,details[open] summary{color:var(--gold)}
 #guide code{color:var(--paper)}
 #windowLabel{color:var(--gold)}
 @media(min-width:901px){nav{max-height:100vh;overflow:auto}}
+.badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.badges article{padding:16px;color:#b0bfd6}
+.badges .earned{border-color:var(--gold);color:var(--paper)}
+.earned h3{color:var(--gold)}
+.relationship,#addFriend{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:15px 0;border-bottom:1px solid var(--line)}
+.relationship button,#addFriend button{margin:0}
+#addFriend{align-items:flex-end}
+#manager input{margin:6px 0 12px;max-width:100%}
+#manager td{overflow-wrap:anywhere}
+#inviteNote,#friendNote,#adminNote{color:var(--gold)}

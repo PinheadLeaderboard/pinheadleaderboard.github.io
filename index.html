@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="style.css">
 <header><nav><a class="logo" href="#home">PIN<span>HEAD</span></a>
 <a href="#home">Latest scores</a><a href="#scores">Find scores</a>
-<a href="#competitions">Competitions</a><a href="#account">My cabinets</a><a href="#export">Export scores</a>
+<a href="#friends">Friends</a><a href="#competitions">Competitions</a><a href="#account">My cabinets</a><a href="#export">Export scores</a>
 <a href="#settings">Settings</a><a href="#guide">Setup guide</a>
 <a href="#about">About</a></nav></header>
 <main>
@@ -33,7 +33,18 @@
 <select id="board" aria-label="Matching tables"></select>
 <h3 id="selected"></h3><div id="standings"></div>
 <h2>Mode high scores</h2><div id="modes"></div></section>
-<section hidden id="player"><b>PLAYER PROFILE</b><h2 id="profile"></h2><div id="bests"></div></section>
+<section hidden id="player"><b>PLAYER PROFILE</b><h2 id="profile"></h2>
+<p id="playerBio"></p><button hidden id="invite">Add friend</button><p id="inviteNote" role="status"></p>
+<h3>Achievements</h3><div class="badges" id="awards"></div>
+<p class="note">Badges reflect current public standings. They change when rankings or scores change.</p>
+<h3>Personal bests</h3><div id="bests"></div></section>
+<section hidden id="friends"><b>PLAYER NETWORK</b><h2>Friends</h2>
+<p class="guest"><a href="#account">Sign in and pair your cabinet</a> to send and accept requests.</p>
+<div class="owner" hidden><div id="myProfile"></div>
+<form id="addFriend"><label>Public player handle<input id="otherPlayer" required maxlength="16" pattern="[a-zA-Z0-9_]{3,16}"></label><button class="go">Send request</button></form>
+<p id="friendNote" role="status"></p><div id="friendList"></div>
+<h3>Friends’ standings</h3><select id="friendBoard" aria-label="Friends' table"></select>
+<div id="friendRanks"></div></div></section>
 <section hidden id="export"><b>CSV DOWNLOADS</b><h2>Export scores</h2><p id="apiWarning" hidden>The current server does not provide dates or game mode details for public bests. These columns may be blank until the API is updated.</p>
 <article><h3>My games</h3>
 <p class="guest"><a href="#account">Sign in and pair a cabinet</a> for your full history, including lower scores.</p>
@@ -59,7 +70,26 @@
 <p>Register with your email and confirm it before signing in. Your email stays private. Pairing and score uploads are optional.</p><form id="login"><label>Email<input required type="email" autocomplete="username" id="email"></label><label>Password<input type="password" required minlength="8" autocomplete="current-password" id="password"></label><div><button class="go">Sign in</button> <button value="signup">Register</button></div></form>
 <div id="member" hidden><button id="logout">Sign out</button><form id="claim"><label>Public handle<input id="handle" pattern="[A-Za-z0-9_]{3,16}" required maxlength="16"></label><label>8-digit cabinet code<input id="code" required inputmode="numeric" pattern="[0-9]{8}" maxlength="8"></label><button class="go">Pair cabinet</button></form><p>After pairing you can optionally share your country in Settings. Only pair a code shown on your own cabinet. Your handle, recent scores, submission times and best scores will be public when you enable uploads.</p><div id="devices"></div></div><p id="notice" role="status"></p></section>
 <section id="competitions" hidden>
-<b>OPEN PILOT</b><h2>Competitions</h2>
+<b>OPEN PILOT</b><h2>Competitions</h2><h3>Scheduled tournaments</h3>
+<select id="eventList" aria-label="Scheduled tournaments"></select>
+<p id="eventInfo" role="status"></p><div id="eventScores"></div>
+<details hidden id="manager"><summary>Manage tournaments</summary>
+<form id="createEvent">
+<label>Name<input required minlength="3" maxlength="80" id="eventTitle"></label>
+<label>Table and rules<select required id="eventBoard"></select></label>
+<div class="filters"><label>Starts (UTC)<input required type="datetime-local" id="eventStart"></label>
+<label>Ends (UTC)<input required type="datetime-local" id="eventEnd"></label></div>
+<button class="go">Create tournament</button></form>
+<h3>Moderate selected tournament</h3>
+<p>Exclusion removes all of a player's scores from this event only. Cancellation is permanent.</p>
+<form id="moderate">
+<label>Decision<select id="decision"><option value="exclude">Exclude player</option><option value="reinstate">Reinstate player</option><option value="cancel">Cancel tournament</option></select></label>
+<label>Player handle<input id="subject" required maxlength="16"></label>
+<label>Private reason<input required minlength="3" id="reason" maxlength="240"></label><button>Apply decision</button>
+</form><p role="status" id="adminNote"></p><h3>Recent decisions</h3><div id="audit"></div>
+</details>
+<h3>Weekly and monthly rankings</h3>
+
 <p>Play any supported table with automatic P1 uploads enabled. Your best submission this period counts, even if you have a higher all-time score.</p>
 <div class="filters">
 <label>Period<select id="period"><option value="week">This week</option><option value="month">This month</option></select></label>
@@ -89,7 +119,7 @@
 <li>Open a supported table. Wait for attract mode, play through game over and let the final score settle. Compare it with Game history. Score capture requires no table edits.</li>
 </ol></details>
 <details><summary>3 · Add the optional in-game display</summary><ol>
-<li>Open a backup copy with the game stopped. Add a visible 16:9 rectangular flasher named <code>PinheadFlasher</code>. Position it facing the player. Height, position and rotation depend on the table.</li>
+<li>For automatic setup, close VPX and use Settings &amp; diagnostics → Install or restore flasher in Pinhead. Choose a separate copy or Back up and replace. For manual setup, open a backup copy with the game stopped. Add a visible 16:9 rectangular flasher named <code>PinheadFlasher</code>. Position it facing the player. Height, position and rotation depend on the table.</li>
 <li>Use ordinary <strong>Flasher</strong> mode and Wrap alignment. Leave images A and B, lightmap and state blank. Turn additive blend and the timer off. Keep the backbox DMD and PINemHi objects unchanged.</li>
 <li>Save the copy. In Pinhead, open Settings &amp; diagnostics, enable <strong>Show PinheadFlasher</strong>, select pages and style, then save. Wait for confirmation before launching the table.</li>
 <li>Check that the leaderboard and original DMD work independently. Stop play before changing visibility. Live visibility changes can crash VPX.</li>
