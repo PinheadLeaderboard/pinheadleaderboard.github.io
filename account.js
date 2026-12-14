@@ -1,6 +1,6 @@
 // Configure only the public URL and publishable key. No server secrets.
-const authOrigin = '';
-const publicKey = '';
+const authOrigin = 'https://faqgwzeflcxhiforkela.supabase.co';
+const publicKey = 'sb_publishable_hMZuaDY4q0wQ5Pp5efkaSw__e3bCUAx';
 if (api && authOrigin && publicKey.startsWith('sb_publishable_')) {
   el('accountLink').hidden = el('account').hidden = false;
   let token;
