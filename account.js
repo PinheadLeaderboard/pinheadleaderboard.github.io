@@ -3,7 +3,31 @@ const authOrigin = 'https://faqgwzeflcxhiforkela.supabase.co';
 const publicKey = 'sb_publishable_hMZuaDY4q0wQ5Pp5efkaSw__e3bCUAx';
 if (api && authOrigin && publicKey.startsWith('sb_publishable_')) {
 
-  let token;
+  let token,renewal,timer,persist=false,generation=0;
+  const key='pinhead-refresh';
+  function remember(result){
+    token=result.access_token;
+    renewal=result.refresh_token;
+    try{
+      if(persist&&renewal)localStorage.setItem(key,renewal);
+      else localStorage.removeItem(key);
+    }catch{persist=false;}
+    clearTimeout(timer);
+    if(renewal)timer=setTimeout(renew,Math.max(10,(result.expires_in||3600)-90)*1000);
+  }
+  async function renew(){
+    const id=generation,restore=!token;
+    try{
+      const response=await fetch(authOrigin+'/auth/v1/token?grant_type=refresh_token',{
+        method:'POST',headers:{apikey:publicKey,'Content-Type':'application/json'},
+        body:JSON.stringify({refresh_token:renewal}),redirect:'error'});
+      const data=await response.json();
+      if(id!==generation)return;
+      if(!response.ok||!data.access_token){signOut();notice('Please sign in again.');return;}
+      remember(data);
+      if(restore)await refresh();
+    }catch{if(id===generation){notice('Could not renew session. Check your connection.');timer=setTimeout(renew,30000);}}
+  }
   const notice = text => el('notice').textContent = text;
   // Discard confirmation tokens immediately. This pilot requires a fresh sign-in.
   const callback = new URLSearchParams(location.hash.slice(1));
@@ -13,7 +37,11 @@ if (api && authOrigin && publicKey.startsWith('sb_publishable_')) {
     route();
   }
   const signOut = () => {
-    token = null;
+    generation++;
+    clearTimeout(timer);
+    token=renewal=null;
+    persist=false;
+    try{localStorage.removeItem(key);}catch{}
     signedIn(null);
     el('member').hidden = true;
     el('login').hidden = false;
@@ -62,11 +90,12 @@ if (api && authOrigin && publicKey.startsWith('sb_publishable_')) {
     try { await account('/scores','DELETE'); el('result').textContent='Online scores deleted.'; el('mine').replaceChildren(); await load(); }
     catch(e){el('result').textContent=e.message;}
   };
-  el('logout').onclick=async()=>{
+  el('logout').onclick=el('everywhere').onclick=async e=>{
+    const scope=e.currentTarget.id==='logout'?'local':'global';
     const current=token;
     signOut();
     try {
-      const res=await fetch(authOrigin+'/auth/v1/logout?scope=local',{method:'POST',redirect:'error',
+      const res=await fetch(authOrigin+'/auth/v1/logout?scope='+scope,{method:'POST',redirect:'error',
         headers:{apikey:publicKey,Authorization:'Bearer '+current}});
       if(!res.ok) throw Error();
     } catch { notice('Signed out locally. Could not confirm server sign-out.'); }
@@ -84,9 +113,11 @@ if (api && authOrigin && publicKey.startsWith('sb_publishable_')) {
       const result=await response.json();
       if(signup && !result.access_token) return notice('Check your email to confirm registration, then sign in.');
       if(!result.access_token) throw Error('Sign-in failed.');
-      token=result.access_token;
+      generation++;
+      persist=el('stay').checked;
+      remember(result);
       await refresh();
-      notice('Signed in for this page session.');
+      notice(persist?'Signed in on this device.':'Signed in for this page session.');
     } catch(e){notice(e.message);}
   };
   el('claim').onsubmit=async event=>{
@@ -98,4 +129,13 @@ if (api && authOrigin && publicKey.startsWith('sb_publishable_')) {
       notice('Paired. Confirm the handle and enable automatic P1 uploads in the desktop app.');
     } catch(e){notice(e.message);}
   };
+  try{
+    renewal=localStorage.getItem(key);
+    if(renewal){persist=true;renew();}
+  }catch{}
+  addEventListener('storage',e=>{
+    if(e.key!==key||!persist)return;
+    if(!e.newValue)signOut();
+    else renewal=e.newValue;
+  });
 }

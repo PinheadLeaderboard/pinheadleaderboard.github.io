@@ -9,7 +9,7 @@
 <header><nav><a class="logo" href="#home">PIN<span>HEAD</span></a>
 <a href="#home">Latest scores</a><a href="#scores">Find scores</a>
 <a href="#friends">Friends</a><a href="#competitions">Competitions</a><a href="#account">My cabinets</a><a href="#export">Export scores</a>
-<a href="#settings">Settings</a><a href="#guide">Setup guide</a>
+<a href="#settings">Settings</a><a href="#downloads">Downloads</a><a href="#guide">Help &amp; Guides</a>
 <a href="#about">About</a></nav></header>
 <main>
 <div class="tools"><span id="status" role="status">Loading scores…</span><button id="reload">↻ Refresh</button></div>
@@ -38,27 +38,21 @@
 <h3>Achievements</h3><div class="badges" id="awards"></div>
 <p class="note">Badges reflect current public standings. They change when rankings or scores change.</p>
 <h3>Personal bests</h3><div id="bests"></div></section>
-<section hidden id="friends"><b>PLAYER NETWORK</b><h2>Friends</h2>
+<section hidden id="friends"><b>PLAYER NETWORK</b><h2>Friends</h2><p>Enter another paired player’s handle. They must accept your request in Friends before your shared rankings appear.</p>
 <p class="guest"><a href="#account">Sign in and pair your cabinet</a> to send and accept requests.</p>
 <div class="owner" hidden><div id="myProfile"></div>
 <form id="addFriend"><label>Public player handle<input id="otherPlayer" required maxlength="16" pattern="[a-zA-Z0-9_]{3,16}"></label><button class="go">Send request</button></form>
 <p id="friendNote" role="status"></p><div id="friendList"></div>
 <h3>Friends’ standings</h3><select id="friendBoard" aria-label="Friends' table"></select>
 <div id="friendRanks"></div></div></section>
-<section hidden id="export"><b>CSV DOWNLOADS</b><h2>Export scores</h2><p id="apiWarning" hidden>The current server does not provide dates or game mode details for public bests. These columns may be blank until the API is updated.</p>
+<section hidden id="export"><b>CSV DOWNLOADS</b><h2>Export scores</h2><p id="apiWarning" hidden>Some older games do not include dates or mode details. These columns may be blank until the API is updated.</p>
 <article><h3>My games</h3>
 <p class="guest"><a href="#account">Sign in and pair a cabinet</a> for your full history, including lower scores.</p>
-<div class="owner" hidden><label>My tables<select id="myTable"></select></label><button class="go" id="allCsv">Download my games</button></div></article>
-<article><h3>Player bests</h3><p>One high score per table version, with the modes shared for that game.</p>
-<label>Player handle<input type="search" id="playerFilter" placeholder="Find a player"></label>
-<select id="exportPlayer" aria-label="Matching players"></select><button id="playerCsv" disabled>Download player bests</button></article>
-<article><h3>Table and mode rankings</h3><label>Table or ROM<input type="search" id="exportSearch" placeholder="Find a table"></label>
-<select id="exportBoard" aria-label="Export table"></select>
-<button id="publicCsv" disabled>Download table and modes</button></article>
-<p>Dates are in UTC. Mode points are included when shared by the cabinet.</p>
+<div class="owner" hidden><label>My tables<select id="myTable"></select></label><button class="go" id="allCsv">Download my games</button> <button id="bestCsv">My personal bests</button> <button id="modeCsv">My mode history</button></div></article>
+<p>Only your own scores can be exported. Dates use your regional settings. Older games may only have a submission date. Enable mode sharing in the desktop app for supported tables.</p>
 <p id="feedback" role="status"></p></section>
 <section hidden id="settings"><b>PLAYER ACCOUNT</b><h2>Settings</h2>
-<article><h3>On this browser</h3><label>Display dates<select id="clock"><option value="local">Local time</option><option value="utc">UTC</option></select></label>
+<article><h3>On this browser</h3><p>Dates follow your regional settings.</p>
 <label>Automatic refresh<select id="interval"><option value="30">Every 30 seconds</option><option value="60">Every minute</option><option value="0">Manual only</option></select></label></article>
 <p class="guest"><a href="#account">Sign in and pair a cabinet</a> to manage online scores.</p>
 <div class="owner" hidden><h3 id="identity"></h3><label>Public country<select id="country"></select></label>
@@ -67,18 +61,18 @@
 <article><h3>Delete online scores</h3><p>This permanently removes your games and mode scores across all tables. Local history stays intact. Disconnect first to stop future uploads.</p><button id="erase">Delete all my online scores</button></article></div>
 <p id="result" role="status"></p></section>
 <section id="account" hidden><b>PLAYER ACCOUNT</b><h2>My cabinets</h2><p>In your Pinhead desktop app, open Online and enter this API address</p><p><code style="overflow-wrap:anywhere">https://pinhead-leaderboard-api.onrender.com</code></p>
-<p>Register with your email and confirm it before signing in. Your email stays private. Pairing and score uploads are optional.</p><form id="login"><label>Email<input required type="email" autocomplete="username" id="email"></label><label>Password<input type="password" required minlength="8" autocomplete="current-password" id="password"></label><div><button class="go">Sign in</button> <button value="signup">Register</button></div></form>
-<div id="member" hidden><button id="logout">Sign out</button><form id="claim"><label>Public handle<input id="handle" pattern="[A-Za-z0-9_]{3,16}" required maxlength="16"></label><label>8-digit cabinet code<input id="code" required inputmode="numeric" pattern="[0-9]{8}" maxlength="8"></label><button class="go">Pair cabinet</button></form><p>After pairing you can optionally share your country in Settings. Only pair a code shown on your own cabinet. Your handle, recent scores, submission times and best scores will be public when you enable uploads.</p><div id="devices"></div></div><p id="notice" role="status"></p></section>
+<p>Register with your email and confirm it before signing in. Your email stays private. Pairing and score uploads are optional.</p><form id="login"><label>Email<input required type="email" autocomplete="username" id="email"></label><label>Password<input type="password" required minlength="8" autocomplete="current-password" id="password"></label><label><input type="checkbox" id="stay"> Stay signed in on this trusted device</label><div><button class="go">Sign in</button> <button value="signup">Register</button></div></form>
+<div id="member" hidden><button id="logout">Sign out</button> <button id="everywhere">Sign out everywhere</button><form id="claim"><label>Public handle<input id="handle" pattern="[A-Za-z0-9_]{3,16}" required maxlength="16"></label><label>8-digit cabinet code<input id="code" required inputmode="numeric" pattern="[0-9]{8}" maxlength="8"></label><button class="go">Pair cabinet</button></form><p>After pairing you can optionally share your country in Settings. Only pair a code shown on your own cabinet. Your handle, recent scores, submission times and best scores will be public when you enable uploads.</p><div id="devices"></div></div><p id="notice" role="status"></p></section>
 <section id="competitions" hidden>
-<b>OPEN PILOT</b><h2>Competitions</h2><h3>Scheduled tournaments</h3>
+<b>OPEN PILOT</b><h2>Competitions</h2><p>Weekly and monthly standings are automatic. Only designated administrators can schedule tournaments or manage awards.</p><h3>Scheduled tournaments</h3>
 <select id="eventList" aria-label="Scheduled tournaments"></select>
 <p id="eventInfo" role="status"></p><div id="eventScores"></div>
-<details hidden id="manager"><summary>Manage tournaments</summary>
+<details hidden id="manager"><summary>Manage tournaments and awards</summary><form id="grant"><label>Early player handle<input id="ogPlayer" required maxlength="16" pattern="[A-Za-z0-9_]{3,16}"></label><button value="give">Award OG</button><button value="remove">Remove OG</button></form>
 <form id="createEvent">
 <label>Name<input required minlength="3" maxlength="80" id="eventTitle"></label>
 <label>Table and rules<select required id="eventBoard"></select></label>
-<div class="filters"><label>Starts (UTC)<input required type="datetime-local" id="eventStart"></label>
-<label>Ends (UTC)<input required type="datetime-local" id="eventEnd"></label></div>
+<div class="filters"><label>Starts (local time)<input required type="datetime-local" id="eventStart"></label>
+<label>Ends (local time)<input required type="datetime-local" id="eventEnd"></label></div>
 <button class="go">Create tournament</button></form>
 <h3>Moderate selected tournament</h3>
 <p>Exclusion removes all of a player's scores from this event only. Cancellation is permanent.</p>
@@ -104,16 +98,21 @@
 <p>Each table version and ruleset has separate standings. Ties share a rank. Choose a country for local ranks based on players’ current public country. Set yours in <a href="#settings">Settings</a>. Private profiles still compete worldwide.</p>
 <p>This pilot uses unverified submissions. There are no prizes or permanent results.</p></details>
 </section>
-<section hidden id="guide"><b>GET STARTED</b><h2>How to set up Pinhead</h2>
+<section hidden id="downloads"><b>WINDOWS X64 · UNSIGNED PILOT</b><h2>Downloads</h2>
+<article><h3>Pinhead Leaderboard 0.8.3</h3><p>Includes the desktop app and Pinhead Probe 0.8.1 for VPX 10.9 x64. Extract the whole ZIP, then open Settings &amp; diagnostics → Probe installer.</p>
+<a class="go" href="https://github.com/PinheadLeaderboard/pinheadleaderboard.github.io/releases/download/v0.8.3/PinheadLeaderboard-win-x64.zip">Download Windows bundle</a></article>
+<p>Already have the app? <a href="https://github.com/PinheadLeaderboard/pinheadleaderboard.github.io/releases/download/v0.8.3/Pinhead-Probe-x64.zip">Download Probe only</a> · <a href="https://github.com/PinheadLeaderboard/pinheadleaderboard.github.io/releases/download/v0.8.3/SHA256SUMS.txt">SHA-256 checksums</a></p>
+<p>These pilot files are unsigned. Verify the checksum before running. <a href="#guide">Installation help</a></p></section>
+<section hidden id="guide"><b>GET STARTED</b><h2>Help &amp; Guides</h2><details><summary>Achievements and how to earn them</summary><ul id="badgeHelp"></ul><p>First places include ties. God Mode requires a verified mode list for the exact table and rules, plus mode sharing. Tables without a verified list cannot qualify.</p></details>
 <p>For Windows x64 and compatible VPX 10.9 x64 builds. Local scorekeeping works offline without an account or a flasher.</p>
 <details open><summary>1 · Install the local leaderboard</summary><ol>
 <li>Close VPX and Pinhead. If upgrading, back up the current plugin and your local data folder first.</li>
-<li>Get the Windows and Probe ZIPs from your pilot build. Extract any inner ZIPs too. Keep the server package off the cabinet.</li>
+<li>Get the <a href="#downloads">Windows bundle</a>.</li>
 <li>Extract all of <code>PinheadLeaderboard-win-x64.zip</code> to a writable folder under Documents. Keep the DLLs and subfolders together.</li>
 <li>Run <code>PinheadLeaderboard.exe</code>. Choose <strong>Open test profile</strong>, then <strong>Submit sample score</strong>. Check Game history for 12,345,678. Select <strong>Return to local history</strong> before playing.</li>
 </ol></details>
 <details><summary>2 · Install Pinhead Probe in VPX</summary><ol>
-<li>With VPX closed, extract <code>Pinhead-Probe-x64.zip</code>. Copy the entire <code>PinheadProbe</code> folder into the plugins folder of the VPX installation you actually launch.</li>
+<li>With VPX closed, open Settings &amp; diagnostics → Probe installer. Choose the VPX folder and confirm installation. For manual installation instead, extract <code>Pinhead-Probe-x64.zip</code>. Copy the entire <code>PinheadProbe</code> folder into the plugins folder of the VPX installation you actually launch.</li>
 <li>Check that <code>plugins\PinheadProbe\plugin.cfg</code> and the plugin DLL are together. Avoid an extra nested PinheadProbe folder.</li>
 <li>Enable Pinhead Probe in VPX’s plugin settings and restart VPX. Leave the leaderboard running in Local history.</li>
 <li>Open a supported table. Wait for attract mode, play through game over and let the final score settle. Compare it with Game history. Score capture requires no table edits.</li>
@@ -127,7 +126,7 @@
 <details><summary>4 · Pair a cabinet for online play</summary><ol>
 <li>Register in <a href="#account">My cabinets</a>, confirm your email and sign in. Copy the API address into Online in the desktop app.</li>
 <li>Select Get pairing code and enter the eight digits with your chosen handle on the website. Verify the handle on the cabinet and enable automatic P1 uploads.</li>
-<li>Every new completed P1 score can appear publicly, including low scores. Other slots stay local. Disconnect before a guest plays P1. Mode sharing is optional each session.</li>
+<li>Every new completed P1 score can appear publicly, including low scores. Other slots stay local. Disconnect before a guest plays P1. Mode sharing is optional. Desktop 0.8.3 remembers it per paired cabinet. Uploaded games include play time and available ball counts for your private export.</li>
 </ol></details>
 <details><summary>5 · Add Pinhead to Android</summary><p>Open this site in Chrome on Android. From the menu choose Add to Home screen, then Install or Create shortcut. The mobile leaderboard needs internet access. Keep VPX and the score collector on Windows.</p></details>
 <details><summary>Troubleshooting missing scores</summary><p>Open <code>%TEMP%\PinheadProbe.log</code> after a game. No new session? Check which VPX installation loaded the plugin. A session without a submission can indicate an unsupported ROM or an original table with unfamiliar scoring logic. ROMless detection is experimental.</p><p>If the score was submitted, check that the desktop app is in Local history. For display issues, verify the exact flasher name and the table’s supported version. Score capture works independently of the image display.</p></details>

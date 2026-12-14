@@ -19,7 +19,7 @@ for(const [id,blank] of [['country','Private'],['findCountry','All countries'],[
   el(id).replaceChildren(new Option(blank,''),...codes.map(c=>new Option(regions.of(c),c)));
 }
 const countryName=r=>r.country?regions.of(r.country):'—';
-const date=r=>!r.received?'—':el('clock').value==='utc'?new Date(r.received).toUTCString():new Date(r.received).toLocaleString();
+const date=r=>!r.received?'—':new Date(r.received).toLocaleString();
 const columns={Rank:r=>'#'+r.rank,Player:playerLink,Country:countryName,Date:date,Score:points};
 const latest={Rank:columns.Rank,Table:tableLink,Player:playerLink,ROM:rom,Date:date,Score:points};
 function grid(id,rows,fields,empty='No scores yet.') {
@@ -131,8 +131,8 @@ async function showContest(){
     const data=await get('competitions?'+new URLSearchParams({table,version,rules,period}));
     if(id!==contestId)return;
     const rows=ranked(data.rows.filter(r=>!country||r.country===country));
-    const day=iso=>new Date(iso).toLocaleDateString(undefined,{dateStyle:'medium',timeZone:'UTC'});
-    status.textContent=day(data.start)+' · Closes '+day(data.end)+' at 00:00 UTC';
+    const day=iso=>new Date(iso).toLocaleString();
+    status.textContent=day(data.start)+' · Closes '+day(data.end);
     grid('contestRows',rows,columns,'No qualifying games yet for this selection.');
   }catch{
     if(id===contestId)status.textContent='Competition standings are unavailable. Check the server update or try again later.';
@@ -141,19 +141,13 @@ async function showContest(){
 el('competitionSearch').oninput=contestChoices;
 for(const id of ['period','competitionCountry','competitionTable'])el(id).onchange=showContest;
 function exportChoices(){
-  const players=[...new Set(scores.map(r=>r.player))].sort().filter(p=>p.toLowerCase().includes(query('playerFilter')));
-  options('exportPlayer',players.map(p=>[p,p]));
-  el('playerCsv').disabled=!players.length;
-  const tables=boards.filter(r=>matchesTable(r,'exportSearch'));
-  options('exportBoard',tables.map(r=>[label(r),variant(r)]));
-  el('publicCsv').disabled=!tables.length;
   const mine=new Set(scores.filter(r=>r.player===el('identity').textContent).map(variant));
   options('myTable',[['All my tables',''],...boards.filter(r=>mine.has(variant(r))).map(r=>[label(r),variant(r)])]);
 }
 const page=()=>location.hash.slice(1).split('?')[0]||'home';
 function route(navigate=true){
   const params=new URLSearchParams(location.hash.split('?')[1]);
-  const pages=['home','scores','account','guide','settings','export','player','about','competitions','friends'];
+  const pages=['home','downloads','scores','account','guide','settings','export','player','about','competitions','friends'];
   const active=pages.includes(page())?page():'home';
   for(const id of pages)el(id).hidden=id!==active;
   document.querySelectorAll('nav a').forEach(a=>{
@@ -225,9 +219,12 @@ function download(rows,name){
     const s=String(value??'');
     return '"'+(/^[\s=+@-]/.test(s)?"'":'')+s.replaceAll('"','""')+'"';
   };
-  const lines=[['Table','ROM','Version','Rules','Player','Country','Date (UTC)','Rank','Mode','Score','Modes in game (points)'],
-    ...rows.map(r=>[title(r),rom(r),r.version,r.rules,r.player,r.country,r.received,r.rank,r.mode,r.score,
-      (r.modes||[]).map(m=>m.name+' ('+m.score+')').join(' | ')])];
+  const lines=[['Table','ROM','Rules','Player','Country','Played','Submitted','Score','Global rank','Personal rank','Personal best','Duration (s)','Balls','Extra balls','Tilts','Mode history','Mode','Action','Mode points','Mode seconds'],
+    ...rows.map(r=>[title(r),rom(r),r.rules,r.player,r.country?countryName(r):'',
+      r.details?.played?new Date(r.details.played).toLocaleString():'',date(r),r.score,r.rank,r.personalRank,r.personalRank===1?'Yes':'No',
+      r.details?.duration,r.details?.balls,r.details?.extras,r.details?.tilts,
+      r.history.map(m=>[m.name,m.action,m.score==null?'':'('+m.score+')'].filter(Boolean).join(' ')).join(' | '),
+      r.event?.name,r.event?.action,r.event?.score,r.event?.duration])];
   const csv=lines.map(row=>row.map(quote).join(',')).join('\r\n');
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}));
@@ -236,24 +233,25 @@ function download(rows,name){
   setTimeout(()=>URL.revokeObjectURL(a.href),1000);
   el('feedback').textContent=rows.length+' scores exported.';
 }
-el('allCsv').onclick=async()=>{
-  const id=session,key=el('myTable').value;
-  try{
-    const data=await accountRequest('/scores');
-    if(id!==session)return;
-    download(data.scores.filter(r=>!key||variant(r)===key).map(r=>({...r,player:data.player,country:scores.find(row=>row.player===data.player)?.country})),data.player+'-'+(key||'all-games'));
-  }catch{el('feedback').textContent='Export unavailable. Check your sign-in.';}
-};
-el('playerCsv').onclick=()=>{
-  const handle=el('exportPlayer').value;
-  download(scores.filter(r=>r.player===handle),handle+'-bests');
-};
-el('publicCsv').onclick=async()=>{
-  const key=el('exportBoard').value;
-  const bests=scores.filter(r=>variant(r)===key);
-  try{download([...bests,...await modeRows(bests[0])],key);}
-  catch{el('feedback').textContent='Could not retrieve mode data. Please retry.';}
-};
+for(const [button,kind] of [['allCsv','games'],['bestCsv','bests'],['modeCsv','modes']]){
+  el(button).onclick=async()=>{
+    const id=session,key=el('myTable').value;
+    try{
+      const data=await accountRequest('/scores');
+      if(id!==session)return;
+      const best=new Set();
+      let rows=data.scores.filter(r=>!key||variant(r)===key).map(r=>{
+        const above=x=>variant(r)===variant(x)&&BigInt(x.score)>BigInt(r.score);
+        return {...r,player:data.player,country:scores.find(x=>x.player===data.player)?.country,
+          rank:r.rank??1+scores.filter(above).length,personalRank:r.personalRank??1+data.scores.filter(above).length,
+          history:r.details?.events?.length?r.details.events:r.modes||[]};
+      });
+      if(kind==='bests')rows=rows.filter(r=>r.personalRank===1&&!best.has(variant(r))&&best.add(variant(r)));
+      if(kind==='modes')rows=rows.flatMap(r=>r.history.map(event=>({...r,event,history:[]})));
+      download(rows,[data.player,kind,key||'all'].join('-').slice(0,100));
+    }catch{el('feedback').textContent='Export unavailable. Check your sign-in.';}
+  };
+}
 el('saveCountry').onclick=async()=>{
   const id=session;
   try{
@@ -263,7 +261,7 @@ el('saveCountry').onclick=async()=>{
     await load();
   }catch{el('countryStatus').textContent='Could not save country. Check your sign-in and API version.';}
 };
-for(const id of ['playerFilter','exportSearch'])el(id).oninput=exportChoices;
+
 for(const id of ['search','findPlayer','findCountry'])el(id).oninput=()=>{
   history.replaceState(null,'','#scores');
   filter();
@@ -289,7 +287,27 @@ function resetCommunity(){
   el('manager').hidden=true;
   el('manager').open=false;
 }
-function showPlayer(name){
+const badges=[
+  ['first','First game','Submit a game online.'],
+  ['explorer','Explorer','Submit games on five different tables.'],
+  ['leader','Table leader','Reach first place on one table.'],
+  ['triple','Triple crown','Lead three table variants at once.'],
+  ['million','Million Club','Score at least 1,000,000 in one game.'],
+  ['billion','Billions Club','Score at least 1,000,000,000 in one game.'],
+  ['trillion','Trillions Club','Score at least 1,000,000,000,000 in one game.'],
+  ['god','God Mode','Complete every verified mode, set the highest score in each and top the global table, all in one game.'],
+  ['og','OG','Awarded by an administrator to selected early players.']
+];
+for(const [,name,description] of badges){
+  const li=document.createElement('li');
+  li.textContent=name+' — '+description;
+  el('badgeHelp').append(li);
+}
+el('grant').onsubmit=e=>{
+  e.preventDefault();
+  manage('/og',{player:el('ogPlayer').value,give:e.submitter.value==='give'});
+};
+async function showPlayer(name){
   const bests=scores.filter(r=>r.player===name);
   const count=new Set(bests.map(r=>r.table)).size;
   const wins=bests.filter(r=>r.rank===1).length;
@@ -300,10 +318,15 @@ function showPlayer(name){
   el('invite').onclick=()=>changeFriend(name,'request','inviteNote');
   const awards=el('awards');
   awards.replaceChildren();
-  for(const [title,earned,description] of [
-    ['First game',count>0,'Submit a score'],['Explorer',count>=5,'Play five different tables'],
-    ['Table leader',wins>0,'Hold first place'],['Triple crown',wins>=3,'Lead three variants'],
-    ['Million club',bests.some(r=>BigInt(r.score)>=1000000n),'Score one million']]){
+  const live={first:count>0,explorer:count>=5,leader:wins>0,triple:wins>=3};
+  for(const [key,min] of [['million',1000000n],['billion',1000000000n],['trillion',1000000000000n]])
+    live[key]=bests.some(r=>BigInt(r.score)>=min);
+  let stored;
+  try{stored=await get('awards?player='+encodeURIComponent(name));}catch{}
+  if(el('profile').textContent!==name)return;
+  awards.replaceChildren();
+  for(const [key,title,description] of badges){
+    const earned=stored?stored.includes(key):!!live[key];
     const badge=document.createElement('article');
     badge.classList.toggle('earned',earned);
     const h=document.createElement('h3');
@@ -364,7 +387,7 @@ async function showEvent(){
   el('eventScores').replaceChildren();
   if(!event){el('eventInfo').textContent='No scheduled tournaments yet.';return;}
   const state=event.cancelled?'Cancelled':Date.now()<Date.parse(event.start)?'Upcoming':Date.now()>=Date.parse(event.end)?'Ended':'Live';
-  el('eventInfo').textContent=[state,label(event),new Date(event.start).toUTCString()+' – '+new Date(event.end).toUTCString()].join(' · ');
+  el('eventInfo').textContent=[state,label(event),new Date(event.start).toLocaleString()+' – '+new Date(event.end).toLocaleString()].join(' · ');
   if(event.cancelled)return;
   try{
     const rows=await get('events/'+event.id);
@@ -405,7 +428,7 @@ el('createEvent').onsubmit=e=>{
   const row=boards.find(r=>variant(r)===el('eventBoard').value);
   if(!row)return;
   manage('/events',{name:el('eventTitle').value,table:row.table,version:row.version,rules:row.rules,
-    start:el('eventStart').value+'Z',end:el('eventEnd').value+'Z'});
+    start:new Date(el('eventStart').value).toISOString(),end:new Date(el('eventEnd').value).toISOString()});
 };
 el('decision').onchange=()=>el('subject').disabled=el('decision').value==='cancel';
 el('moderate').onsubmit=e=>{
@@ -422,7 +445,7 @@ function schedule(){
   const delay=Number(el('interval').value);
   if(delay)timer=setInterval(()=>{if(!document.hidden&&!el('reload').disabled)load();},delay*1000);
 }
-for(const id of ['clock','interval']){
+for(const id of ['interval']){
   try{
     const value=localStorage.getItem('pinhead-'+id);
     if([...el(id).options].some(o=>o.value===value))el(id).value=value;
