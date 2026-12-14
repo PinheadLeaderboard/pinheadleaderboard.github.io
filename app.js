@@ -1,5 +1,4 @@
-// Set only after the public API allows GET from this site's origin.
-const api = '';
+const api = 'https://pinhead-leaderboard-api.onrender.com';
 const el = id => document.getElementById(id);
 const variant = row => [row.table,row.version,row.rules].join(' / ');
 let scores = [];

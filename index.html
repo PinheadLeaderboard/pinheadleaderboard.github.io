@@ -19,11 +19,11 @@
 <h2 id="heading">Leaderboard</h2>
 <div class="tools"><select id="board" aria-label="Table, version and ruleset" hidden></select><a href="#scores" id="back" hidden>← All tables</a><button id="reload" hidden>↻ Refresh</button></div>
 <div class="panel"><div class="row labels"><span id="rank">Rank</span><span id="who">Player</span><span>Best score</span></div>
-<div id="rows"></div><div id="message" role="status">Online scoring is coming soon.</div></div>
+<div id="rows"></div><div id="message" role="status">Loading standings…</div></div>
 <p class="note">Each table version and ruleset has its own standings. Scores are player-submitted and unverified.</p>
 </section>
-<section id="account" hidden><b>PLAYER ACCOUNT</b><h2>My cabinets</h2>
-<form id="login"><label>Email<input required type="email" autocomplete="username" id="email"></label><label>Password<input type="password" required minlength="8" autocomplete="current-password" id="password"></label><div><button class="go">Sign in</button> <button value="signup">Register</button></div></form>
+<section id="account" hidden><b>PLAYER ACCOUNT</b><h2>My cabinets</h2><p>In Pinhead 0.7.1, open Online and enter this API address</p><p><code style="overflow-wrap:anywhere">https://pinhead-leaderboard-api.onrender.com</code></p>
+<p>Register with your email and confirm it before signing in. Your email stays private. Pairing and score uploads are optional.</p><form id="login"><label>Email<input required type="email" autocomplete="username" id="email"></label><label>Password<input type="password" required minlength="8" autocomplete="current-password" id="password"></label><div><button class="go">Sign in</button> <button value="signup">Register</button></div></form>
 <div id="member" hidden><button id="logout">Sign out</button><form id="claim"><label>Public handle<input id="handle" pattern="[A-Za-z0-9_]{3,16}" required maxlength="16"></label><label>8-digit cabinet code<input id="code" required inputmode="numeric" pattern="[0-9]{8}" maxlength="8"></label><button class="go">Pair cabinet</button></form><p>Only pair a code shown on your own cabinet. Your handle and best scores will be public when you enable uploads.</p><div id="devices"></div><div id="privacy" hidden><button id="export">Export scores</button> <button id="erase">Delete online scores</button></div></div><p id="notice" role="status"></p></section>
 <section id="guide"><b>GET STARTED</b><h2>How to play</h2>
 <div class="steps">

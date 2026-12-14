@@ -5,6 +5,13 @@ if (api && authOrigin && publicKey.startsWith('sb_publishable_')) {
   el('accountLink').hidden = el('account').hidden = false;
   let token;
   const notice = text => el('notice').textContent = text;
+  // Discard confirmation tokens immediately. This pilot requires a fresh sign-in.
+  const callback = new URLSearchParams(location.hash.slice(1));
+  if (callback.has('access_token') || callback.has('error')) {
+    history.replaceState(null,'',location.pathname+'#account');
+    notice(callback.has('error') ? 'Confirmation link invalid or expired.' : 'Email confirmed. Sign in to continue.');
+    el('account').scrollIntoView();
+  }
   const signOut = () => {
     token = null;
     el('member').hidden = true;
