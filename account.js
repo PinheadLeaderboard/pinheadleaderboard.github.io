@@ -91,7 +91,8 @@ if (api && authOrigin && publicKey.startsWith('sb_publishable_')) {
         try{await account('/rename','POST',{device:device.id,name});await refresh();notice('Cabinet renamed.');}
         catch{notice('Unable to rename cabinet. Check the name and connection.');}
       };
-      line.append(revoke,rename);
+      line.append(revoke);
+      if(Object.hasOwn(device,'name'))line.append(rename);
       el('devices').append(line);
     }
   }

@@ -1,6 +1,8 @@
 let ownerAccess=false,editingEvent=null,reviewed=null,publicSerial=0,ownSerial=0;
 function resetProfile(){
   ownerAccess=false;
+  el('reviewPanel').hidden=true;
+  el('editEvent').disabled=true;
   reviewed=null;
   ownSerial++;
   el('review').hidden=true;
@@ -75,7 +77,9 @@ async function renderProfile(name,self,fill=false){
       cabinet(cups,data.wins);
       cups.dataset.snapshot=JSON.stringify(data.wins);
     }
-    if(self&&fill){
+    if(self&&(fill||el('editProfile').hidden||!el('publicLink').hasAttribute('href'))){
+      el('editProfile').hidden=false;
+      el('myCups').parentElement.hidden=false;
       el('displayName').value=data.name;
       el('avatar').value=data.avatar;
       el('avatar').onchange();
@@ -86,6 +90,11 @@ async function renderProfile(name,self,fill=false){
     if(!self&&!data.requests)el('invite').hidden=true;
   }else{
     cups.replaceChildren();
+    if(self){
+      el('editProfile').hidden=true;
+      el('myCups').parentElement.hidden=true;
+      el('publicLink').href=profileLink(name).href;
+    }
     card.textContent=self?'Profile unavailable. Check your connection and API version.':'Player card private or unavailable.';
   }
   list.replaceChildren();

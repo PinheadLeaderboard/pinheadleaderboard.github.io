@@ -403,8 +403,12 @@ async function loadEvents(selectName){
       if(seq!==eventSerial)return;
       el('manager').hidden=!access.admin;
       if(!access.admin||!el('manager').open)return;
-      ownerAccess=!!access.owner;
-      el('adminRole').textContent=(ownerAccess?'Owner':'Administrator')+' · API connected';
+      const updated=Object.hasOwn(access,'owner');
+    el('editEvent').disabled=!updated;
+    el('reviewPanel').hidden=!updated;
+    if(!updated)clearEvent();
+    ownerAccess=!!access.owner;
+      el('adminRole').textContent=(ownerAccess?'Owner':'Administrator')+(updated?' · API connected':' · Additional tools require the 0.8.5 API');
       if(!ownerAccess&&el('action').querySelector('[value="appoint"],[value="demote"]'))el('review').hidden=true;
     }
     const data=await get('events');
