@@ -1,0 +1,22 @@
+name: Publish verified Windows pilot
+on:
+  push:
+    branches: [pilot/v0.8.5]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify and publish pilot bundles
+        working-directory: downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum -c SHA256SUMS.txt
+          unzip -tq PinheadLeaderboard-win-x64.zip
+          unzip -tq Pinhead-Probe-x64.zip
+          gh release create v0.8.5 --target main --title "Pinhead Leaderboard 0.8.5 · Windows pilot" --notes "Unsigned Windows x64 pilot. Extract the entire Windows bundle before use. Close VPX and open Settings & diagnostics → Probe installer. Probe 0.8.1 included. The separate Probe archive is optional. Verify checksums with Get-FileHash. Automatic source archives contain the website only." PinheadLeaderboard-win-x64.zip Pinhead-Probe-x64.zip SHA256SUMS.txt
