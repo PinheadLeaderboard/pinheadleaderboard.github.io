@@ -15,7 +15,7 @@ const tableLink = r => link(title(r),'scores?board='+encodeURIComponent(variant(
 const playerLink = r => link(r.player,'player?player='+encodeURIComponent(r.player));
 const regions=new Intl.DisplayNames(['en'],{type:'region'});
 const codes='AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW'.split(' ').sort((a,b)=>regions.of(a).localeCompare(regions.of(b)));
-for(const [id,blank] of [['country','Private'],['findCountry','All countries']]){
+for(const [id,blank] of [['country','Private'],['findCountry','All countries'],['competitionCountry','Worldwide']]){
   el(id).replaceChildren(new Option(blank,''),...codes.map(c=>new Option(regions.of(c),c)));
 }
 const countryName=r=>r.country?regions.of(r.country):'—';
@@ -109,6 +109,37 @@ function filter(){
   el('board').hidden=!matches.length;
   showBoard();
 }
+let contestId=0;
+function contestChoices(){
+  const choices=boards.filter(r=>matchesTable(r,'competitionSearch'));
+  options('competitionTable',choices.map(r=>[label(r),variant(r)]));
+  showContest();
+}
+async function showContest(){
+  const id=++contestId;
+  const status=el('windowLabel');
+  const choice=boards.find(r=>variant(r)===el('competitionTable').value);
+  el('contestRows').replaceChildren();
+  if(!choice){
+    status.textContent=loading && el('reload').disabled?'Loading tables…':'No matching table with submitted scores.';
+    return;
+  }
+  status.textContent='Loading competition…';
+  const {table,version,rules}=choice;
+  const period=el('period').value,country=el('competitionCountry').value;
+  try{
+    const data=await get('competitions?'+new URLSearchParams({table,version,rules,period}));
+    if(id!==contestId)return;
+    const rows=ranked(data.rows.filter(r=>!country||r.country===country));
+    const day=iso=>new Date(iso).toLocaleDateString(undefined,{dateStyle:'medium',timeZone:'UTC'});
+    status.textContent=day(data.start)+' · Closes '+day(data.end)+' at 00:00 UTC';
+    grid('contestRows',rows,columns,'No qualifying games yet for this selection.');
+  }catch{
+    if(id===contestId)status.textContent='Competition standings are unavailable. Check the server update or try again later.';
+  }
+}
+el('competitionSearch').oninput=contestChoices;
+for(const id of ['period','competitionCountry','competitionTable'])el(id).onchange=showContest;
 function exportChoices(){
   const players=[...new Set(scores.map(r=>r.player))].sort().filter(p=>p.toLowerCase().includes(query('playerFilter')));
   options('exportPlayer',players.map(p=>[p,p]));
@@ -122,7 +153,7 @@ function exportChoices(){
 const page=()=>location.hash.slice(1).split('?')[0]||'home';
 function route(navigate=true){
   const params=new URLSearchParams(location.hash.split('?')[1]);
-  const pages=['home','scores','account','guide','settings','export','player','about'];
+  const pages=['home','scores','account','guide','settings','export','player','about','competitions'];
   const active=pages.includes(page())?page():'home';
   for(const id of pages)el(id).hidden=id!==active;
   document.querySelectorAll('nav a').forEach(a=>{
@@ -139,6 +170,7 @@ function route(navigate=true){
     grid('bests',scores.filter(r=>r.player===name),{Table:r=>link(label(r),tableLink(r).hash.slice(1)),Score:points});
   }
   if(active==='scores')filter();
+  if(active==='competitions')contestChoices();
   if(active==='export')exportChoices();
 }
 async function personal(){

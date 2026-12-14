@@ -3,12 +3,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101623">
+<link rel="manifest" href="manifest.webmanifest">
 <title>Pinhead · Virtual Pinball Leaderboard</title>
 <link rel="stylesheet" href="style.css">
 <header><nav><a class="logo" href="#home">PIN<span>HEAD</span></a>
 <a href="#home">Latest scores</a><a href="#scores">Find scores</a>
-<a href="#account">My cabinets</a><a href="#export">Export scores</a>
-<a href="#settings">Settings</a><a href="#guide">How to play</a>
+<a href="#competitions">Competitions</a><a href="#account">My cabinets</a><a href="#export">Export scores</a>
+<a href="#settings">Settings</a><a href="#guide">Setup guide</a>
 <a href="#about">About</a></nav></header>
 <main>
 <div class="tools"><span id="status" role="status">Loading scores…</span><button id="reload">↻ Refresh</button></div>
@@ -57,13 +58,55 @@
 <section id="account" hidden><b>PLAYER ACCOUNT</b><h2>My cabinets</h2><p>In your Pinhead desktop app, open Online and enter this API address</p><p><code style="overflow-wrap:anywhere">https://pinhead-leaderboard-api.onrender.com</code></p>
 <p>Register with your email and confirm it before signing in. Your email stays private. Pairing and score uploads are optional.</p><form id="login"><label>Email<input required type="email" autocomplete="username" id="email"></label><label>Password<input type="password" required minlength="8" autocomplete="current-password" id="password"></label><div><button class="go">Sign in</button> <button value="signup">Register</button></div></form>
 <div id="member" hidden><button id="logout">Sign out</button><form id="claim"><label>Public handle<input id="handle" pattern="[A-Za-z0-9_]{3,16}" required maxlength="16"></label><label>8-digit cabinet code<input id="code" required inputmode="numeric" pattern="[0-9]{8}" maxlength="8"></label><button class="go">Pair cabinet</button></form><p>After pairing you can optionally share your country in Settings. Only pair a code shown on your own cabinet. Your handle, recent scores, submission times and best scores will be public when you enable uploads.</p><div id="devices"></div></div><p id="notice" role="status"></p></section>
-<section hidden id="guide"><b>GET STARTED</b><h2>How to play</h2>
-<div class="steps">
-<article><b>01</b><h3>Set up your cabinet</h3>Install Pinhead Leaderboard and the matching Pinhead Probe for VPX. Keep the desktop app running.</article>
-<article><b>02</b><h3>Finish a game</h3>Play a supported table. Check Game history for your final score. Your games stay local by default.</article>
-<article><b>03</b><h3>Share your best</h3>Request a cabinet code in Online. Pair it here and confirm your handle in the app. All new P1 scores then upload automatically. Disconnect before a guest plays P1.</article>
-</div></section>
+<section id="competitions" hidden>
+<b>OPEN PILOT</b><h2>Competitions</h2>
+<p>Play any supported table with automatic P1 uploads enabled. Your best submission this period counts, even if you have a higher all-time score.</p>
+<div class="filters">
+<label>Period<select id="period"><option value="week">This week</option><option value="month">This month</option></select></label>
+<label>Country<select id="competitionCountry"></select></label>
+<label>Table or ROM<input type="search" id="competitionSearch" placeholder="Find a table"></label>
+</div>
+<select id="competitionTable" aria-label="Competition table, version and rules"></select>
+<p role="status" id="windowLabel"></p>
+<div id="contestRows"></div>
+<details><summary>How rankings work</summary>
+<p>Weeks start Monday and months start on the first day, both at midnight UTC. The server counts games when they arrive. A delayed upload can land in the next period.</p>
+<p>Each table version and ruleset has separate standings. Ties share a rank. Choose a country for local ranks based on players’ current public country. Set yours in <a href="#settings">Settings</a>. Private profiles still compete worldwide.</p>
+<p>This pilot uses unverified submissions. There are no prizes or permanent results.</p></details>
+</section>
+<section hidden id="guide"><b>GET STARTED</b><h2>How to set up Pinhead</h2>
+<p>For Windows x64 and compatible VPX 10.9 x64 builds. Local scorekeeping works offline without an account or a flasher.</p>
+<details open><summary>1 · Install the local leaderboard</summary><ol>
+<li>Close VPX and Pinhead. If upgrading, back up the current plugin and your local data folder first.</li>
+<li>Get the Windows and Probe ZIPs from your pilot build. Extract any inner ZIPs too. Keep the server package off the cabinet.</li>
+<li>Extract all of <code>PinheadLeaderboard-win-x64.zip</code> to a writable folder under Documents. Keep the DLLs and subfolders together.</li>
+<li>Run <code>PinheadLeaderboard.exe</code>. Choose <strong>Open test profile</strong>, then <strong>Submit sample score</strong>. Check Game history for 12,345,678. Select <strong>Return to local history</strong> before playing.</li>
+</ol></details>
+<details><summary>2 · Install Pinhead Probe in VPX</summary><ol>
+<li>With VPX closed, extract <code>Pinhead-Probe-x64.zip</code>. Copy the entire <code>PinheadProbe</code> folder into the plugins folder of the VPX installation you actually launch.</li>
+<li>Check that <code>plugins\PinheadProbe\plugin.cfg</code> and the plugin DLL are together. Avoid an extra nested PinheadProbe folder.</li>
+<li>Enable Pinhead Probe in VPX’s plugin settings and restart VPX. Leave the leaderboard running in Local history.</li>
+<li>Open a supported table. Wait for attract mode, play through game over and let the final score settle. Compare it with Game history. Score capture requires no table edits.</li>
+</ol></details>
+<details><summary>3 · Add the optional in-game display</summary><ol>
+<li>Open a backup copy with the game stopped. Add a visible 16:9 rectangular flasher named <code>PinheadFlasher</code>. Position it facing the player. Height, position and rotation depend on the table.</li>
+<li>Use ordinary <strong>Flasher</strong> mode and Wrap alignment. Leave images A and B, lightmap and state blank. Turn additive blend and the timer off. Keep the backbox DMD and PINemHi objects unchanged.</li>
+<li>Save the copy. In Pinhead, open Settings &amp; diagnostics, enable <strong>Show PinheadFlasher</strong>, select pages and style, then save. Wait for confirmation before launching the table.</li>
+<li>Check that the leaderboard and original DMD work independently. Stop play before changing visibility. Live visibility changes can crash VPX.</li>
+</ol></details>
+<details><summary>4 · Pair a cabinet for online play</summary><ol>
+<li>Register in <a href="#account">My cabinets</a>, confirm your email and sign in. Copy the API address into Online in the desktop app.</li>
+<li>Select Get pairing code and enter the eight digits with your chosen handle on the website. Verify the handle on the cabinet and enable automatic P1 uploads.</li>
+<li>Every new completed P1 score can appear publicly, including low scores. Other slots stay local. Disconnect before a guest plays P1. Mode sharing is optional each session.</li>
+</ol></details>
+<details><summary>5 · Add Pinhead to Android</summary><p>Open this site in Chrome on Android. From the menu choose Add to Home screen, then Install or Create shortcut. The mobile leaderboard needs internet access. Keep VPX and the score collector on Windows.</p></details>
+<details><summary>Troubleshooting missing scores</summary><p>Open <code>%TEMP%\PinheadProbe.log</code> after a game. No new session? Check which VPX installation loaded the plugin. A session without a submission can indicate an unsupported ROM or an original table with unfamiliar scoring logic. ROMless detection is experimental.</p><p>If the score was submitted, check that the desktop app is in Local history. For display issues, verify the exact flasher name and the table’s supported version. Score capture works independently of the image display.</p></details>
+</section>
 <section id="about" hidden><h2>About Pinhead</h2><p>Pinhead ranks each player's highest score separately for each table version and ruleset. Each mode has its own standings. Recent games include repeat plays.</p>
+<h3>Virtual pinball community</h3>
+<ul><li><a href="https://github.com/vpinball/vpinball">Visual Pinball X (VPX)</a> · Simulator and releases</li>
+<li><a href="https://vpuniverse.com/">VPUniverse (VPU)</a> · Tables, resources and community</li>
+<li><a href="https://www.vpforums.org/">VPForums (VPF)</a> · Forums, guides and downloads</li></ul>
 <h3>Table name credits</h3><p>Pinhead matches ROM identifiers to table names using the pinball-memory-maps database by Tom Collins and contributors. The title mapping is available under the Open Database License.</p><a href="https://github.com/tomlogic/pinball-memory-maps">Titles · Tom Collins &amp; contributors</a> <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a></section></main>
 <script src="titles.js"></script>
 <script src="app.js"></script><script src="account.js"></script></html>

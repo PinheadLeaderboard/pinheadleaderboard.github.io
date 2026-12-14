@@ -77,3 +77,11 @@ article h3:first-child{margin-top:0}
 #results{max-height:360px;overflow:auto}
 #about a{color:var(--gold);text-decoration:underline}
 #export button{margin-top:8px}
+details{background:#192234;border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:16px 0;overflow-wrap:anywhere}
+summary{color:var(--paper);font-weight:750;cursor:pointer}
+summary:hover,details[open] summary{color:var(--gold)}
+#guide li,#about li{margin:12px 0}
+#guide ol{padding-left:22px}
+#guide code{color:var(--paper)}
+#windowLabel{color:var(--gold)}
+@media(min-width:901px){nav{max-height:100vh;overflow:auto}}
