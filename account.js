@@ -29,7 +29,7 @@ if (api && authOrigin && publicKey.startsWith('sb_publishable_')) {
     }catch{if(id===generation){notice('Could not renew session. Check your connection.');timer=setTimeout(renew,30000);}}
   }
   const notice = text => el('notice').textContent = text;
-  // Discard confirmation tokens immediately. This pilot requires a fresh sign-in.
+  // Remove credentials from the address bar before any further navigation.
   const callback = new URLSearchParams(location.hash.slice(1));
   if (callback.has('access_token') || callback.has('error')) {
     history.replaceState(null,'',location.pathname+'#account');
@@ -47,6 +47,8 @@ if (api && authOrigin && publicKey.startsWith('sb_publishable_')) {
     el('login').hidden = false;
     el('devices').replaceChildren();
     el('claim').reset();
+    el('handle').readOnly=false;
+    el('country').value='';
     notice('Signed out on this page.');
   };
   async function account(path='',method='GET',body) {
@@ -65,6 +67,7 @@ if (api && authOrigin && publicKey.startsWith('sb_publishable_')) {
     el('login').hidden=true;
     el('member').hidden=false;
     signedIn(account,data.handle);
+    if(data.handle)renderProfile(data.handle,true,true);
     el('country').value=data.country||'';
     el('saveCountry').disabled=!Object.hasOwn(data,'country');
     el('countryStatus').textContent=el('saveCountry').disabled?'Country settings require the updated API.':'';
@@ -73,7 +76,7 @@ if (api && authOrigin && publicKey.startsWith('sb_publishable_')) {
     el('devices').replaceChildren();
     for(const device of data.devices) {
       const line=document.createElement('p');
-      line.textContent='Cabinet '+device.id.slice(0,8)+' · paired '+new Date(device.paired).toLocaleString();
+      line.textContent=(device.name||'Cabinet '+device.id.slice(0,8))+' · paired '+new Date(device.paired).toLocaleString();
       const revoke=document.createElement('button');
       revoke.textContent='Revoke';
       revoke.onclick=async()=>{
@@ -81,10 +84,41 @@ if (api && authOrigin && publicKey.startsWith('sb_publishable_')) {
         try { await account('/'+device.id,'DELETE'); await refresh(); notice('Cabinet revoked.'); }
         catch(e){notice(e.message);}
       };
-      line.append(revoke);
+      const rename=textNode('button','Rename');
+      rename.onclick=async()=>{
+        const name=prompt('Cabinet name (up to 40 characters)',device.name||'');
+        if(!name?.trim())return;
+        try{await account('/rename','POST',{device:device.id,name});await refresh();notice('Cabinet renamed.');}
+        catch{notice('Unable to rename cabinet. Check the name and connection.');}
+      };
+      line.append(revoke,rename);
       el('devices').append(line);
     }
   }
+  el('resetPassword').onclick=async()=>{
+    if(!el('email').reportValidity())return;
+    try{
+      const response=await fetch(authOrigin+'/auth/v1/recover?redirect_to='+encodeURIComponent(location.origin+location.pathname),{
+        method:'POST',headers:{apikey:publicKey,'Content-Type':'application/json'},redirect:'error',
+        body:JSON.stringify({email:el('email').value.trim()})});
+      notice(response.ok?'Check your email for a password reset link.':'Unable to send a reset link. Try again later.');
+    }catch{notice('Account service unavailable.');}
+  };
+  el('passwordChange').onsubmit=async e=>{
+    e.preventDefault();
+    const password=el('newPassword').value;
+    el('newPassword').value='';
+    try{
+      const response=await fetch(authOrigin+'/auth/v1/user',{method:'PUT',headers:{apikey:publicKey,
+        Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({password}),redirect:'error'});
+      notice(response.ok?'Password updated.':'Sign in again or request a new reset link.');
+    }catch{notice('Password change failed.');}
+  };
+  el('closeAccount').onclick=async()=>{
+    if(prompt('Permanently erase your account and online data? Type DELETE to continue.')!=='DELETE')return;
+    try{await account('/profile','DELETE');signOut();notice('Account deleted.');await load();}
+    catch{notice('Deletion failed. Check admin status and database permissions before retrying.');}
+  };
   el('erase').onclick=async()=>{
     if(!confirm('Permanently delete all your online scores? Local history stays intact. Disconnect cabinets first to prevent more uploads.')) return;
     try { await account('/scores','DELETE'); el('result').textContent='Online scores deleted.'; el('mine').replaceChildren(); await load(); }
@@ -129,7 +163,14 @@ if (api && authOrigin && publicKey.startsWith('sb_publishable_')) {
       notice('Paired. Confirm the handle and enable automatic P1 uploads in the desktop app.');
     } catch(e){notice(e.message);}
   };
-  try{
+  if(callback.get('type')==='recovery' && callback.has('access_token')){
+    remember({access_token:callback.get('access_token'),refresh_token:callback.get('refresh_token')});
+    refresh().then(()=>{
+      el('security').open=true;
+      el('newPassword').focus();
+      notice('Check the signed-in account before changing the password.');
+    }).catch(()=>notice('Reset link invalid or expired.'));
+  }else try{
     renewal=localStorage.getItem(key);
     if(renewal){persist=true;renew();}
   }catch{}

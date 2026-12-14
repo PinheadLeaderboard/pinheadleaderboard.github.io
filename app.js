@@ -151,7 +151,7 @@ function route(navigate=true){
   const active=pages.includes(page())?page():'home';
   for(const id of pages)el(id).hidden=id!==active;
   document.querySelectorAll('nav a').forEach(a=>{
-    if(a.hash==='#'+active)a.setAttribute('aria-current','page');
+    if(a.hash==='#'+active || (a.hash==='#account' && ['settings','export'].includes(active)))a.setAttribute('aria-current','page');
     else a.removeAttribute('aria-current');
   });
   if(navigate && active==='scores' && params.has('board')){
@@ -160,7 +160,7 @@ function route(navigate=true){
   }
   if(active==='player')showPlayer(params.get('player'));
   if(active==='friends')showFriends();
-  if(active==='competitions')loadEvents();
+  if(active==='competitions'||(active==='account'&&me()))loadEvents();
   if(active==='scores')filter();
   if(active==='competitions')contestChoices();
   if(active==='export')exportChoices();
@@ -178,6 +178,7 @@ function signedIn(request,handle){
   session++;
   accountRequest=request;
   resetCommunity();
+  resetProfile();
   el('personal').hidden=!request;
   el('mine').replaceChildren();
   el('identity').textContent=handle||'';
@@ -211,7 +212,7 @@ async function load(){
   boards=Array.from(new Map(scores.map(r=>[variant(r),r])).values()).sort((a,b)=>label(a).localeCompare(label(b)));
   el('status').textContent='Standings updated '+new Date().toLocaleTimeString();
   route(false);
-
+  if(page()==='account'&&me())renderProfile(me(),true);
 }
 function download(rows,name){
   if(!rows.length){el('feedback').textContent='No scores for this selection.';return;}
@@ -296,11 +297,25 @@ const badges=[
   ['billion','Billions Club','Score at least 1,000,000,000 in one game.'],
   ['trillion','Trillions Club','Score at least 1,000,000,000,000 in one game.'],
   ['god','God Mode','Complete every verified mode, set the highest score in each and top the global table, all in one game.'],
+  ['century','Century Club','Play 100 games.','games',100],
+  ['addict','Pinball Addict','Play 1,000 games.','games',1000],
+  ['tour','World Tour','Play 25 tables.','tables',25],
+  ['collector','Collector','Play 50 tables.','tables',50],
+  ['completionist','Completionist','Play 100 tables.','tables',100],
+  ['hat','Hat Trick','Win three scheduled tournaments.','wins',3],
+  ['streak','Unstoppable','Win five consecutive tournaments entered.','streak',5],
+  ['madness','Multiball Madness','Start 100 tracked multiballs.','multiballs',100],
+  ['comeback','Comeback King','Beat your personal best after ball two at half that best or less in a standard three-ball game.'],
+  ['flawless','Flawless','Finish three tracked balls on The Matrix with points and zero observed tilts.'],
+  ['record','Record Breaker','Beat another player’s global record.'],
+  ['friend','Friendship','Make your first mutual friend.'],
+  ['debut','Tournament Debut','Finish a scheduled tournament with a qualifying score.'],
   ['og','OG','Awarded by an administrator to selected early players.']
 ];
-for(const [,name,description] of badges){
+for(const [key,name,description] of badges){
   const li=document.createElement('li');
   li.textContent=name+' — '+description;
+  const icon=document.createElement('img');icon.src='art/'+key+'.svg';icon.alt='';li.prepend(icon);
   el('badgeHelp').append(li);
 }
 el('grant').onsubmit=e=>{
@@ -316,24 +331,7 @@ async function showPlayer(name){
   el('playerBio').textContent=[bests[0]?.country?countryName(bests[0]):'',count+' tables',wins+' first places'].filter(Boolean).join(' · ');
   el('invite').hidden=!me()||name===me()||!bests.length;
   el('invite').onclick=()=>changeFriend(name,'request','inviteNote');
-  const awards=el('awards');
-  awards.replaceChildren();
-  const live={first:count>0,explorer:count>=5,leader:wins>0,triple:wins>=3};
-  for(const [key,min] of [['million',1000000n],['billion',1000000000n],['trillion',1000000000000n]])
-    live[key]=bests.some(r=>BigInt(r.score)>=min);
-  let stored;
-  try{stored=await get('awards?player='+encodeURIComponent(name));}catch{}
-  if(el('profile').textContent!==name)return;
-  awards.replaceChildren();
-  for(const [key,title,description] of badges){
-    const earned=stored?stored.includes(key):!!live[key];
-    const badge=document.createElement('article');
-    badge.classList.toggle('earned',earned);
-    const h=document.createElement('h3');
-    h.textContent=(earned?'★ ':'☆ ')+title;
-    badge.append(h,description);
-    awards.append(badge);
-  }
+  renderProfile(name,false);
   grid('bests',bests,{Table:r=>link(label(r),tableLink(r).hash.slice(1)),Rank:columns.Rank,Date:date,Score:points});
 }
 function compareFriends(){
@@ -398,20 +396,28 @@ el('eventList').onchange=showEvent;
 async function loadEvents(selectName){
   const seq=++eventSerial;
   try{
+    const managing=page()==='account'&&!!me();
+    let access;
+    if(managing){
+      access=await accountRequest('/management');
+      if(seq!==eventSerial)return;
+      el('manager').hidden=!access.admin;
+      if(!access.admin||!el('manager').open)return;
+      ownerAccess=!!access.owner;
+      el('adminRole').textContent=(ownerAccess?'Owner':'Administrator')+' · API connected';
+      if(!ownerAccess&&el('action').querySelector('[value="appoint"],[value="demote"]'))el('review').hidden=true;
+    }
     const data=await get('events');
     if(seq!==eventSerial)return;
     eventsList=data;
-    options('eventList',data.map(e=>[e.name+(e.cancelled?' (cancelled)':''),e.id]),data.find(e=>e.name===selectName)?.id);
+    options('eventList',data.map(e=>[e.name+(e.cancelled?' (cancelled)':''),e.id]),data.find(e=>e.name===selectName)?.id??new URLSearchParams(location.hash.split('?')[1]).get('event')??el('eventList').value);
     showEvent();
-    if(!me())return;
-    const access=await accountRequest('/management');
-    if(seq!==eventSerial)return;
-    el('manager').hidden=!access.admin;
-    if(!access.admin)return;
+    if(!managing)return;
+    options('adminEvent',data.map(e=>[e.name,e.id]),el('eventList').value);
     options('eventBoard',boards.map(r=>[label(r),variant(r)]));
-    grid('audit',access.audit,{Tournament:r=>data.find(e=>e.id===r.eventId)?.name||'—',Player:r=>r.player||'—',
+    grid('audit',access.audit,{Actor:r=>r.actor,Tournament:r=>data.find(e=>e.id===r.eventId)?.name||'—',Player:r=>r.player||'—',
       Decision:r=>r.action,Reason:r=>r.reason,Date:r=>date({received:r.recorded})},'No decisions yet.');
-  }catch{if(seq===eventSerial)el('eventInfo').textContent='Tournament service unavailable.';}
+  }catch{if(seq===eventSerial)el(page()==='account'?'notice':'eventInfo').textContent='Tournament service unavailable.';}
 }
 async function manage(path,body){
   const id=session;
@@ -420,6 +426,7 @@ async function manage(path,body){
     if(id!==session)return;
     el('adminNote').textContent='Saved.';
     el('reason').value='';
+    if(path==='/events')clearEvent();
     await loadEvents(body.name);
   }catch{if(id===session)el('adminNote').textContent='Could not save. Check permissions, event dates and player eligibility.';}
 }
@@ -427,13 +434,13 @@ el('createEvent').onsubmit=e=>{
   e.preventDefault();
   const row=boards.find(r=>variant(r)===el('eventBoard').value);
   if(!row)return;
-  manage('/events',{name:el('eventTitle').value,table:row.table,version:row.version,rules:row.rules,
+  manage('/events',{id:editingEvent,name:el('eventTitle').value,table:row.table,version:row.version,rules:row.rules,
     start:new Date(el('eventStart').value).toISOString(),end:new Date(el('eventEnd').value).toISOString()});
 };
 el('decision').onchange=()=>el('subject').disabled=el('decision').value==='cancel';
 el('moderate').onsubmit=e=>{
   e.preventDefault();
-  const event=eventsList.find(x=>x.id===el('eventList').value);
+  const event=eventsList.find(x=>x.id===el('adminEvent').value);
   if(!event||event.cancelled)return;
   const action=el('decision').value,player=action==='cancel'?'':el('subject').value.trim();
   if(confirm(action.toUpperCase()+' '+player+' in '+event.name+'?'))manage('/moderate',{event:event.id,action,player,reason:el('reason').value});
@@ -456,6 +463,5 @@ for(const id of ['interval']){
     load();
   };
 }
-schedule();
-route();
-load();
+el('manager').ontoggle=()=>{if(el('manager').open)loadEvents();};
+addEventListener('DOMContentLoaded',()=>{schedule();route();load();});

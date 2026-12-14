@@ -95,3 +95,47 @@ summary:hover,details[open] summary{color:var(--gold)}
 #manager input{margin:6px 0 12px;max-width:100%}
 #manager td{overflow-wrap:anywhere}
 #inviteNote,#friendNote,#adminNote{color:var(--gold)}
+.profileNav,.stats{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0 24px}
+.profileNav a{background:#202f47;color:#fff5dc;padding:10px 16px;border-radius:9px}
+.profileNav a:hover{color:var(--gold)}
+.playerCard{background:radial-gradient(ellipse at 90% 0,#394058,transparent 65%),#192234;display:grid;grid-template-columns:min(24%,112px) minmax(0,1fr);align-items:center;gap:20px;padding:24px;overflow-wrap:anywhere}
+.playerCard h3{margin:4px 0;color:var(--paper);font-size:1.55rem}
+.stats{grid-column:1/-1;margin:0;border-top:1px solid #ffffff24;padding-top:16px}
+.stats div{flex:1 1 90px}
+.stats strong,.badges b,.cups strong,.cups small{display:block}
+.stats strong{font-size:1.55rem}
+#account details{margin:12px 0}
+#account summary{color:var(--paper)}
+#devices button{margin:6px}
+#account input,#editProfile input{max-width:100%}
+input[type=checkbox]{width:auto!important;accent-color:var(--gold)}
+#editProfile label{display:block;margin:15px 0}
+#iconPreview{width:100px}
+.badges{grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr))}
+.badges article{text-align:center}
+.badges img{max-width:112px;filter:grayscale(1);opacity:.6}
+.badges .earned img{opacity:1;filter:none}
+.badges h3{margin:4px 0}
+.badges b,.badges progress{margin:12px auto 0}
+.badges progress{display:block;width:90%;accent-color:var(--gold)}
+.badges article:not(.earned) b{color:#9aaac4}
+#badgeHelp img{width:52px;vertical-align:middle;margin-right:12px}
+#badgeHelp{list-style:none;padding:0}
+.cups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(210px,100%),1fr));gap:12px}
+.cups details{text-align:center;overflow-wrap:anywhere;align-self:start}
+.cups summary{position:relative;list-style:none;cursor:pointer;padding:12px}
+.cups img{max-width:148px}
+.cups b{position:absolute;right:3%;top:8%;padding:7px 10px;background:#ee5143;color:white;border:2px solid var(--paper);border-radius:22px;letter-spacing:0;font-size:1rem}
+.cups a{display:block;border-top:1px solid var(--line);padding:10px}
+#manager,#editProfile,#account details{min-width:0}
+#manager select{min-width:0;max-width:100%}
+#closeAccount,#erase{color:#ff9990}
+@media(max-width:540px){
+ .badges{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .badges article{padding:10px;font-size:.9rem;overflow-wrap:anywhere}
+ .badges img{max-width:84px}
+ .stats div{flex:1 1 28%}
+ .playerCard{gap:12px;padding:16px}
+ #account label,#account button,#account .filters{max-width:100%;min-width:0;white-space:normal}
+ #account .filters{display:block}
+}
