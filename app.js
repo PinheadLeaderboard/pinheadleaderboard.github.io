@@ -58,6 +58,7 @@ el('back').href = './#scores';
 if (api) {
   el('reload').hidden = false;
   el('reload').onclick = load;
+  setInterval(()=>{if(!document.hidden && !el("reload").disabled) load();},30000);
   el('board').onchange = render;
   el('message').textContent = 'Loading standings…';
   load();

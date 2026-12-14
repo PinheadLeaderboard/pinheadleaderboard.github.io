@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#101623">
 <title>Pinhead · Virtual Pinball Leaderboard</title>
 <link rel="stylesheet" href="style.css">
-<header><nav><a class="logo" href="./">PIN<span>HEAD</span></a><a href="#scores">Leaderboard</a><a href="#guide">How to play</a></nav></header>
+<header><nav><a class="logo" href="./">PIN<span>HEAD</span></a><a href="#scores">Leaderboard</a><a id="accountLink" hidden href="#account">My cabinet</a><a href="#guide">How to play</a></nav></header>
 <main>
 <section class="hero">
 <div><b>★ &nbsp; VIRTUAL PINBALL &nbsp; ★</b>
@@ -22,11 +22,14 @@
 <div id="rows"></div><div id="message" role="status">Online scoring is coming soon.</div></div>
 <p class="note">Each table version and ruleset has its own standings. Scores are player-submitted and unverified.</p>
 </section>
+<section id="account" hidden><b>PLAYER ACCOUNT</b><h2>My cabinets</h2>
+<form id="login"><label>Email<input required type="email" autocomplete="username" id="email"></label><label>Password<input type="password" required minlength="8" autocomplete="current-password" id="password"></label><div><button class="go">Sign in</button> <button value="signup">Register</button></div></form>
+<div id="member" hidden><button id="logout">Sign out</button><form id="claim"><label>Public handle<input id="handle" pattern="[A-Za-z0-9_]{3,16}" required maxlength="16"></label><label>8-digit cabinet code<input id="code" required inputmode="numeric" pattern="[0-9]{8}" maxlength="8"></label><button class="go">Pair cabinet</button></form><p>Only pair a code shown on your own cabinet. Your handle and best scores will be public when you enable uploads.</p><div id="devices"></div><div id="privacy" hidden><button id="export">Export scores</button> <button id="erase">Delete online scores</button></div></div><p id="notice" role="status"></p></section>
 <section id="guide"><b>GET STARTED</b><h2>How to play</h2>
 <div class="steps">
 <article><b>01</b><h3>Set up your cabinet</h3>Install Pinhead Leaderboard and the matching Pinhead Probe for VPX. Keep the desktop app running.</article>
 <article><b>02</b><h3>Finish a game</h3>Play a supported table. Check Game history for your final score. Your games stay local by default.</article>
-<article><b>03</b><h3>Share your best</h3>Once online scoring opens, connect with your player key in the app. Select your own score in Game history and confirm sharing.</article>
+<article><b>03</b><h3>Share your best</h3>In the 0.7.1 pilot, request a cabinet code in Online. Pair it here and confirm your handle in the app. All new P1 scores then upload automatically. Disconnect before a guest plays P1.</article>
 </div></section>
 </main><footer>PINHEAD LEADERBOARD &nbsp; / &nbsp; VPX <a href="#">Back to top ↑</a></footer>
-<script src="app.js"></script></html>
+<script src="app.js"></script><script src="account.js"></script></html>

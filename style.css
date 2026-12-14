@@ -26,3 +26,7 @@ strong{color:var(--gold);font-variant-numeric:tabular-nums}
 .note,article{font-size:.9rem}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}article{padding:26px}h3{color:white;margin:10px 0}footer{font-size:.75rem}
 @media(max-width:740px){nav,footer{font-size:.78rem;gap:12px}.logo{font-size:1.3rem}.hero,.steps{grid-template-columns:1fr}h1{font-size:11vw}.hero{padding:36px 0 10px}img{width:75%;margin:auto}.row{font-size:.8rem;grid-template-columns:14% 1fr auto}.row strong{max-width:42vw}nav{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}}
+#account{padding:36px 0;border-top:1px solid var(--line)}
+#account form,#devices p{display:flex;flex-wrap:wrap;align-items:end;gap:16px;margin:20px 0}
+input{display:block;background:#192234;color:white;border:1px solid #52617b;border-radius:8px;padding:12px;font:inherit;box-sizing:border-box;width:min(270px,80vw)}
+#notice{color:var(--gold)}
