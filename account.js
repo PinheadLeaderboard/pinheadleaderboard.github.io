@@ -37,6 +37,9 @@ if (api && authOrigin && publicKey.startsWith('sb_publishable_')) {
     el('login').hidden=true;
     el('member').hidden=false;
     signedIn(account,data.handle);
+    el('country').value=data.country||'';
+    el('saveCountry').disabled=!Object.hasOwn(data,'country');
+    el('countryStatus').textContent=el('saveCountry').disabled?'Country settings require the updated API.':'';
     el('handle').value=data.handle||'';
     el('handle').readOnly=!!data.handle;
     el('devices').replaceChildren();

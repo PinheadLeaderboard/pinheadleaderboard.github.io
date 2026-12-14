@@ -13,9 +13,15 @@ const link = (name,path) => {
 };
 const tableLink = r => link(title(r),'scores?board='+encodeURIComponent(variant(r)));
 const playerLink = r => link(r.player,'player?player='+encodeURIComponent(r.player));
-const columns = {Rank:r=>'#'+r.rank,Player:playerLink,Score:points};
-const latest = {Rank:columns.Rank,Table:tableLink,Player:playerLink,ROM:rom,
-  Date:r=>new Date(r.received).toLocaleString(),Score:points};
+const regions=new Intl.DisplayNames(['en'],{type:'region'});
+const codes='AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW'.split(' ').sort((a,b)=>regions.of(a).localeCompare(regions.of(b)));
+for(const [id,blank] of [['country','Private'],['findCountry','All countries']]){
+  el(id).replaceChildren(new Option(blank,''),...codes.map(c=>new Option(regions.of(c),c)));
+}
+const countryName=r=>r.country?regions.of(r.country):'—';
+const date=r=>!r.received?'—':el('clock').value==='utc'?new Date(r.received).toUTCString():new Date(r.received).toLocaleString();
+const columns={Rank:r=>'#'+r.rank,Player:playerLink,Country:countryName,Date:date,Score:points};
+const latest={Rank:columns.Rank,Table:tableLink,Player:playerLink,ROM:rom,Date:date,Score:points};
 function grid(id,rows,fields,empty='No scores yet.') {
   const host=el(id);
   host.replaceChildren();
@@ -47,7 +53,7 @@ function ranked(rows) {
     return {...row,rank};
   });
 }
-let scores=[],boards=[],selected=[],modes=[],current='',modeRequest=0;
+let scores=[],boards=[],selected=[],current='',modeRequest=0;
 let accountRequest=null,session=0,loading=0,personalRequest=0;
 async function get(path){
   const res=await fetch(api+'/api/v1/'+path,{credentials:'omit',cache:'no-store'});
@@ -58,41 +64,65 @@ async function showBoard(){
   const request=++modeRequest;
   const choice=el('board').value;
   if(choice)current=choice;
-  selected=ranked(scores.filter(r=>variant(r)===choice));
+  selected=scores.filter(r=>variant(r)===choice && matchesPlayer(r));
   const row=selected[0];
-  el('selection').textContent=el('selected').textContent=row?label(row):'No matching table';
-  el('tableCsv').disabled=el('publicCsv').disabled=!row;
-  el('modeCsv').disabled=true;
-  modes=[];
+  el('selected').textContent=row?label(row):'No matching table';
   grid('standings',selected,columns);
   el('modes').textContent='';
-  if(!row || !['scores','export'].includes(page()))return;
+  if(!row || page()!=='scores')return;
   el('modes').textContent='Loading modes…';
   try{
-    const {table,version,rules}=row;
-    const data=await get('modes?'+new URLSearchParams({table,version,rules}));
+    const data=await modeRows(row);
     if(request!==modeRequest)return;
-    const groups=new Map();
-    for(const item of data){
-      if(!groups.has(item.mode))groups.set(item.mode,[]);
-      groups.get(item.mode).push(item);
-    }
-    modes=Array.from(groups.values()).flatMap(ranked);
-    grid('modes',modes,{Mode:r=>r.mode.replaceAll('-',' '),...columns},'No mode points shared yet. Enable mode sharing in the desktop app on a supported table.');
-    el('modeCsv').disabled=!modes.length;
-  }catch{if(request===modeRequest)el('modes').textContent='Mode rankings are unavailable. Check the API deployment.';}
+    grid('modes',data.filter(matchesPlayer),{Mode:r=>r.mode.replaceAll('-',' '),...columns},'No shared mode scores for this selection.');
+  }catch{if(request===modeRequest)el('modes').textContent='Mode rankings are unavailable.';}
+}
+async function modeRows({table,version,rules}){
+  const data=await get('modes?'+new URLSearchParams({table,version,rules}));
+  const groups=new Map();
+  const countries=new Map(scores.map(r=>[r.player,r.country]));
+  for(const item of data){
+    if(!groups.has(item.mode))groups.set(item.mode,[]);
+    groups.get(item.mode).push({...item,country:countries.get(item.player)});
+  }
+  return Array.from(groups.values()).flatMap(ranked);
+}
+const query=id=>el(id).value.toLowerCase().trim();
+const matchesPlayer=r=>r.player.toLowerCase().includes(query('findPlayer')) &&
+  (!el('findCountry').value||r.country===el('findCountry').value);
+const matchesTable=(r,id)=>query(id).split(/\s+/).every(w=>
+  (label(r)+' '+variant(r)+' '+rom(r)).toLowerCase().includes(w));
+function options(id,choices,chosen=el(id).value){
+  const node=el(id);
+  node.replaceChildren(...choices.map(([name,key])=>new Option(name,key,false,key===chosen)));
+  node.disabled=!choices.length;
 }
 function filter(){
-  const words=el('search').value.toLowerCase().trim().split(/\s+/);
-  const matches=boards.filter(r=>words.every(w=>(label(r)+' '+variant(r)+' '+rom(r)).toLowerCase().includes(w)));
-  el('board').replaceChildren(...matches.map(r=>new Option(label(r),variant(r),false,variant(r)===current)));
+  const hits=scores.filter(r=>matchesTable(r,'search')&&matchesPlayer(r));
+  const keys=new Set(hits.map(variant));
+  const matches=boards.filter(r=>keys.has(variant(r)));
+  el('matches').textContent=matches.length+' table variants · '+hits.length+' player bests';
+  const results=el('results');
+  results.hidden=!query('findPlayer')&&!el('findCountry').value;
+  if(!results.hidden)grid('results',hits,{Table:r=>link(label(r),tableLink(r).hash.slice(1)),...columns},'No matching players.');
+  options('board',matches.map(r=>[label(r),variant(r)]),current);
   el('board').hidden=!matches.length;
   showBoard();
+}
+function exportChoices(){
+  const players=[...new Set(scores.map(r=>r.player))].sort().filter(p=>p.toLowerCase().includes(query('playerFilter')));
+  options('exportPlayer',players.map(p=>[p,p]));
+  el('playerCsv').disabled=!players.length;
+  const tables=boards.filter(r=>matchesTable(r,'exportSearch'));
+  options('exportBoard',tables.map(r=>[label(r),variant(r)]));
+  el('publicCsv').disabled=!tables.length;
+  const mine=new Set(scores.filter(r=>r.player===el('identity').textContent).map(variant));
+  options('myTable',[['All my tables',''],...boards.filter(r=>mine.has(variant(r))).map(r=>[label(r),variant(r)])]);
 }
 const page=()=>location.hash.slice(1).split('?')[0]||'home';
 function route(navigate=true){
   const params=new URLSearchParams(location.hash.split('?')[1]);
-  const pages=['home','scores','account','guide','settings','export','player'];
+  const pages=['home','scores','account','guide','settings','export','player','about'];
   const active=pages.includes(page())?page():'home';
   for(const id of pages)el(id).hidden=id!==active;
   document.querySelectorAll('nav a').forEach(a=>{
@@ -101,14 +131,15 @@ function route(navigate=true){
   });
   if(navigate && active==='scores' && params.has('board')){
     current=params.get('board');
-    el('search').value='';
+    el('search').value=el('findCountry').value=el('findPlayer').value='';
   }
   if(active==='player'){
     const name=params.get('player');
     el('profile').textContent=name;
     grid('bests',scores.filter(r=>r.player===name),{Table:r=>link(label(r),tableLink(r).hash.slice(1)),Score:points});
   }
-  if(boards.length || scores.length)filter();
+  if(active==='scores')filter();
+  if(active==='export')exportChoices();
 }
 async function personal(){
   const id=++personalRequest;
@@ -127,6 +158,7 @@ function signedIn(request,handle){
   el('identity').textContent=handle||'';
   el('feedback').textContent=el('result').textContent='';
   for(const node of document.querySelectorAll('.guest,.owner'))node.hidden=node.classList.contains('guest')?!!handle:!handle;
+  exportChoices();
   personal();
 }
 async function load(){
@@ -142,11 +174,18 @@ async function load(){
     el('status').textContent='Standings unavailable. Previous results may be stale.';
     return;
   }
-  scores=best.value;
+  el('apiWarning').hidden=!best.value.some(r=>!r.received);
+  const grouped=new Map();
+  for(const item of best.value){
+    const key=variant(item);
+    if(!grouped.has(key))grouped.set(key,[]);
+    grouped.get(key).push(item);
+  }
+  scores=Array.from(grouped.values()).flatMap(ranked);
   boards=Array.from(new Map(scores.map(r=>[variant(r),r])).values()).sort((a,b)=>label(a).localeCompare(label(b)));
   el('status').textContent='Standings updated '+new Date().toLocaleTimeString();
   route(false);
-  if(!boards.length)filter();
+
 }
 function download(rows,name){
   if(!rows.length){el('feedback').textContent='No scores for this selection.';return;}
@@ -154,29 +193,46 @@ function download(rows,name){
     const s=String(value??'');
     return '"'+(/^[\s=+@-]/.test(s)?"'":'')+s.replaceAll('"','""')+'"';
   };
-  const lines=[['Table','ROM','Version','Rules','Player','Date (UTC)','Rank','Mode','Score'],
-    ...rows.map(r=>[title(r),rom(r),r.version,r.rules,r.player,r.received,r.rank,r.mode,r.score])];
+  const lines=[['Table','ROM','Version','Rules','Player','Country','Date (UTC)','Rank','Mode','Score','Modes in game (points)'],
+    ...rows.map(r=>[title(r),rom(r),r.version,r.rules,r.player,r.country,r.received,r.rank,r.mode,r.score,
+      (r.modes||[]).map(m=>m.name+' ('+m.score+')').join(' | ')])];
   const csv=lines.map(row=>row.map(quote).join(',')).join('\r\n');
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}));
-  a.download='pinhead-'+name+'.csv';
+  a.download=['pinhead',name.replace(/[^a-z0-9_-]/gi,'-'),new Date().toISOString().replace(/[:.]/g,'-'),crypto.randomUUID().slice(0,8)].join('-')+'.csv';
   a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),1000);
   el('feedback').textContent=rows.length+' scores exported.';
 }
-async function mine(filtered){
-  const id=session,key=current;
+el('allCsv').onclick=async()=>{
+  const id=session,key=el('myTable').value;
   try{
     const data=await accountRequest('/scores');
     if(id!==session)return;
-    download(data.scores.filter(r=>!filtered||variant(r)===key).map(r=>({...r,player:data.player})),'my-games');
+    download(data.scores.filter(r=>!key||variant(r)===key).map(r=>({...r,player:data.player,country:scores.find(row=>row.player===data.player)?.country})),data.player+'-'+(key||'all-games'));
   }catch{el('feedback').textContent='Export unavailable. Check your sign-in.';}
-}
-el('publicCsv').onclick=()=>download(selected,'standings');
-el('modeCsv').onclick=()=>download(modes,'modes');
-el('tableCsv').onclick=()=>mine(true);
-el('allCsv').onclick=()=>mine(false);
-el('search').oninput=()=>{
+};
+el('playerCsv').onclick=()=>{
+  const handle=el('exportPlayer').value;
+  download(scores.filter(r=>r.player===handle),handle+'-bests');
+};
+el('publicCsv').onclick=async()=>{
+  const key=el('exportBoard').value;
+  const bests=scores.filter(r=>variant(r)===key);
+  try{download([...bests,...await modeRows(bests[0])],key);}
+  catch{el('feedback').textContent='Could not retrieve mode data. Please retry.';}
+};
+el('saveCountry').onclick=async()=>{
+  const id=session;
+  try{
+    await accountRequest('/country','POST',{code:el('country').value});
+    if(id!==session)return;
+    el('countryStatus').textContent='Country saved.';
+    await load();
+  }catch{el('countryStatus').textContent='Could not save country. Check your sign-in and API version.';}
+};
+for(const id of ['playerFilter','exportSearch'])el(id).oninput=exportChoices;
+for(const id of ['search','findPlayer','findCountry'])el(id).oninput=()=>{
   history.replaceState(null,'','#scores');
   filter();
 };
@@ -188,6 +244,23 @@ el('reload').onclick=load;
 const old=new URLSearchParams(location.search);
 if(old.has('player')||old.has('board'))history.replaceState(null,'',location.pathname+'#'+(old.has('player')?'player':'scores')+'?'+old);
 window.onhashchange=()=>{route();window.scrollTo(0,0);};
+let timer;
+function schedule(){
+  clearInterval(timer);
+  const delay=Number(el('interval').value);
+  if(delay)timer=setInterval(()=>{if(!document.hidden&&!el('reload').disabled)load();},delay*1000);
+}
+for(const id of ['clock','interval']){
+  try{
+    const value=localStorage.getItem('pinhead-'+id);
+    if([...el(id).options].some(o=>o.value===value))el(id).value=value;
+  }catch{}
+  el(id).onchange=()=>{
+    try{localStorage.setItem('pinhead-'+id,el(id).value);}catch{}
+    schedule();
+    load();
+  };
+}
+schedule();
 route();
 load();
-setInterval(()=>{if(!document.hidden&&!el('reload').disabled)load();},30000);

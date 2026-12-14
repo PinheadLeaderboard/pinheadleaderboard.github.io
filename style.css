@@ -69,3 +69,11 @@ tr{display:grid;grid-template-columns:1fr 1fr;padding:12px;border-bottom:1px sol
 td,td:last-child{display:block;padding:5px;border:none;text-align:left;overflow-wrap:anywhere}
 td:before{display:block;content:attr(data-label);text-transform:uppercase;font:12px monospace;color:#b0bfd6}
 }
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+.filters input,.filters select,#export input{margin:8px 0;width:100%;height:52px}
+#export article,#settings article{margin:16px 0}
+article h3:first-child{margin-top:0}
+#countryStatus,#feedback,#matches{color:var(--gold)}
+#results{max-height:360px;overflow:auto}
+#about a{color:var(--gold);text-decoration:underline}
+#export button{margin-top:8px}
