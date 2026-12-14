@@ -2,7 +2,7 @@
 const authOrigin = 'https://faqgwzeflcxhiforkela.supabase.co';
 const publicKey = 'sb_publishable_hMZuaDY4q0wQ5Pp5efkaSw__e3bCUAx';
 if (api && authOrigin && publicKey.startsWith('sb_publishable_')) {
-  el('accountLink').hidden = el('account').hidden = false;
+
   let token;
   const notice = text => el('notice').textContent = text;
   // Discard confirmation tokens immediately. This pilot requires a fresh sign-in.
@@ -10,10 +10,11 @@ if (api && authOrigin && publicKey.startsWith('sb_publishable_')) {
   if (callback.has('access_token') || callback.has('error')) {
     history.replaceState(null,'',location.pathname+'#account');
     notice(callback.has('error') ? 'Confirmation link invalid or expired.' : 'Email confirmed. Sign in to continue.');
-    el('account').scrollIntoView();
+    route();
   }
   const signOut = () => {
     token = null;
+    signedIn(null);
     el('member').hidden = true;
     el('login').hidden = false;
     el('devices').replaceChildren();
@@ -21,9 +22,11 @@ if (api && authOrigin && publicKey.startsWith('sb_publishable_')) {
     notice('Signed out on this page.');
   };
   async function account(path='',method='GET',body) {
+    const original=token;
     const headers={Authorization:'Bearer '+token};
     if(body) headers['Content-Type']='application/json';
     const res=await fetch(api+'/api/v1/account'+path,{method,headers,body:JSON.stringify(body),redirect:'error'});
+    if(token!==original)throw Error('Session changed.');
     if (res.status===401) signOut();
     if (!res.ok) throw Error(res.status===409?'Check the code and choose an available handle.':'Check your sign-in and connection.');
     if (method==='GET') return res.json();
@@ -33,7 +36,7 @@ if (api && authOrigin && publicKey.startsWith('sb_publishable_')) {
     if (!token) return;
     el('login').hidden=true;
     el('member').hidden=false;
-    el('privacy').hidden=!data.handle;
+    signedIn(account,data.handle);
     el('handle').value=data.handle||'';
     el('handle').readOnly=!!data.handle;
     el('devices').replaceChildren();
@@ -51,20 +54,10 @@ if (api && authOrigin && publicKey.startsWith('sb_publishable_')) {
       el('devices').append(line);
     }
   }
-  el('export').onclick=async()=>{
-    try {
-      const scores=await account('/scores');
-      const link=document.createElement('a');
-      link.href=URL.createObjectURL(new Blob([JSON.stringify(scores)],{type:'application/json'}));
-      link.download='pinhead-scores.json';
-      link.click();
-      setTimeout(()=>URL.revokeObjectURL(link.href),1000);
-    } catch(e){notice(e.message);}
-  };
   el('erase').onclick=async()=>{
     if(!confirm('Permanently delete all your online scores? Local history stays intact. Disconnect cabinets first to prevent more uploads.')) return;
-    try { await account('/scores','DELETE'); notice('Online scores deleted.'); await load(); }
-    catch(e){notice(e.message);}
+    try { await account('/scores','DELETE'); el('result').textContent='Online scores deleted.'; el('mine').replaceChildren(); await load(); }
+    catch(e){el('result').textContent=e.message;}
   };
   el('logout').onclick=async()=>{
     const current=token;

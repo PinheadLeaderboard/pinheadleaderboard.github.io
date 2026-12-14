@@ -4,3 +4,5 @@ Static site for https://pinheadleaderboard.github.io/ served from main at the re
 Run locally using python3 -m http.server 8080.
 
 The pilot reads public personal bests from https://pinhead-leaderboard-api.onrender.com/api/v1/boards. Supabase Auth handles email registration and sign-in. Only public configuration belongs here. Keep database and player credentials out of the repository. Registration does not enable uploads. Players must pair a cabinet and confirm P1 sharing in the desktop app.
+
+The latest-five feed and mode rankings need the API from 5c72d6e or later. The table search and CSV exports use existing public bests and authenticated personal history. Timestamps shown in the browser use local time. Personal CSV dates use UTC. Table and mode CSVs contain ranks. Personal history includes all games or just the selected variant. Public title mappings in titles.js derive from Tom Collins and contributors' pinball-memory-maps (ODbL 1.0, pinned source linked in the file).
