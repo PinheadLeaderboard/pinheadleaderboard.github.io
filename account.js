@@ -28,7 +28,13 @@ if (api && authOrigin && publicKey.startsWith('sb_publishable_')) {
       if(restore)await refresh();
     }catch{if(id===generation){notice('Could not renew session. Check your connection.');timer=setTimeout(renew,30000);}}
   }
-  const notice = text => el('notice').textContent = text;
+  const notice = text => {
+    const target=el('notice');
+    const section=document.activeElement?.closest('#security,#cabinets');
+    if(section&&section.open&&!el('member').hidden)section.append(target);
+    else el('account').append(target);
+    target.textContent=text;
+  };
   // Remove credentials from the address bar before any further navigation.
   const callback = new URLSearchParams(location.hash.slice(1));
   if (callback.has('access_token') || callback.has('error')) {
@@ -58,7 +64,7 @@ if (api && authOrigin && publicKey.startsWith('sb_publishable_')) {
     const res=await fetch(api+'/api/v1/account'+path,{method,headers,body:JSON.stringify(body),redirect:'error'});
     if(token!==original)throw Error('Session changed.');
     if (res.status===401) signOut();
-    if (!res.ok) throw Error(res.status===409?'Check the code and choose an available handle.':'Check your sign-in and connection.');
+    if(!res.ok)throw Object.assign(Error(res.status===409?'Check the code and choose an available handle.':'Check your sign-in and connection.'),{status:res.status});
     if (method==='GET') return res.json();
   }
   async function refresh() {
@@ -91,6 +97,8 @@ if (api && authOrigin && publicKey.startsWith('sb_publishable_')) {
         try{await account('/rename','POST',{device:device.id,name});await refresh();notice('Cabinet renamed.');}
         catch{notice('Unable to rename cabinet. Check the name and connection.');}
       };
+      revoke.onclick=withFeedback(revoke.onclick);
+      rename.onclick=withFeedback(rename.onclick);
       line.append(revoke);
       if(Object.hasOwn(device,'name'))line.append(rename);
       el('devices').append(line);

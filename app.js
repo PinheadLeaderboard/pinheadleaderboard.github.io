@@ -12,7 +12,7 @@ const link = (name,path) => {
   return a;
 };
 const tableLink = r => link(title(r),'scores?board='+encodeURIComponent(variant(r)));
-const playerLink = r => link(r.player,'player?player='+encodeURIComponent(r.player));
+const playerLink = r => profileLink(r.player);
 const regions=new Intl.DisplayNames(['en'],{type:'region'});
 const codes='AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW'.split(' ').sort((a,b)=>regions.of(a).localeCompare(regions.of(b)));
 for(const [id,blank] of [['country','Private'],['findCountry','All countries'],['competitionCountry','Worldwide']]){
@@ -160,7 +160,7 @@ function route(navigate=true){
   }
   if(active==='player')showPlayer(params.get('player'));
   if(active==='friends')showFriends();
-  if(active==='competitions'||(active==='account'&&me()))loadEvents();
+  if(active==='competitions'||(active==='account'&&me()&&(!roleChecked||el('manager').open||!navigate)))loadEvents();
   if(active==='scores')filter();
   if(active==='competitions')contestChoices();
   if(active==='export')exportChoices();
@@ -182,6 +182,7 @@ function signedIn(request,handle){
   el('personal').hidden=!request;
   el('mine').replaceChildren();
   el('identity').textContent=handle||'';
+  markPlayer(el('identity'),handle||'');
   el('feedback').textContent=el('result').textContent='';
   for(const node of document.querySelectorAll('.guest,.owner'))node.hidden=node.classList.contains('guest')?!!handle:!handle;
   exportChoices();
@@ -190,6 +191,7 @@ function signedIn(request,handle){
 }
 async function load(){
   const id=++loading;
+  refreshOG();
   el('reload').disabled=true;
   personal();
   const [best,recent]=await Promise.allSettled([get('boards'),get('recent')]);
@@ -277,14 +279,14 @@ if(old.has('player')||old.has('board'))history.replaceState(null,'',location.pat
 window.onhashchange=()=>{route();window.scrollTo(0,0);};
 let friendships=[],eventsList=[],friendSerial=0,eventSerial=0,scoreSerial=0;
 const me=()=>el('identity').textContent;
-const profileLink=name=>link(name,'player?player='+encodeURIComponent(name));
+const profileLink=name=>markPlayer(link(name,'player?player='+encodeURIComponent(name)),name);
 function resetCommunity(){
   friendSerial++;
   eventSerial++;
   friendships=[];
   for(const id of ['audit','adminNote','friendList','friendNote','myProfile','friendRanks','inviteNote'])el(id).replaceChildren();
   for(const id of ['moderate','createEvent','addFriend'])el(id).reset();
-  el('subject').disabled=false;
+  resetTournament();
   el('manager').hidden=true;
   el('manager').open=false;
 }
@@ -320,7 +322,7 @@ for(const [key,name,description] of badges){
 }
 el('grant').onsubmit=e=>{
   e.preventDefault();
-  manage('/og',{player:el('ogPlayer').value,give:e.submitter.value==='give'});
+  return awardOG(el('ogPlayer').value.toUpperCase(),e.submitter.value==='give');
 };
 async function showPlayer(name){
   const bests=scores.filter(r=>r.player===name);
@@ -328,9 +330,10 @@ async function showPlayer(name){
   const wins=bests.filter(r=>r.rank===1).length;
   if(el('profile').textContent!==name)el('inviteNote').textContent='';
   el('profile').textContent=name;
+  markPlayer(el('profile'),name);
   el('playerBio').textContent=[bests[0]?.country?countryName(bests[0]):'',count+' tables',wins+' first places'].filter(Boolean).join(' · ');
   el('invite').hidden=!me()||name===me()||!bests.length;
-  el('invite').onclick=()=>changeFriend(name,'request','inviteNote');
+  el('invite').onclick=withFeedback(()=>changeFriend(name,'request','inviteNote'));
   renderProfile(name,false);
   grid('bests',bests,{Table:r=>link(label(r),tableLink(r).hash.slice(1)),Rank:columns.Rank,Date:date,Score:points});
 }
@@ -357,7 +360,7 @@ async function showFriends(){
       function action(label,kind){
         const button=document.createElement('button');
         button.textContent=label;
-        button.onclick=()=>changeFriend(item.player,kind,'friendNote');
+        button.onclick=withFeedback(()=>changeFriend(item.player,kind,'friendNote'));
         row.append(button);
       }
       if(item.status==='received')action('Accept','accept');
@@ -378,12 +381,12 @@ async function changeFriend(player,action,target){
     if(page()==='friends')showFriends();
   }catch{if(id===session)el(target).textContent='Check the public handle and existing requests.';}
 }
-el('addFriend').onsubmit=e=>{e.preventDefault();changeFriend(el('otherPlayer').value.trim(),'request','friendNote');};
+el('addFriend').onsubmit=e=>{e.preventDefault();return changeFriend(el('otherPlayer').value.trim(),'request','friendNote');};
 async function showEvent(){
   const serial=++scoreSerial;
   const event=eventsList.find(x=>x.id===el('eventList').value);
   el('eventScores').replaceChildren();
-  if(!event){el('eventInfo').textContent='No scheduled tournaments yet.';return;}
+  if(!event){el('eventInfo').textContent='No tournaments in this view.';return;}
   const state=event.cancelled?'Cancelled':Date.now()<Date.parse(event.start)?'Upcoming':Date.now()>=Date.parse(event.end)?'Ended':'Live';
   el('eventInfo').textContent=[state,label(event),new Date(event.start).toLocaleString()+' – '+new Date(event.end).toLocaleString()].join(' · ');
   if(event.cancelled)return;
@@ -392,7 +395,6 @@ async function showEvent(){
     if(serial===scoreSerial)grid('eventScores',ranked(rows),columns,'No qualifying scores yet.');
   }catch{if(serial===scoreSerial)el('eventScores').textContent='Could not retrieve results.';}
 }
-el('eventList').onchange=showEvent;
 async function loadEvents(selectName){
   const seq=++eventSerial;
   try{
@@ -401,55 +403,40 @@ async function loadEvents(selectName){
     if(managing){
       access=await accountRequest('/management');
       if(seq!==eventSerial)return;
+      roleChecked=true;
       el('manager').hidden=!access.admin;
       if(!access.admin||!el('manager').open)return;
       const updated=Object.hasOwn(access,'owner');
-    el('editEvent').disabled=!updated;
-    el('reviewPanel').hidden=!updated;
-    if(!updated)clearEvent();
-    ownerAccess=!!access.owner;
+      el('editEvent').disabled=true;
+      el('reviewPanel').hidden=!updated;
+      if(!updated)clearEvent();
+      ownerAccess=!!access.owner;
       el('adminRole').textContent=(ownerAccess?'Owner':'Administrator')+(updated?' · API connected':' · Additional tools require the 0.8.5 API');
       if(!ownerAccess&&el('action').querySelector('[value="appoint"],[value="demote"]'))el('review').hidden=true;
     }
     const data=await get('events');
     if(seq!==eventSerial)return;
     eventsList=data;
-    options('eventList',data.map(e=>[e.name+(e.cancelled?' (cancelled)':''),e.id]),data.find(e=>e.name===selectName)?.id??new URLSearchParams(location.hash.split('?')[1]).get('event')??el('eventList').value);
-    showEvent();
-    if(!managing)return;
-    options('adminEvent',data.map(e=>[e.name,e.id]),el('eventList').value);
+    if(!managing){
+      const requested=new URLSearchParams(location.hash.split('?')[1]).get('event');
+      const match=data.find(e=>e.id===requested);
+      if(match)el('eventFilter').value=periodOf(match);
+      filterEvents(requested||el('eventList').value);
+      return;
+    }
+    const chosen=data.find(e=>e.id===selectName)?.id||data.find(e=>e.name===selectName)?.id||el('adminEvent').value;
+    options('adminEvent',data.map(e=>[eventLabel(e),e.id]),chosen);
+    adminFeatures=access;
+    await selectTournament();
+    if(seq!==eventSerial)return;
     options('eventBoard',boards.map(r=>[label(r),variant(r)]));
-    grid('audit',access.audit,{Actor:r=>r.actor,Tournament:r=>data.find(e=>e.id===r.eventId)?.name||'—',Player:r=>r.player||'—',
-      Decision:r=>r.action,Reason:r=>r.reason,Date:r=>date({received:r.recorded})},'No decisions yet.');
+    showAudit(access.audit,data);
   }catch{if(seq===eventSerial)el(page()==='account'?'notice':'eventInfo').textContent='Tournament service unavailable.';}
 }
-async function manage(path,body){
-  const id=session;
-  try{
-    await accountRequest(path,'POST',body);
-    if(id!==session)return;
-    el('adminNote').textContent='Saved.';
-    el('reason').value='';
-    if(path==='/events')clearEvent();
-    await loadEvents(body.name);
-  }catch{if(id===session)el('adminNote').textContent='Could not save. Check permissions, event dates and player eligibility.';}
+function showAudit(audit,data){
+    grid('audit',audit,{Actor:r=>r.actor?profileLink(r.actor):'—',Tournament:r=>data.find(e=>e.id===r.eventId)?.name||'—',Player:r=>r.player?profileLink(r.player):'—',
+      Decision:r=>r.action,Reason:r=>r.reason,Date:r=>date({received:r.recorded})},'No decisions yet.');
 }
-el('createEvent').onsubmit=e=>{
-  e.preventDefault();
-  const row=boards.find(r=>variant(r)===el('eventBoard').value);
-  if(!row)return;
-  manage('/events',{id:editingEvent,name:el('eventTitle').value,table:row.table,version:row.version,rules:row.rules,
-    start:new Date(el('eventStart').value).toISOString(),end:new Date(el('eventEnd').value).toISOString()});
-};
-el('decision').onchange=()=>el('subject').disabled=el('decision').value==='cancel';
-el('moderate').onsubmit=e=>{
-  e.preventDefault();
-  const event=eventsList.find(x=>x.id===el('adminEvent').value);
-  if(!event||event.cancelled)return;
-  const action=el('decision').value,player=action==='cancel'?'':el('subject').value.trim();
-  if(confirm(action.toUpperCase()+' '+player+' in '+event.name+'?'))manage('/moderate',{event:event.id,action,player,reason:el('reason').value});
-};
-
 let timer;
 function schedule(){
   clearInterval(timer);

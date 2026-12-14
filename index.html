@@ -33,12 +33,12 @@
 <select id="board" aria-label="Matching tables"></select>
 <h3 id="selected"></h3><div id="standings"></div>
 <h2>Mode high scores</h2><div id="modes"></div></section>
-<section hidden id="player"><b>PLAYER PROFILE</b><h2 id="profile"></h2>
+<section hidden id="player"><b>PLAYER PROFILE</b><h2 id="profile"></h2><a class="owner" hidden href="#account">← My Profile</a>
 <div id="publicCard"></div><p id="playerBio"></p><button hidden id="invite">Add friend</button><p id="inviteNote" role="status"></p>
 <div id="publicCups" class="cups"></div><h3>Achievements</h3><div class="badges" id="awards"></div>
 <p class="note">Competition badges follow eligible results. Gold borders mark earned achievements.</p>
 <h3>Personal bests</h3><div id="bests"></div></section>
-<section hidden id="friends"><b>PLAYER NETWORK</b><h2>Friends</h2><p>Enter another paired player’s handle. They must accept your request in Friends before your shared rankings appear.</p>
+<section hidden id="friends"><b>PLAYER NETWORK</b><h2>Friends</h2><a class="owner" hidden href="#account">← My Profile</a><p>Enter another paired player’s handle. They must accept your request in Friends before your shared rankings appear.</p>
 <p class="guest"><a href="#account">Sign in and pair your cabinet</a> to send and accept requests.</p>
 <div class="owner" hidden><div id="myProfile"></div>
 <form id="addFriend"><label>Public player handle<input id="otherPlayer" required maxlength="16" pattern="[a-zA-Z0-9_]{3,16}"></label><button class="go">Send request</button></form>
@@ -66,45 +66,49 @@
 <button id="saveCountry">Save country</button><p id="countryStatus" role="status"></p><p>One permanent handle per account. Manage paired devices in <a href="#account">My Profile</a>.</p>
 <article><h3>Delete online scores</h3><p>This permanently removes your games and mode scores across all tables. Local history stays intact. Disconnect first to stop future uploads.</p><button id="erase">Delete all my online scores</button></article></div>
 <p id="result" role="status"></p></section>
-<section id="account" hidden><b>PLAYER ACCOUNT · 0.8.5</b><h2>My Profile</h2>
+<section id="account" hidden><b>PLAYER ACCOUNT · 0.8.6</b><h2>My Profile</h2>
 <div id="ownCard" class="owner" hidden></div>
 <div class="profileNav owner" hidden><a href="#settings">Profile settings</a><a href="#export">Export scores</a><a href="#friends">My friends</a><a id="publicLink">Public profile</a></div><p class="guest">Register with your email and confirm it before signing in. Your email stays private. Pairing and score uploads are optional.</p><form id="login"><label>Email<input required type="email" autocomplete="username" id="email"></label><label>Password<input type="password" required minlength="8" autocomplete="current-password" id="password"></label><label><input type="checkbox" id="stay"> Stay signed in on this trusted device</label><div><button class="go">Sign in</button> <button value="signup">Register</button> <button id="resetPassword" type="button">Forgot password?</button></div></form>
 <div id="member" hidden><button id="logout">Sign out</button> <button id="everywhere">Sign out everywhere</button><div class="owner" hidden>
-<details><summary>My trophy cabinet</summary><div id="myCups" class="cups"></div></details>
-<details><summary>My achievements</summary><div id="myBadges" class="badges"></div></details>
-</div><details hidden id="manager"><summary>Administration</summary>
+<details><summary>My achievements</summary><div id="myBadges" class="badges"></div></details><details><summary>My trophy cabinet</summary><div id="myCups" class="cups"></div></details>
+
+</div><details id="cabinets" open><summary>My cabinets</summary><p>In your Pinhead desktop app, open Online and enter this API address</p><p><code style="overflow-wrap:anywhere">https://pinhead-leaderboard-api.onrender.com</code></p>
+<form id="claim"><label>Public handle<input id="handle" pattern="[A-Za-z0-9_]{3,16}" required maxlength="16"></label><label>8-digit cabinet code<input id="code" required inputmode="numeric" pattern="[0-9]{8}" maxlength="8"></label><button class="go">Pair cabinet</button></form><p>After pairing you can optionally share your country in Settings. Only pair a code shown on your own cabinet. Your handle, recent scores, submission times and best scores will be public when you enable uploads.</p><div id="devices"></div></details>
+<details id="security"><summary>Account security</summary>
+<form id="passwordChange"><label>New password<input required id="newPassword" type="password" minlength="8" autocomplete="new-password"></label><button>Change password</button></form>
+<p>Deleting your account permanently removes your sign-in, profile, scores, awards, friends and cabinet connections. Moderation history is retained. Local scores stay on your computer.</p>
+<button id="closeAccount">Delete account</button></details><details hidden id="manager"><summary>Administration</summary>
 <p id="adminRole"></p><p>Account roles assigned through Render must be changed there. A configured owner can appoint additional administrators by handle below.</p>
-<div hidden id="reviewPanel"><h3>Player and score review</h3>
+<div hidden class="task" id="reviewPanel"><h3>Player and score review</h3>
 <form id="lookup"><label>Exact handle<input required id="targetPlayer" maxlength="16"></label><button>Find player</button></form>
 <div id="review" hidden><h4 id="reviewTitle"></h4>
 <form id="control"><label>Action<select id="action"></select></label>
 <label id="gameLabel">Submission<select id="gameId"></select></label>
 <label>Reason for audit history<input required minlength="3" maxlength="240" id="why"></label>
 <button>Apply change</button></form></div><p id="reviewNote" role="status"></p></div>
-<h3>Special achievements</h3><form id="grant"><label>Early player handle<input id="ogPlayer" required maxlength="16" pattern="[A-Za-z0-9_]{3,16}"></label><button value="give">Award OG</button><button value="remove">Remove OG</button></form>
-<h3>Tournament schedule</h3><label>Selected tournament<select id="adminEvent"></select></label>
-<a href="#competitions">View standings</a> <button id="editEvent" disabled>Edit upcoming event</button> <button id="newEvent">New tournament</button>
-<form id="createEvent">
+<div class="task"><h3>OG award</h3><p>Early players receive a gold handle and OG badge across the site.</p><form id="grant"><label>Early player handle<input id="ogPlayer" required maxlength="16" pattern="[A-Za-z0-9_]{3,16}"></label><button value="give">Award OG</button><button value="remove">Remove OG</button></form>
+<p role="status" id="ogStatus"></p></div>
+<div class="task"><h3>Manage a tournament</h3><label>Selected tournament<select id="adminEvent"></select></label>
+<p id="eventContext"></p><a id="standingsLink" href="#competitions">View standings</a> <button id="editEvent" disabled>Edit upcoming event</button> <button id="newEvent">New tournament</button>
+<button id="deleteEvent" hidden>Delete tournament</button><p role="status" id="selectionNote"></p></div>
+<div class="task"><h3 id="editorHeading">New tournament</h3><form id="createEvent">
 <label>Name<input required minlength="3" maxlength="80" id="eventTitle"></label>
 <label>Table and rules<select required id="eventBoard"></select></label>
 <div class="filters"><label>Starts (local time)<input required type="datetime-local" id="eventStart"></label>
 <label>Ends (local time)<input required type="datetime-local" id="eventEnd"></label></div>
 <button id="submitEvent" class="go">Create tournament</button></form>
-<h3>Moderate selected tournament</h3>
+<p id="scheduleNote" role="status"></p></div>
+<div class="task"><h3>Moderation</h3><strong id="moderating"></strong>
 <p>Exclusion removes all of a player's scores from this event only. Cancellation is permanent.</p>
-<form id="moderate">
+<p id="eligibility" role="status"></p><form id="moderate" hidden>
 <label>Decision<select id="decision"><option value="exclude">Exclude player</option><option value="reinstate">Reinstate player</option><option value="cancel">Cancel tournament</option></select></label>
-<label>Player handle<input id="subject" required maxlength="16"></label>
+<label id="eligibleLabel">Eligible player<select id="subject" required></select></label>
 <label>Private reason<input required minlength="3" id="reason" maxlength="240"></label><button>Apply decision</button>
-</form><p role="status" id="adminNote"></p><h3>Recent decisions</h3><div id="audit"></div>
-</details><details id="cabinets" open><summary>My cabinets</summary><p>In your Pinhead desktop app, open Online and enter this API address</p><p><code style="overflow-wrap:anywhere">https://pinhead-leaderboard-api.onrender.com</code></p>
-<form id="claim"><label>Public handle<input id="handle" pattern="[A-Za-z0-9_]{3,16}" required maxlength="16"></label><label>8-digit cabinet code<input id="code" required inputmode="numeric" pattern="[0-9]{8}" maxlength="8"></label><button class="go">Pair cabinet</button></form><p>After pairing you can optionally share your country in Settings. Only pair a code shown on your own cabinet. Your handle, recent scores, submission times and best scores will be public when you enable uploads.</p><div id="devices"></div></details>
-<details id="security"><summary>Account security</summary>
-<form id="passwordChange"><label>New password<input required id="newPassword" type="password" minlength="8" autocomplete="new-password"></label><button>Change password</button></form>
-<p>Deleting your account permanently removes your sign-in, profile, scores, awards, friends and cabinet connections. Moderation history is retained. Local scores stay on your computer.</p>
-<button id="closeAccount">Delete account</button></details></div><p id="notice" role="status"></p></section>
+</form><p role="status" id="adminNote"></p></div><div class="task"><h3>Recent decisions</h3><div id="audit"></div></div>
+</details></div><p id="notice" role="status"></p></section>
 <section id="competitions" hidden>
 <b>OPEN PILOT</b><h2>Competitions</h2><p>Weekly and monthly standings are automatic. Only designated administrators can schedule tournaments or manage awards.</p><h3>Scheduled tournaments</h3>
+<label>Show<select id="eventFilter"><option value="active">Live and upcoming</option><option value="history">Previous tournaments</option><option value="cancelled">Cancelled</option></select></label>
 <select id="eventList" aria-label="Scheduled tournaments"></select>
 <p id="eventInfo" role="status"></p><div id="eventScores"></div>
 
@@ -125,7 +129,7 @@
 <p>This pilot uses unverified submissions. Scheduled tournament winners receive a table trophy after closing. Tied leaders each win. Weekly and monthly rankings are separate. Results can change after moderation or score deletion.</p></details>
 </section>
 <section hidden id="downloads"><b>WINDOWS X64 · UNSIGNED PILOT</b><h2>Downloads</h2>
-<article><h3>Pinhead Leaderboard 0.8.5</h3><p>Includes the desktop app and Pinhead Probe 0.8.1 for VPX 10.9 x64. Extract the whole ZIP, then open Settings &amp; diagnostics → Probe installer.</p>
+<article><h3>Pinhead Leaderboard 0.8.5</h3><p>Includes the desktop app and Pinhead Probe 0.8.1 for VPX 10.9 x64. Extract the whole ZIP to a folder of your choosing, run <code>PinheadLeaderboard.exe</code>, then open Settings &amp; diagnostics → Probe installer.</p>
 <a class="go" href="https://github.com/PinheadLeaderboard/pinheadleaderboard.github.io/releases/download/v0.8.5/PinheadLeaderboard-win-x64.zip">Download Windows bundle</a></article>
 <p>Already have the app? <a href="https://github.com/PinheadLeaderboard/pinheadleaderboard.github.io/releases/download/v0.8.5/Pinhead-Probe-x64.zip">Download Probe only</a> · <a href="https://github.com/PinheadLeaderboard/pinheadleaderboard.github.io/releases/download/v0.8.5/SHA256SUMS.txt">SHA-256 checksums</a></p>
 <p>These pilot files are unsigned. Verify the checksum before running. <a href="#guide">Installation help</a></p></section>
@@ -161,7 +165,7 @@
 <h3>Virtual pinball community</h3>
 <ul><li><a href="https://github.com/vpinball/vpinball">Visual Pinball X (VPX)</a> · Simulator and releases</li>
 <li><a href="https://vpuniverse.com/">VPUniverse (VPU)</a> · Tables, resources and community</li>
-<li><a href="https://www.vpforums.org/">VPForums (VPF)</a> · Forums, guides and downloads</li></ul>
+<li><a href="https://www.vpforums.org/">VPForums (VPF)</a> · Forums, guides and downloads</li><li><a href="https://virtualpinballspreadsheet.github.io/games">Virtual Pinball Spreadsheet</a> · Games and resources</li></ul>
 <h3>Table name credits</h3><p>Pinhead matches ROM identifiers to table names using the pinball-memory-maps database by Tom Collins and contributors. The title mapping is available under the Open Database License.</p><a href="https://github.com/tomlogic/pinball-memory-maps">Titles · Tom Collins &amp; contributors</a> <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a></section></main>
 <script src="titles.js"></script>
-<script src="app.js"></script><script src="profile.js"></script><script src="account.js"></script></html>
+<script src="app.js"></script><script src="profile.js"></script><script src="tournaments.js"></script><script src="account.js"></script><script src="feedback.js"></script></html>

@@ -139,3 +139,48 @@ input[type=checkbox]{width:auto!important;accent-color:var(--gold)}
  #account label,#account button,#account .filters{max-width:100%;min-width:0;white-space:normal}
  #account .filters{display:block}
 }
+/* 0.8.6 — profile and administration */
+#member>details{border:1px solid #35445e;padding:0 20px 16px}
+#member>details:not([open]){padding-bottom:0}
+#member>details>summary{padding:18px 0}
+#member>details[open]>summary{border-bottom:1px solid #40516d;margin-bottom:18px}
+#manager .task{background:#111b2c;border:1px solid #35445e;border-left:4px solid #647ea3;border-radius:12px;margin:20px 0;padding:clamp(14px,2.4vw,28px)}
+#manager .task:focus-within{border-left-color:var(--gold)}
+#manager .task h3{margin:0 0 12px;color:var(--paper);font-size:1.25rem}
+#account #manager form,#account #claim,#account #passwordChange,#account #login,#devices p{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+#account #manager label,#account #claim label,#account #login label{flex:1 1 220px;min-width:0;max-width:100%}
+#account #manager form input,#account #manager form select,#account #claim input,#account #login input:not([type=checkbox]){width:100%;margin:6px 0 0;min-height:48px}
+#account button,#account #devices button,#addFriend button{margin:0;min-height:48px}
+#account #manager .filters{flex:1 1 100%;min-width:0}
+#manager #gameLabel{flex-basis:100%}
+#manager #subject{width:100%}
+#manager #eventContext{white-space:pre-line;line-height:1.75}
+#manager #deleteEvent{color:#ff998d;border-color:#b45550}
+#manager #standingsLink{margin-right:12px}
+#manager .task>button{margin:6px 4px 6px 0}
+#account #member>button{margin:8px 6px 8px 0}
+#account [role=status]:not(:empty),#profileNote:not(:empty),#feedback:not(:empty),#friendNote:not(:empty),#result:not(:empty){padding:12px 14px;border-radius:8px;background:#24334a;color:var(--gold);overflow-wrap:anywhere}
+#manager #eligibility{color:#c4d5ec}
+.og,.playerCard .og,#manager .og{color:#ffd057!important;font-weight:800}
+.og.withBadge::after{content:"OG";display:inline-block;vertical-align:middle;background:linear-gradient(125deg,#ffe99c,#f5aa29);color:#21172b;font:900 10px/1.5 system-ui;letter-spacing:.04em;padding:1px 5px;border-radius:6px;margin-left:6px}
+.playerCard b:not(.og){color:var(--paper)}
+button:not(:disabled):hover,.go:hover{box-shadow:0 0 0 2px var(--gold)}
+button:not(:disabled):active,.go:active{transform:translateY(2px);filter:brightness(1.22)}
+button:disabled{cursor:not-allowed;opacity:.55}
+:is(button,a,summary,select,input):focus-visible{outline:3px solid #80d7ff;outline-offset:3px}
+button.busy,form[aria-busy] button{pointer-events:none;opacity:.75}
+button.busy::after{content:"";display:inline-block;margin-left:8px;border-radius:50%;width:.8em;height:.8em;border:2px solid currentColor;border-right-color:transparent;animation:spin .65s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){button.busy::after{animation:none;content:"…";border:0}}
+@media(max-width:600px){
+ #account #manager form label,#account #claim label{flex-basis:100%}
+ #account #manager form button,#account #manager .task>button{flex:1 1 auto;max-width:100%}
+ #manager #standingsLink{display:block;margin:10px 0}
+ #account #manager .filters label{display:block;margin-bottom:10px}
+}
+#manager #audit .panel{max-height:26rem}
+@media(min-width:601px){
+ #manager #audit th,#manager #audit td:not(:nth-child(5)){white-space:nowrap;overflow-wrap:normal}
+ #manager #audit td:nth-child(5){min-width:12rem}
+ #manager #audit th{position:sticky;top:0;background:#1e2b40}
+}

@@ -61,7 +61,7 @@ async function renderProfile(name,self,fill=false){
     const panel=document.createElement('article');
     panel.className='playerCard';
     const copy=document.createElement('div');
-    copy.append(textNode('b',name),textNode('h3',data.name||name),
+    copy.append(markPlayer(textNode('b',name),name),markPlayer(textNode('h3',data.name||name),name,false),
       textNode('small',[flag(data.country),'Member since '+new Date(data.joined).toLocaleDateString()].filter(Boolean).join(' · ')));
     const stats=document.createElement('div');
     stats.className='stats';
@@ -101,6 +101,7 @@ async function renderProfile(name,self,fill=false){
   if(!earned.value){list.textContent='Achievements unavailable.';return;}
   for(const [key,label,description,metric,goal] of badges){
     const won=earned.value.includes(key);
+    if(key==='og'&&!won)continue;
     const badge=document.createElement('article');
     badge.classList.toggle('earned',won);
     badge.append(art(key),textNode('h3',label),textNode('small',description));
@@ -123,9 +124,10 @@ function clearEvent(){
   editingEvent=null;
   el('createEvent').reset();
   el('submitEvent').textContent='Create tournament';
+  el('editorHeading').textContent='New tournament';
 }
-el('newEvent').onclick=clearEvent;
-el('adminEvent').onchange=()=>{clearEvent();el('eventList').value=el('adminEvent').value;showEvent();};
+el('newEvent').onclick=()=>{clearEvent();el('scheduleNote').textContent='Enter a name and local start and end times.';el('eventTitle').focus();};
+el('adminEvent').onchange=()=>{clearEvent();el('selectionNote').textContent=el('adminNote').textContent=el('scheduleNote').textContent='';return selectTournament();};
 el('editEvent').onclick=()=>{
   const event=eventsList.find(e=>e.id===el('adminEvent').value);
   if(!event||event.cancelled||Date.parse(event.start)<=Date.now()){
@@ -141,6 +143,9 @@ el('editEvent').onclick=()=>{
   el('eventStart').value=local(event.start);
   el('eventEnd').value=local(event.end);
   el('submitEvent').textContent='Save tournament';
+  el('editorHeading').textContent='Editing '+event.name;
+  el('scheduleNote').textContent='Save to update this tournament.';
+  el('eventTitle').focus();
 };
 el('lookup').onsubmit=async e=>{
   e.preventDefault();
@@ -151,6 +156,7 @@ el('lookup').onsubmit=async e=>{
     if(id!==session)return;
     reviewed=r.player;
     el('reviewTitle').textContent=r.player+' · '+(r.staff?'Render administrator':r.delegated?'Administrator':r.suspended?'Uploads suspended':'Player');
+    markPlayer(el('reviewTitle'),r.player);
     const choices=[];
     if(!r.staff&&r.player!==me()){
       if(ownerAccess&&!r.suspended)choices.push(r.delegated?['Remove administrator','demote']:['Appoint administrator','appoint']);
