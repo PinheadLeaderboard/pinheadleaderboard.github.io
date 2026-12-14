@@ -1,0 +1,28 @@
+:root{color-scheme:dark;--gold:#ffbf42;--line:#30394b;--paper:#fff5dc;font:17px/1.55 system-ui;background:#101623;color:#c3ccdb;scroll-behavior:smooth}
+body{margin:0}header,footer{border-bottom:1px solid var(--line)}
+main,nav,footer{width:min(1120px,90%);margin:auto}
+nav,footer,.tools{display:flex;align-items:center;gap:2rem;padding:20px 0}
+a{color:var(--paper);text-decoration:none;font-weight:650}a:hover{color:var(--gold)}
+.logo,h1,h2{font-family:Impact,'Arial Black',system-ui,sans-serif;font-weight:1000;font-style:italic;letter-spacing:-.055em;line-height:.94;color:var(--paper)}
+.logo{margin-right:auto;font-size:1.8rem;transform:skew(-6deg)}
+.logo span,em{color:#ff6452}
+.hero{display:grid;grid-template-columns:53% 47%;align-items:center;padding:54px 0}
+img{width:100%}b,footer,.labels{font:bold .8rem monospace;letter-spacing:.13em;color:var(--gold)}
+h1{font-size:clamp(2rem,6.6vw,82px);margin:20px 0;transform:skew(-5deg)}
+h2{font-size:clamp(2rem,4vw,48px);margin:14px 0 28px;overflow-wrap:anywhere}
+.hero p{max-width:420px;margin-bottom:28px}
+.go,button,select{display:inline-block;padding:12px 20px;border-radius:8px;border:0;font:inherit;font-weight:750;cursor:pointer}
+.go{background:var(--gold);color:#101623;box-shadow:0 4px #ba6c24}
+.go:hover{background:var(--paper);color:#101623}
+#scores,#guide,footer{border-top:1px solid var(--line);padding:44px 0}
+.panel,article,button,select{background:#192234;border:1px solid var(--line);border-radius:14px}
+.tools{padding:0;flex-wrap:wrap;gap:12px}
+.tools>*{margin-bottom:16px;max-width:100%}button,footer a{margin-left:auto}
+[hidden]{display:none!important}
+.row{display:grid;grid-template-columns:15% 1fr auto;gap:10px;padding:18px 4%;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.labels{text-transform:uppercase;color:#b0bfd6}
+strong{color:var(--gold);font-variant-numeric:tabular-nums}
+#message{text-align:center;padding:44px 16px;color:var(--paper)}
+.note,article{font-size:.9rem}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}article{padding:26px}h3{color:white;margin:10px 0}footer{font-size:.75rem}
+@media(max-width:740px){nav,footer{font-size:.78rem;gap:12px}.logo{font-size:1.3rem}.hero,.steps{grid-template-columns:1fr}h1{font-size:11vw}.hero{padding:36px 0 10px}img{width:75%;margin:auto}.row{font-size:.8rem;grid-template-columns:14% 1fr auto}.row strong{max-width:42vw}nav{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}}

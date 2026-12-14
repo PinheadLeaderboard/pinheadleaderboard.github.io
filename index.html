@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101623">
+<title>Pinhead · Virtual Pinball Leaderboard</title>
+<link rel="stylesheet" href="style.css">
+<header><nav><a class="logo" href="./">PIN<span>HEAD</span></a><a href="#scores">Leaderboard</a><a href="#guide">How to play</a></nav></header>
+<main>
+<section class="hero">
+<div><b>★ &nbsp; VIRTUAL PINBALL &nbsp; ★</b>
+<h1>CHASING<br>HIGH <em>SCORES</em></h1>
+<p>Track personal bests and see how you rank across Visual Pinball X tables.</p>
+<a class="go" href="#scores">View leaderboard &nbsp; ↓</a></div>
+<img src="playfield.svg" alt="">
+</section>
+<section id="scores">
+<b id="section">GLOBAL STANDINGS</b>
+<h2 id="heading">Leaderboard</h2>
+<div class="tools"><select id="board" aria-label="Table, version and ruleset" hidden></select><a href="#scores" id="back" hidden>← All tables</a><button id="reload" hidden>↻ Refresh</button></div>
+<div class="panel"><div class="row labels"><span id="rank">Rank</span><span id="who">Player</span><span>Best score</span></div>
+<div id="rows"></div><div id="message" role="status">Online scoring is coming soon.</div></div>
+<p class="note">Each table version and ruleset has its own standings. Scores are player-submitted and unverified.</p>
+</section>
+<section id="guide"><b>GET STARTED</b><h2>How to play</h2>
+<div class="steps">
+<article><b>01</b><h3>Set up your cabinet</h3>Install Pinhead Leaderboard and the matching Pinhead Probe for VPX. Keep the desktop app running.</article>
+<article><b>02</b><h3>Finish a game</h3>Play a supported table. Check Game history for your final score. Your games stay local by default.</article>
+<article><b>03</b><h3>Share your best</h3>Once online scoring opens, connect with your player key in the app. Select your own score in Game history and confirm sharing.</article>
+</div></section>
+</main><footer>PINHEAD LEADERBOARD &nbsp; / &nbsp; VPX <a href="#">Back to top ↑</a></footer>
+<script src="app.js"></script></html>
