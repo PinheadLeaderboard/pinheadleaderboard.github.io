@@ -1,5 +1,6 @@
 // ODbL 1.0 · Tom Collins and contributors · https://github.com/tomlogic/pinball-memory-maps/tree/5d0cd80b1ec753e06e53402ad397f79b827e4db6
 const titles = {
+  "grease": "Grease",
   "btilc": "Big Trouble in Little China",
   "bloodmach": "Blood Machines",
   "shooting_the_rapids": "Shooting the Rapids",

@@ -1,6 +1,7 @@
 let ownerAccess=false,editingEvent=null,reviewed=null,publicSerial=0,ownSerial=0;
 function resetProfile(){
   ownerAccess=false;
+  avatarChoices(false);
   el('reviewPanel').hidden=true;
   el('editEvent').disabled=true;
   reviewed=null;
@@ -17,7 +18,11 @@ function resetProfile(){
 const art=(key,alt='')=>Object.assign(document.createElement('img'),{src:'art/'+key+'.svg',alt});
 const textNode=(tag,text)=>Object.assign(document.createElement(tag),{textContent:text});
 const icons=['first','explorer','million','leader','triple','god','tour','record'];
-options('avatar',icons.map(key=>[badges.find(b=>b[0]===key)[1],key]));
+function avatarChoices(og){
+  const keys=og?[...icons,'og']:icons;
+  options('avatar',keys.map(key=>[badges.find(b=>b[0]===key)[1],key]));
+}
+avatarChoices(false);
 el('avatar').onchange=()=>el('iconPreview').src='art/'+el('avatar').value+'.svg';
 function flag(code){
   return code?String.fromCodePoint(...[...code].map(c=>127397+c.charCodeAt(0)))+' '+regions.of(code):'';
@@ -38,7 +43,7 @@ function cabinet(target,wins){
     if(n>1)summary.append(textNode('b','×'+n));
     item.append(summary);
     for(const win of group){
-      const entry=link(win.name,'competitions?event='+win.event);
+      const entry=textNode('strong',win.name);
       item.append(entry,textNode('p',points(win)+' · '+new Date(win.end).toLocaleDateString()));
     }
     target.append(item);
@@ -77,6 +82,13 @@ async function renderProfile(name,self,fill=false){
       cabinet(cups,data.wins);
       cups.dataset.snapshot=JSON.stringify(data.wins);
     }
+    if(self){
+      const og=data.og===true;
+      if(og!==!!el('avatar').querySelector('[value="og"]')){
+        avatarChoices(og);
+        el('avatar').onchange();
+      }
+    }
     if(self&&(fill||el('editProfile').hidden||!el('publicLink').hasAttribute('href'))){
       el('editProfile').hidden=false;
       el('myCups').parentElement.hidden=false;
@@ -101,7 +113,7 @@ async function renderProfile(name,self,fill=false){
   if(!earned.value){list.textContent='Achievements unavailable.';return;}
   for(const [key,label,description,metric,goal] of badges){
     const won=earned.value.includes(key);
-    if(key==='og'&&!won)continue;
+    if(key==='og'&&(!won||!self))continue;
     const badge=document.createElement('article');
     badge.classList.toggle('earned',won);
     badge.append(art(key),textNode('h3',label),textNode('small',description));

@@ -160,9 +160,9 @@ function route(navigate=true){
   }
   if(active==='player')showPlayer(params.get('player'));
   if(active==='friends')showFriends();
-  if(active==='competitions'||(active==='account'&&me()&&(!roleChecked||el('manager').open||!navigate)))loadEvents();
+  if((active==='account'&&me()&&(!roleChecked||el('manager').open||!navigate)))loadEvents();
   if(active==='scores')filter();
-  if(active==='competitions')contestChoices();
+
   if(active==='export')exportChoices();
 }
 async function personal(){
@@ -315,6 +315,7 @@ const badges=[
   ['og','OG','Awarded by an administrator to selected early players.']
 ];
 for(const [key,name,description] of badges){
+  if(key==='og')continue;
   const li=document.createElement('li');
   li.textContent=name+' — '+description;
   const icon=document.createElement('img');icon.src='art/'+key+'.svg';icon.alt='';li.prepend(icon);
@@ -413,6 +414,10 @@ async function loadEvents(selectName){
       ownerAccess=!!access.owner;
       el('adminRole').textContent=(ownerAccess?'Owner':'Administrator')+(updated?' · API connected':' · Additional tools require the 0.8.5 API');
       if(!ownerAccess&&el('action').querySelector('[value="appoint"],[value="demote"]'))el('review').hidden=true;
+    }
+    if(el('competitionTools').hidden){
+      if(managing)showAudit(access.audit,[]);
+      return;
     }
     const data=await get('events');
     if(seq!==eventSerial)return;

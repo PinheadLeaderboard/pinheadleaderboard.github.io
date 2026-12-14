@@ -122,6 +122,7 @@ input[type=checkbox]{width:auto!important;accent-color:var(--gold)}
 #badgeHelp img{width:52px;vertical-align:middle;margin-right:12px}
 #badgeHelp{list-style:none;padding:0}
 .cups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(210px,100%),1fr));gap:12px}
+.cups > p:only-child{grid-column:1 / -1}
 .cups details{text-align:center;overflow-wrap:anywhere;align-self:start}
 .cups summary{position:relative;list-style:none;cursor:pointer;padding:12px}
 .cups img{max-width:148px}

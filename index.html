@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="style.css">
 <header><nav><a class="logo" href="#home">PIN<span>HEAD</span></a>
 <a href="#home">Latest scores</a><a href="#scores">Table leaderboards</a>
-<a href="#friends">Friends</a><a href="#competitions">Competitions</a><a href="#account">My Profile</a>
+<a href="#friends">Friends</a><a href="#account">My Profile</a>
 <a href="#downloads">Downloads</a><a href="#guide">Help &amp; Guides</a>
 <a href="#about">About</a></nav></header>
 <main>
@@ -66,7 +66,7 @@
 <button id="saveCountry">Save country</button><p id="countryStatus" role="status"></p><p>One permanent handle per account. Manage paired devices in <a href="#account">My Profile</a>.</p>
 <article><h3>Delete online scores</h3><p>This permanently removes your games and mode scores across all tables. Local history stays intact. Disconnect first to stop future uploads.</p><button id="erase">Delete all my online scores</button></article></div>
 <p id="result" role="status"></p></section>
-<section id="account" hidden><b>PLAYER ACCOUNT · 0.8.6</b><h2>My Profile</h2>
+<section id="account" hidden><b>PLAYER ACCOUNT · 0.8.7</b><h2>My Profile</h2>
 <div id="ownCard" class="owner" hidden></div>
 <div class="profileNav owner" hidden><a href="#settings">Profile settings</a><a href="#export">Export scores</a><a href="#friends">My friends</a><a id="publicLink">Public profile</a></div><p class="guest">Register with your email and confirm it before signing in. Your email stays private. Pairing and score uploads are optional.</p><form id="login"><label>Email<input required type="email" autocomplete="username" id="email"></label><label>Password<input type="password" required minlength="8" autocomplete="current-password" id="password"></label><label><input type="checkbox" id="stay"> Stay signed in on this trusted device</label><div><button class="go">Sign in</button> <button value="signup">Register</button> <button id="resetPassword" type="button">Forgot password?</button></div></form>
 <div id="member" hidden><button id="logout">Sign out</button> <button id="everywhere">Sign out everywhere</button><div class="owner" hidden>
@@ -88,7 +88,7 @@
 <button>Apply change</button></form></div><p id="reviewNote" role="status"></p></div>
 <div class="task"><h3>OG award</h3><p>Early players receive a gold handle and OG badge across the site.</p><form id="grant"><label>Early player handle<input id="ogPlayer" required maxlength="16" pattern="[A-Za-z0-9_]{3,16}"></label><button value="give">Award OG</button><button value="remove">Remove OG</button></form>
 <p role="status" id="ogStatus"></p></div>
-<div class="task"><h3>Manage a tournament</h3><label>Selected tournament<select id="adminEvent"></select></label>
+<div hidden id="competitionTools"><div class="task"><h3>Manage a tournament</h3><label>Selected tournament<select id="adminEvent"></select></label>
 <p id="eventContext"></p><a id="standingsLink" href="#competitions">View standings</a> <button id="editEvent" disabled>Edit upcoming event</button> <button id="newEvent">New tournament</button>
 <button id="deleteEvent" hidden>Delete tournament</button><p role="status" id="selectionNote"></p></div>
 <div class="task"><h3 id="editorHeading">New tournament</h3><form id="createEvent">
@@ -104,10 +104,10 @@
 <label>Decision<select id="decision"><option value="exclude">Exclude player</option><option value="reinstate">Reinstate player</option><option value="cancel">Cancel tournament</option></select></label>
 <label id="eligibleLabel">Eligible player<select id="subject" required></select></label>
 <label>Private reason<input required minlength="3" id="reason" maxlength="240"></label><button>Apply decision</button>
-</form><p role="status" id="adminNote"></p></div><div class="task"><h3>Recent decisions</h3><div id="audit"></div></div>
+</form><p role="status" id="adminNote"></p></div></div><div class="task"><h3>Recent decisions</h3><div id="audit"></div></div>
 </details></div><p id="notice" role="status"></p></section>
 <section id="competitions" hidden>
-<b>OPEN PILOT</b><h2>Competitions</h2><p>Weekly and monthly standings are automatic. Only designated administrators can schedule tournaments or manage awards.</p><h3>Scheduled tournaments</h3>
+<h2>Competitions</h2><p>Competitions are paused until 0.8.8. Your games still count towards table rankings.</p><div hidden><p>Weekly and monthly standings are automatic. Only designated administrators can schedule tournaments or manage awards.</p><h3>Scheduled tournaments</h3>
 <label>Show<select id="eventFilter"><option value="active">Live and upcoming</option><option value="history">Previous tournaments</option><option value="cancelled">Cancelled</option></select></label>
 <select id="eventList" aria-label="Scheduled tournaments"></select>
 <p id="eventInfo" role="status"></p><div id="eventScores"></div>
@@ -126,14 +126,14 @@
 <details><summary>How rankings work</summary>
 <p>Weeks start Monday and months start on the first day, both at midnight UTC. The server counts games when they arrive. A delayed upload can land in the next period.</p>
 <p>Each table version and ruleset has separate standings. Ties share a rank. Choose a country for local ranks based on players’ current public country. Set yours in . Private profiles still compete worldwide.</p>
-<p>This pilot uses unverified submissions. Scheduled tournament winners receive a table trophy after closing. Tied leaders each win. Weekly and monthly rankings are separate. Results can change after moderation or score deletion.</p></details>
+<p>This pilot uses unverified submissions. Scheduled tournament winners receive a table trophy after closing. Tied leaders each win. Weekly and monthly rankings are separate. Results can change after moderation or score deletion.</p></details></div>
 </section>
 <section hidden id="downloads"><b>WINDOWS X64 · UNSIGNED PILOT</b><h2>Downloads</h2>
-<article><h3>Pinhead Leaderboard 0.8.5</h3><p>Includes the desktop app and Pinhead Probe 0.8.1 for VPX 10.9 x64. Extract the whole ZIP to a folder of your choosing, run <code>PinheadLeaderboard.exe</code>, then open Settings &amp; diagnostics → Probe installer.</p>
-<a class="go" href="https://github.com/PinheadLeaderboard/pinheadleaderboard.github.io/releases/download/v0.8.5/PinheadLeaderboard-win-x64.zip">Download Windows bundle</a></article>
-<p>Already have the app? <a href="https://github.com/PinheadLeaderboard/pinheadleaderboard.github.io/releases/download/v0.8.5/Pinhead-Probe-x64.zip">Download Probe only</a> · <a href="https://github.com/PinheadLeaderboard/pinheadleaderboard.github.io/releases/download/v0.8.5/SHA256SUMS.txt">SHA-256 checksums</a></p>
+<article><h3>Pinhead Leaderboard 0.8.7</h3><p>Includes the desktop app and Pinhead Probe 0.8.7 for VPX 10.9 x64. Extract the whole ZIP to a folder of your choosing, run <code>PinheadLeaderboard.exe</code>, then open Settings &amp; diagnostics → Probe installer.</p>
+<a class="go" href="https://github.com/PinheadLeaderboard/pinheadleaderboard.github.io/releases/download/v0.8.7/PinheadLeaderboard-win-x64.zip">Download Windows bundle</a></article>
+<p>Already have the app? <a href="https://github.com/PinheadLeaderboard/pinheadleaderboard.github.io/releases/download/v0.8.7/Pinhead-Probe-x64.zip">Download Probe only</a> · <a href="https://github.com/PinheadLeaderboard/pinheadleaderboard.github.io/releases/download/v0.8.7/SHA256SUMS.txt">SHA-256 checksums</a></p>
 <p>These pilot files are unsigned. Verify the checksum before running. <a href="#guide">Installation help</a></p></section>
-<section hidden id="guide"><b>GET STARTED</b><h2>Help &amp; Guides</h2><details><summary>Achievements and how to earn them</summary><p>Scheduled tournaments count once per table win. Bronze starts at 1 win, silver at 3, gold at 5, platinum at 10, diamond at 25 and legendary at 50. Open a trophy for scores and dates. Streaks count consecutive tournaments entered, in closing order. Enable mode sharing in the desktop app for telemetry awards.</p><ul id="badgeHelp"></ul><p>First places include ties. God Mode requires a verified mode list for the exact table and rules, plus mode sharing. Tables without a verified list cannot qualify.</p></details>
+<section hidden id="guide"><b>GET STARTED</b><h2>Help &amp; Guides</h2><details><summary>Achievements and how to earn them</summary><p>Competitions are paused until 0.8.8. Scheduled tournaments count once per table win. Bronze starts at 1 win, silver at 3, gold at 5, platinum at 10, diamond at 25 and legendary at 50. Open a trophy for scores and dates. Streaks count consecutive tournaments entered, in closing order. Enable mode sharing in the desktop app for telemetry awards.</p><ul id="badgeHelp"></ul><p>First places include ties. God Mode requires a verified mode list for the exact table and rules, plus mode sharing. Tables without a verified list cannot qualify.</p></details>
 <p>For Windows x64 and compatible VPX 10.9 x64 builds. Local scorekeeping works offline without an account or a flasher.</p>
 <details open><summary>1 · Install the local leaderboard</summary><ol>
 <li>Close VPX and Pinhead. If upgrading, back up the current plugin and your local data folder first.</li>
@@ -156,7 +156,7 @@
 <details><summary>4 · Pair a cabinet for online play</summary><ol>
 <li>Register in <a href="#account">My Profile</a>, confirm your email and sign in. Copy the API address into Online in the desktop app.</li>
 <li>Select Get pairing code and enter the eight digits with your chosen handle on the website. Verify the handle on the cabinet and enable automatic P1 uploads.</li>
-<li>Every new completed P1 score can appear publicly, including low scores. Other slots stay local. Disconnect before a guest plays P1. Mode sharing is optional. Desktop 0.8.5 remembers it per paired cabinet. Uploaded games include play time and available ball counts for your private export. Sharing modes also includes private mode events, observed Matrix tilt counts and available ball-two scores.</li>
+<li>Every new completed P1 score can appear publicly, including low scores. Other slots stay local. Disconnect before a guest plays P1. Mode sharing is optional. Desktop 0.8.7 remembers it per paired cabinet. Uploaded games include play time and available ball counts for your private export. Sharing modes also includes private mode events, observed Matrix tilt counts and available ball-two scores.</li>
 </ol></details>
 <details><summary>5 · Add Pinhead to Android</summary><p>Open this site in Chrome on Android. From the menu choose Add to Home screen, then Install or Create shortcut. The mobile leaderboard needs internet access. Keep VPX and the score collector on Windows.</p></details>
 <details><summary>Troubleshooting missing scores</summary><p>Open <code>%TEMP%\PinheadProbe.log</code> after a game. No new session? Check which VPX installation loaded the plugin. A session without a submission can indicate an unsupported ROM or an original table with unfamiliar scoring logic. ROMless detection is experimental.</p><p>If the score was submitted, check that the desktop app is in Local history. For display issues, verify the exact flasher name and the table’s supported version. Score capture works independently of the image display.</p></details>
