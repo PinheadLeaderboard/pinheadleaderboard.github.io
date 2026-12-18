@@ -52,6 +52,7 @@ function grid(id,rows,fields,empty='No scores yet.') {
   host.append(panel);
 }
 function ranked(rows) {
+  rows=[...rows].sort((a,b)=>Number(BigInt(b.score)-BigInt(a.score)));
   let rank=0;
   return rows.map((row,i)=>{
     if(!i || row.score!==rows[i-1].score)rank=i+1;

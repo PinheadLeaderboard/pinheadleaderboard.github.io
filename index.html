@@ -25,7 +25,7 @@
 <section><b>WORLDWIDE</b><h2>Latest five scores</h2><div id="global">Loading…</div>
 <div hidden id="personal"><h2>My latest five</h2><div id="mine"></div></div>
 <p class="note">Rank is one plus the number of handles with a higher best on this table version and ruleset, including your own. Ties share a rank. Change the time zone in Settings. Scores are unverified.</p></section></div>
-<section hidden id="scores"><b>GLOBAL STANDINGS</b><h2>Table leaderboards</h2>
+<section hidden id="scores"><b>GLOBAL STANDINGS</b><h2>Table leaderboards</h2><p>KP marks the highest score for the selected table, version and rules. Tied leaders share the badge.</p>
 <div class="filters"><label>Table or ROM<input id="search" type="search" placeholder="The Matrix or lotr"></label>
 <label>Player handle<input id="findPlayer" type="search" placeholder="Any player"></label>
 <label>Country<select id="findCountry"></select></label></div>
@@ -67,7 +67,7 @@
 <button id="saveCountry">Save country</button><p id="countryStatus" role="status"></p><p>One permanent handle per account. Manage paired devices in <a href="#account">My Profile</a>.</p>
 <article><h3>Delete online scores</h3><p>This permanently removes your games and mode scores across all tables. Local history stays intact. Disconnect first to stop future uploads.</p><button id="erase">Delete all my online scores</button></article></div>
 <p id="result" role="status"></p></section>
-<section id="account" hidden><b>PLAYER ACCOUNT · 0.8.7.4</b><h2>My Profile</h2>
+<section id="account" hidden><b>PLAYER ACCOUNT · 0.8.7.5</b><h2>My Profile</h2>
 <div id="ownCard" class="owner" hidden></div>
 <div class="profileNav owner" hidden><a href="#settings">Profile settings</a><a href="#export">Export scores</a><a href="#friends">My friends</a><a id="publicLink">Public profile</a></div><p class="guest">Register with your email and confirm it before signing in. Your email stays private. Pairing and score uploads are optional.</p><form id="login"><label>Email<input required type="email" autocomplete="username" id="email"></label><label>Password<input type="password" required minlength="8" autocomplete="current-password" id="password"></label><label><input type="checkbox" id="stay"> Stay signed in on this trusted device</label><div><button class="go">Sign in</button> <button value="signup">Register</button> <button id="resetPassword" type="button">Forgot password?</button></div></form>
 <div id="member" hidden><button id="logout">Sign out</button> <button id="everywhere">Sign out everywhere</button><div class="owner" hidden>
@@ -163,8 +163,8 @@
 <details><summary>King Pin and mode rankings</summary>
 <p>KP marks the current highest score for a table version and ruleset. Tied leaders share it. A player can hold both KP and OG. Refresh standings to see new leaders.</p>
 <p>To share mode scores, enable sharing in the desktop Online tab before playing a new P1 game. Check the exact table version and rules. Finished or completed modes with positive points qualify. Starts, failures and unscored multiballs do not qualify.</p></details>
-<details><summary>Cabinet pilot 0.8.7.4</summary><p>Choose a saved handle or Guest and press Use player. Add account pairs a new player. Guest games stay local. Saved players are available to anyone signed into the same Windows account.</p>
-<p>In Settings &amp; diagnostics, enable the local clock page or adjust placement before installing a flasher. Keep spike-maps.txt next to the matching Probe DLL. SPIKE support depends on the ROM revision.</p></details>
+<details><summary>Cabinet pilot 0.8.7.5</summary><p>Choose a saved handle or Guest and press Use player. Add account pairs a new player. Guest games stay local. Saved players are available to anyone signed into the same Windows account.</p>
+<p>In the 0.8.7.5 desktop pilot, open Flasher to adjust placement, choose a 12 or 24-hour header clock and enable mode alerts. Older releases keep flasher controls under Settings &amp; diagnostics.</p><p>For online mode rankings, enable mode sharing in Online. Only supported tables report mode scores.</p></details>
 <details><summary>5 · Add Pinhead to Android</summary><p>Open this site in Chrome on Android. From the menu choose Add to Home screen, then Install or Create shortcut. The mobile leaderboard needs internet access. Keep VPX and the score collector on Windows.</p></details>
 <details><summary>Troubleshooting missing scores</summary><p>Open <code>%TEMP%\PinheadProbe.log</code> after a game. No new session? Check which VPX installation loaded the plugin. A session without a submission can indicate an unsupported ROM or an original table with unfamiliar scoring logic. ROMless detection is experimental.</p><p>If the score was submitted, check that the desktop app is in Local history. For display issues, verify the exact flasher name and the table’s supported version. Score capture works independently of the image display.</p></details>
 </section>
