@@ -3,6 +3,8 @@ const authOrigin = 'https://faqgwzeflcxhiforkela.supabase.co';
 const publicKey = 'sb_publishable_hMZuaDY4q0wQ5Pp5efkaSw__e3bCUAx';
 if (api && authOrigin && publicKey.startsWith('sb_publishable_')) {
 
+  let connecting=location.hash==='#account?connect=1';
+  el('connectIntro').hidden=!connecting;
   let token,renewal,timer,persist=false,generation=0;
   const key='pinhead-refresh';
   function remember(result){
@@ -79,6 +81,21 @@ if (api && authOrigin && publicKey.startsWith('sb_publishable_')) {
     el('countryStatus').textContent=el('saveCountry').disabled?'Country settings require the updated API.':'';
     el('handle').value=data.handle||'';
     el('handle').readOnly=!!data.handle;
+    const select=el('reconnect');
+    select.replaceChildren(new Option('Add a new cabinet',''));
+    el('deviceChoice').hidden=!data.reconnect || !data.devices.length;
+    if(data.reconnect)for(const device of data.devices){
+      const option=new Option('Reconnect '+(device.name||'Cabinet')+' · '+device.id.slice(0,8),device.id);
+      option.dataset.name=device.name||'Cabinet '+device.id.slice(0,8);
+      select.add(option);
+    }
+    select.onchange=()=>{el('claim').querySelector('button').textContent=select.value?'Reconnect cabinet':'Pair cabinet';};
+    select.onchange();
+    if(connecting){
+      el('cabinets').open=true;
+      el('cabinets').scrollIntoView();
+      (data.handle?el('code'):el('handle')).focus();
+    }
     el('devices').replaceChildren();
     for(const device of data.devices) {
       const line=document.createElement('p');
@@ -168,12 +185,21 @@ if (api && authOrigin && publicKey.startsWith('sb_publishable_')) {
     try {
       const name=el('legacyName').value.trim();
       if(!el('legacyCabinet').hidden&&!name)return notice('Enter a name for this cabinet.');
-      await account('/claim','POST',{handle:el('handle').value,code:el('code').value,name:name||undefined});
+      const select=el('reconnect'),device=select.value;
+      const handle=el('handle').value,code=el('code').value;
+      if(device){
+        const label=select.selectedOptions[0].dataset.name;
+        if(!confirm('Reconnect '+label+' as '+handle+'? This replaces the previous connection. Unsent scores under the old key cannot upload.'))return;
+        await account('/reconnect','POST',{handle,code,device,name:label});
+      }else await account('/claim','POST',{handle,code,name:name||undefined});
+      connecting=false;
+      el('connectIntro').hidden=true;
+      if(location.hash==='#account?connect=1')history.replaceState(null,'','#account');
       el('legacyName').value='';
       el('legacyCabinet').hidden=true;
       el('code').value='';
       await refresh();
-      notice('Paired. The desktop app will select this handle automatically in 0.8.7.4. Verify the handle before enabling P1 uploads.');
+      notice('Paired. The desktop app will select this handle automatically. Verify the handle before enabling P1 uploads.');
     } catch(e){
       if(e.status===422){
         el('legacyCabinet').hidden=false;
