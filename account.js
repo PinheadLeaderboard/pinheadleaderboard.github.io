@@ -166,11 +166,21 @@ if (api && authOrigin && publicKey.startsWith('sb_publishable_')) {
   el('claim').onsubmit=async event=>{
     event.preventDefault();
     try {
-      await account('/claim','POST',{handle:el('handle').value,code:el('code').value});
+      const name=el('legacyName').value.trim();
+      if(!el('legacyCabinet').hidden&&!name)return notice('Enter a name for this cabinet.');
+      await account('/claim','POST',{handle:el('handle').value,code:el('code').value,name:name||undefined});
+      el('legacyName').value='';
+      el('legacyCabinet').hidden=true;
       el('code').value='';
       await refresh();
-      notice('Paired. Confirm the handle and enable automatic P1 uploads in the desktop app.');
-    } catch(e){notice(e.message);}
+      notice('Paired. The desktop app will select this handle automatically in 0.8.7.4. Verify the handle before enabling P1 uploads.');
+    } catch(e){
+      if(e.status===422){
+        el('legacyCabinet').hidden=false;
+        el('legacyName').focus();
+        notice('Your app did not supply a cabinet name. Enter one and pair again with this code.');
+      }else notice(e.message);
+    }
   };
   if(callback.get('type')==='recovery' && callback.has('access_token')){
     remember({access_token:callback.get('access_token'),refresh_token:callback.get('refresh_token')});
