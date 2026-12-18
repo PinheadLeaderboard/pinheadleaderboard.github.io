@@ -188,3 +188,10 @@ button.busy::after{content:"";display:inline-block;margin-left:8px;border-radius
 #friendAlert{background:#192335;border-left:4px solid var(--gold);padding:14px;margin:0 0 18px;overflow-wrap:anywhere}
 #friendAlert a{margin:0 12px;color:var(--gold)}
 #reviewGames{max-height:420px;overflow:auto;margin-bottom:18px}
+.hero .mascot{display:block;width:100%;max-height:420px;object-fit:contain;filter:drop-shadow(0 12px 30px #537fbd22)}
+.kp.withBadge::before{content:"KP";display:inline-block;vertical-align:middle;background:#88edce;color:#102039;font:900 10px/1.5 system-ui;letter-spacing:.04em;padding:1px 5px;border-radius:6px;margin-right:6px}
+@media(max-width:600px){
+ .hero .mascot{width:36%;max-height:180px}
+ .hero h1{font-size:6.2vw}
+ .hero p{width:64%}
+}

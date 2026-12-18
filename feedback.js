@@ -1,12 +1,25 @@
 let ogNames=new Set(),ogRequest=0;
+function kingPin(node){
+  const winners=scores.filter(row=>row.rank===1&&row.player===node.dataset.handle&&
+    (!node.dataset.board||node.dataset.board===variant(row)));
+  node.classList.toggle('kp',winners.length>0);
+  if(winners.length)node.title='King Pin · '+winners.map(title).join(', ');
+  else node.removeAttribute('title');
+}
 function markPlayer(node,name,badge=true){
   node.dataset.handle=name;
   node.classList.toggle('og',ogNames.has(name));
   node.classList.toggle('withBadge',badge);
+  kingPin(node);
   return node;
 }
 function paintOG(){
-  for(const node of document.querySelectorAll('[data-handle]'))node.classList.toggle('og',ogNames.has(node.dataset.handle));
+  for(const node of document.querySelectorAll('[data-handle]')){
+    node.classList.toggle('og',ogNames.has(node.dataset.handle));
+    kingPin(node);
+  }
+  const badge=el('awards').querySelector('[data-og]');
+  if(badge)badge.hidden=!ogNames.has(me());
 }
 async function refreshOG(){
   const request=++ogRequest;

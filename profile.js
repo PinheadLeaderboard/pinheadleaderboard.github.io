@@ -113,8 +113,9 @@ async function renderProfile(name,self,fill=false){
   if(!earned.value){list.textContent='Achievements unavailable.';return;}
   for(const [key,label,description,metric,goal] of badges){
     const won=earned.value.includes(key);
-    if(key==='og'&&(!won||!self))continue;
+    if(key==='og'&&!won)continue;
     const badge=document.createElement('article');
+    if(key==='og'&&!self){badge.dataset.og='';badge.hidden=!ogNames.has(me());}
     badge.classList.toggle('earned',won);
     badge.append(art(key),textNode('h3',label),textNode('small',description));
     if(!won&&metric&&data){
