@@ -83,7 +83,7 @@ async function showBoard(){
   try{
     const data=await modeRows(row);
     if(request!==modeRequest)return;
-    grid('modes',data.filter(matchesPlayer),{Mode:r=>r.mode.replaceAll('-',' '),...columns},'No shared mode scores for this selection.');
+    grid('modes',data.filter(matchesPlayer),{Mode:r=>r.mode.replaceAll('-',' '),...columns},'No matching shared modes. Check player filters, version and rules. New P1 games need mode sharing enabled and a positive finished mode score.');
   }catch{if(request===modeRequest)el('modes').textContent='Mode rankings are unavailable.';}
 }
 async function modeRows({table,version,rules}){
@@ -92,7 +92,7 @@ async function modeRows({table,version,rules}){
   const countries=new Map(scores.map(r=>[r.player,r.country]));
   for(const item of data){
     if(!groups.has(item.mode))groups.set(item.mode,[]);
-    groups.get(item.mode).push({...item,country:countries.get(item.player)});
+    groups.get(item.mode).push({...item,table,version,rules,country:countries.get(item.player)});
   }
   return Array.from(groups.values()).flatMap(ranked);
 }
@@ -227,6 +227,7 @@ async function load(){
     grouped.get(key).push(item);
   }
   scores=Array.from(grouped.values()).flatMap(ranked);
+  indexLeaders();
   paintOG();
   boards=Array.from(new Map(scores.map(r=>[variant(r),r])).values()).sort((a,b)=>label(a).localeCompare(label(b)));
   el('status').textContent=(recent.status==='rejected'?'Recent games unavailable. ':'')+'Standings updated '+new Date().toLocaleTimeString();

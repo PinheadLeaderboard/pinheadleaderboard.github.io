@@ -1,7 +1,16 @@
 let ogNames=new Set(),ogRequest=0;
+const leadersByHandle=new Map();
+function indexLeaders(){
+  leadersByHandle.clear();
+  for(const row of scores){
+    if(row.rank!==1)continue;
+    if(!leadersByHandle.has(row.player))leadersByHandle.set(row.player,[]);
+    leadersByHandle.get(row.player).push(row);
+  }
+}
 function kingPin(node){
-  const winners=scores.filter(row=>row.rank===1&&row.player===node.dataset.handle&&
-    (!node.dataset.board||node.dataset.board===variant(row)));
+  const winners=(leadersByHandle.get(node.dataset.handle)||[]).filter(row=>
+    !node.dataset.board||node.dataset.board===variant(row));
   node.classList.toggle('kp',winners.length>0);
   if(winners.length)node.title='King Pin · '+winners.map(title).join(', ');
   else node.removeAttribute('title');

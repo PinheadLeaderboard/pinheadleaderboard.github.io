@@ -195,3 +195,5 @@ button.busy::after{content:"";display:inline-block;margin-left:8px;border-radius
  .hero h1{font-size:6.2vw}
  .hero p{width:64%}
 }
+@media(min-width:901px){.hero .mascot{transform:translateX(-14%)}}
+@media(min-width:741px) and (max-width:900px){.hero .mascot{transform:translateX(-6%)}}

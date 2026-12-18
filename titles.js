@@ -292,3 +292,21 @@ const titles = {
   "ww_p6": "White Water",
   "matrix": "The Matrix"
 };
+
+Object.assign(titles,{
+  "jaws_102h": "Jaws",
+  "bm66_114h": "Batman 66",
+  "dnd_101h": "Dungeons & Dragons",
+  "dpool_116h": "Deadpool",
+  "gotg_115h": "Guardians of the Galaxy",
+  "iron_118h": "Iron Maiden",
+  "jpark_116h": "Jurassic Park",
+  "kkong_097h": "King Kong",
+  "rush_119h": "Rush",
+  "stle_113h": "Stranger Things",
+  "swars_131h": "Star Wars",
+  "tmnt_159h": "Teenage Mutant Ninja Turtles",
+  "b66_orig": "Batman 66 (Original)",
+  "acd_170": "AC/DC",
+  "acd_170h": "AC/DC"
+});
