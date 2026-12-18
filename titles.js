@@ -1,5 +1,6 @@
 // ODbL 1.0 · Tom Collins and contributors · https://github.com/tomlogic/pinball-memory-maps/tree/5d0cd80b1ec753e06e53402ad397f79b827e4db6
 const titles = {
+  "aliens": "Aliens",
   "fallout":"Fallout", "afm_113b_me":"Attack from Mars (ME)", "me_score":"Attack from Mars (ME Score)",
   "nfl_sea":"NFL · SEA",
   "nfl_san":"NFL · SAN",
