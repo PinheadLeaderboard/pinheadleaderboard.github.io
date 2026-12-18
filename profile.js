@@ -7,7 +7,7 @@ function resetProfile(){
   reviewed=null;
   ownSerial++;
   el('review').hidden=true;
-  for(const id of ['ownCard','myCups','myBadges','reviewTitle','reviewNote','gameId','profileNote','action','adminEvent'])el(id).replaceChildren();
+  for(const id of ['ownCard','myCups','myBadges','reviewTitle','reviewGames','reviewNote','gameId','profileNote','action','adminEvent'])el(id).replaceChildren();
   for(const id of ['lookup','grant','editProfile','passwordChange','control'])el(id).reset();
   clearEvent();
   el('publicLink').removeAttribute('href');
@@ -169,6 +169,10 @@ el('lookup').onsubmit=async e=>{
     reviewed=r.player;
     el('reviewTitle').textContent=r.player+' · '+(r.staff?'Render administrator':r.delegated?'Administrator':r.suspended?'Uploads suspended':'Player');
     markPlayer(el('reviewTitle'),r.player);
+    grid('reviewGames',r.games,{
+      Table:g=>title({table:g.board}),Version:g=>g.version,Rules:g=>g.rules,
+      Score:points,Submitted:date
+    },'No online submissions for this player.');
     const choices=[];
     if(!r.staff&&r.player!==me()){
       if(ownerAccess&&!r.suspended)choices.push(r.delegated?['Remove administrator','demote']:['Appoint administrator','appoint']);
@@ -182,7 +186,8 @@ el('lookup').onsubmit=async e=>{
     el('control').hidden=!choices.length;
     el('action').onchange();
     el('review').hidden=false;
-    el('reviewNote').textContent='Showing up to 100 recent submissions.';
+    el('reviewNote').textContent=r.games.length?
+      'Showing '+r.games.length+' recent submission'+(r.games.length===1?'':'s')+' (maximum 100).':'';
   }catch{el('reviewNote').textContent='Could not find that player or access was denied.';}
 };
 el('action').onchange=()=>el('gameLabel').hidden=el('action').value!=='invalidate';

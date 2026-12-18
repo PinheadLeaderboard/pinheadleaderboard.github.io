@@ -185,3 +185,6 @@ button.busy::after{content:"";display:inline-block;margin-left:8px;border-radius
  #manager #audit td:nth-child(5){min-width:12rem}
  #manager #audit th{position:sticky;top:0;background:#1e2b40}
 }
+#friendAlert{background:#192335;border-left:4px solid var(--gold);padding:14px;margin:0 0 18px;overflow-wrap:anywhere}
+#friendAlert a{margin:0 12px;color:var(--gold)}
+#reviewGames{max-height:420px;overflow:auto;margin-bottom:18px}

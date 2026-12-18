@@ -12,6 +12,7 @@
 <a href="#downloads">Downloads</a><a href="#guide">Help &amp; Guides</a>
 <a href="#about">About</a></nav></header>
 <main>
+<div id="friendAlert" hidden><span role="status" id="friendMessage"></span> <a href="#friends">My friends</a> <button id="dismissFriend">Dismiss</button></div>
 <div class="tools"><span id="status" role="status">Loading scores…</span><button id="reload">↻ Refresh</button></div>
 <div id="home">
 <section class="hero">
@@ -42,7 +43,7 @@
 <p class="guest"><a href="#account">Sign in and pair your cabinet</a> to send and accept requests.</p>
 <div class="owner" hidden><div id="myProfile"></div>
 <form id="addFriend"><label>Public player handle<input id="otherPlayer" required maxlength="16" pattern="[a-zA-Z0-9_]{3,16}"></label><button class="go">Send request</button></form>
-<p id="friendNote" role="status"></p><div id="friendList"></div>
+<p>When someone accepts your request, a notice appears in this browser on the next refresh. Pending requests and unread notices are saved here for your handle.</p><p id="friendNote" role="status"></p><div id="friendList"></div>
 <h3>Friends’ standings</h3><select id="friendBoard" aria-label="Friends' table"></select>
 <div id="friendRanks"></div></div></section>
 <section hidden id="export"><b>CSV DOWNLOADS</b><h2>Export scores</h2><a href="#account">← My Profile</a><p id="apiWarning" hidden>Some older games do not include dates or mode details. These columns may be blank until the API is updated.</p>
@@ -66,7 +67,7 @@
 <button id="saveCountry">Save country</button><p id="countryStatus" role="status"></p><p>One permanent handle per account. Manage paired devices in <a href="#account">My Profile</a>.</p>
 <article><h3>Delete online scores</h3><p>This permanently removes your games and mode scores across all tables. Local history stays intact. Disconnect first to stop future uploads.</p><button id="erase">Delete all my online scores</button></article></div>
 <p id="result" role="status"></p></section>
-<section id="account" hidden><b>PLAYER ACCOUNT · 0.8.7</b><h2>My Profile</h2>
+<section id="account" hidden><b>PLAYER ACCOUNT · 0.8.7.1</b><h2>My Profile</h2>
 <div id="ownCard" class="owner" hidden></div>
 <div class="profileNav owner" hidden><a href="#settings">Profile settings</a><a href="#export">Export scores</a><a href="#friends">My friends</a><a id="publicLink">Public profile</a></div><p class="guest">Register with your email and confirm it before signing in. Your email stays private. Pairing and score uploads are optional.</p><form id="login"><label>Email<input required type="email" autocomplete="username" id="email"></label><label>Password<input type="password" required minlength="8" autocomplete="current-password" id="password"></label><label><input type="checkbox" id="stay"> Stay signed in on this trusted device</label><div><button class="go">Sign in</button> <button value="signup">Register</button> <button id="resetPassword" type="button">Forgot password?</button></div></form>
 <div id="member" hidden><button id="logout">Sign out</button> <button id="everywhere">Sign out everywhere</button><div class="owner" hidden>
@@ -81,7 +82,7 @@
 <p id="adminRole"></p><p>Account roles assigned through Render must be changed there. A configured owner can appoint additional administrators by handle below.</p>
 <div hidden class="task" id="reviewPanel"><h3>Player and score review</h3>
 <form id="lookup"><label>Exact handle<input required id="targetPlayer" maxlength="16"></label><button>Find player</button></form>
-<div id="review" hidden><h4 id="reviewTitle"></h4>
+<div id="review" hidden><h4 id="reviewTitle"></h4><div id="reviewGames"></div>
 <form id="control"><label>Action<select id="action"></select></label>
 <label id="gameLabel">Submission<select id="gameId"></select></label>
 <label>Reason for audit history<input required minlength="3" maxlength="240" id="why"></label>
@@ -129,9 +130,9 @@
 <p>This pilot uses unverified submissions. Scheduled tournament winners receive a table trophy after closing. Tied leaders each win. Weekly and monthly rankings are separate. Results can change after moderation or score deletion.</p></details></div>
 </section>
 <section hidden id="downloads"><b>WINDOWS X64 · UNSIGNED PILOT</b><h2>Downloads</h2>
-<article><h3>Pinhead Leaderboard 0.8.7</h3><p>Includes the desktop app and Pinhead Probe 0.8.7 for VPX 10.9 x64. Extract the whole ZIP to a folder of your choosing, run <code>PinheadLeaderboard.exe</code>, then open Settings &amp; diagnostics → Probe installer.</p>
-<a class="go" href="https://github.com/PinheadLeaderboard/pinheadleaderboard.github.io/releases/download/v0.8.7/PinheadLeaderboard-win-x64.zip">Download Windows bundle</a></article>
-<p>Already have the app? <a href="https://github.com/PinheadLeaderboard/pinheadleaderboard.github.io/releases/download/v0.8.7/Pinhead-Probe-x64.zip">Download Probe only</a> · <a href="https://github.com/PinheadLeaderboard/pinheadleaderboard.github.io/releases/download/v0.8.7/SHA256SUMS.txt">SHA-256 checksums</a></p>
+<article><h3>Pinhead Leaderboard 0.8.7.1</h3><p>If you already use the experimental SPIKE Probe, keep it installed. This bundle includes the desktop app and Pinhead Probe 0.8.7 for VPX 10.9 x64. Extract the whole ZIP to a folder of your choosing, run <code>PinheadLeaderboard.exe</code>, then open Settings &amp; diagnostics → Probe installer.</p>
+<a class="go" href="https://github.com/PinheadLeaderboard/pinheadleaderboard.github.io/releases/download/v0.8.7.1/PinheadLeaderboard-win-x64.zip">Download Windows bundle</a></article>
+<p>Already have the app? <a href="https://github.com/PinheadLeaderboard/pinheadleaderboard.github.io/releases/download/v0.8.7.1/Pinhead-Probe-x64.zip">Download Probe only</a> · <a href="https://github.com/PinheadLeaderboard/pinheadleaderboard.github.io/releases/download/v0.8.7.1/SHA256SUMS.txt">SHA-256 checksums</a></p>
 <p>These pilot files are unsigned. Verify the checksum before running. <a href="#guide">Installation help</a></p></section>
 <section hidden id="guide"><b>GET STARTED</b><h2>Help &amp; Guides</h2><details><summary>Achievements and how to earn them</summary><p>Competitions are paused until 0.8.8. Scheduled tournaments count once per table win. Bronze starts at 1 win, silver at 3, gold at 5, platinum at 10, diamond at 25 and legendary at 50. Open a trophy for scores and dates. Streaks count consecutive tournaments entered, in closing order. Enable mode sharing in the desktop app for telemetry awards.</p><ul id="badgeHelp"></ul><p>First places include ties. God Mode requires a verified mode list for the exact table and rules, plus mode sharing. Tables without a verified list cannot qualify.</p></details>
 <p>For Windows x64 and compatible VPX 10.9 x64 builds. Local scorekeeping works offline without an account or a flasher.</p>
@@ -156,7 +157,7 @@
 <details><summary>4 · Pair a cabinet for online play</summary><ol>
 <li>Register in <a href="#account">My Profile</a>, confirm your email and sign in. Copy the API address into Online in the desktop app.</li>
 <li>Select Get pairing code and enter the eight digits with your chosen handle on the website. Verify the handle on the cabinet and enable automatic P1 uploads.</li>
-<li>Every new completed P1 score can appear publicly, including low scores. Other slots stay local. Disconnect before a guest plays P1. Mode sharing is optional. Desktop 0.8.7 remembers it per paired cabinet. Uploaded games include play time and available ball counts for your private export. Sharing modes also includes private mode events, observed Matrix tilt counts and available ball-two scores.</li>
+<li>Every new completed P1 score can appear publicly, including low scores. Other slots stay local. Pause uploads in the desktop header before guest play. Paused games stay local. Use Switch account to forget the old pairing and pair the next player. Mode sharing is optional. Desktop 0.8.7.1 remembers it per paired cabinet. Uploaded games include play time and available ball counts for your private export. Sharing modes also includes private mode events, observed Matrix tilt counts and available ball-two scores.</li>
 </ol></details>
 <details><summary>5 · Add Pinhead to Android</summary><p>Open this site in Chrome on Android. From the menu choose Add to Home screen, then Install or Create shortcut. The mobile leaderboard needs internet access. Keep VPX and the score collector on Windows.</p></details>
 <details><summary>Troubleshooting missing scores</summary><p>Open <code>%TEMP%\PinheadProbe.log</code> after a game. No new session? Check which VPX installation loaded the plugin. A session without a submission can indicate an unsupported ROM or an original table with unfamiliar scoring logic. ROMless detection is experimental.</p><p>If the score was submitted, check that the desktop app is in Local history. For display issues, verify the exact flasher name and the table’s supported version. Score capture works independently of the image display.</p></details>

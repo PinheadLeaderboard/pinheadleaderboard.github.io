@@ -1,6 +1,8 @@
-# Pinhead Leaderboard · 0.8.7
+# Pinhead Leaderboard · 0.8.7.1
 
 Competitions and tournament management are paused until 0.8.8. Existing trophy history remains visible. OG recipients can use the OG profile picture. The achievement appears only in their own cabinet.
+0.8.7.1 uses the existing API. The browser remembers outgoing requests and unread acceptances by handle. Test acceptance with two disposable players. Review submissions independently of moderation privileges.
+
 Static GitHub Pages site. Serve locally with `python3 -m http.server 8080`. The deployed API allows the production Pages origin. Use a disposable database and mocked authentication for local integration tests.
 
 ## Deployment

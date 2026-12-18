@@ -56,9 +56,13 @@ function ranked(rows) {
 let scores=[],boards=[],selected=[],current='',modeRequest=0;
 let accountRequest=null,session=0,loading=0,personalRequest=0;
 async function get(path){
-  const res=await fetch(api+'/api/v1/'+path,{credentials:'omit',cache:'no-store'});
-  if(!res.ok)throw Error();
-  return res.json();
+  const controller=new AbortController();
+  const limit=setTimeout(()=>controller.abort(),75000);
+  try{
+    const res=await fetch(api+'/api/v1/'+path,{credentials:'omit',cache:'no-store',signal:controller.signal});
+    if(!res.ok)throw Error();
+    return await res.json();
+  }finally{clearTimeout(limit);}
 }
 async function showBoard(){
   const request=++modeRequest;
@@ -159,7 +163,7 @@ function route(navigate=true){
     el('search').value=el('findCountry').value=el('findPlayer').value='';
   }
   if(active==='player')showPlayer(params.get('player'));
-  if(active==='friends')showFriends();
+  if(active==='friends'&&navigate)showFriends();
   if((active==='account'&&me()&&(!roleChecked||el('manager').open||!navigate)))loadEvents();
   if(active==='scores')filter();
 
@@ -186,21 +190,28 @@ function signedIn(request,handle){
   el('feedback').textContent=el('result').textContent='';
   for(const node of document.querySelectorAll('.guest,.owner'))node.hidden=node.classList.contains('guest')?!!handle:!handle;
   exportChoices();
+  if(handle){if(page()==='friends')showFriends();else checkInvites();}
   personal();
   route(false);
 }
 async function load(){
+  if(el('reload').disabled)return;
   const id=++loading;
+  el('status').textContent='Refreshing scores…';
+  const slow=setTimeout(()=>{if(id===loading)el('status').textContent='The score service may be waking up. This can take about a minute.';},5000);
+  if(page()==='friends')showFriends();
+  else checkInvites();
   refreshOG();
   el('reload').disabled=true;
   personal();
   const [best,recent]=await Promise.allSettled([get('boards'),get('recent')]);
+  clearTimeout(slow);
   if(id!==loading)return;
   el('reload').disabled=false;
   if(recent.status==='fulfilled')grid('global',recent.value,latest);
-  else el('global').replaceChildren('Recent scores unavailable. ',link('Browse table standings','scores'));
+  else if(!el('global').querySelector('table'))el('global').replaceChildren('Recent scores unavailable. ',link('Browse table standings','scores'));
   if(best.status==='rejected'){
-    el('status').textContent='Standings unavailable. Previous results may be stale.';
+    el('status').textContent=navigator.onLine?'Could not reach standings. Previous results may be stale. Select Refresh to retry.':'Offline. Scores will refresh when you reconnect.';
     return;
   }
   el('apiWarning').hidden=!best.value.some(r=>!r.received);
@@ -212,9 +223,10 @@ async function load(){
   }
   scores=Array.from(grouped.values()).flatMap(ranked);
   boards=Array.from(new Map(scores.map(r=>[variant(r),r])).values()).sort((a,b)=>label(a).localeCompare(label(b)));
-  el('status').textContent='Standings updated '+new Date().toLocaleTimeString();
+  el('status').textContent=(recent.status==='rejected'?'Recent games unavailable. ':'')+'Standings updated '+new Date().toLocaleTimeString();
   route(false);
   if(page()==='account'&&me())renderProfile(me(),true);
+  if(page()==='friends'&&me())compareFriends();
 }
 function download(rows,name){
   if(!rows.length){el('feedback').textContent='No scores for this selection.';return;}
@@ -274,6 +286,8 @@ el('board').onchange=()=>{
   showBoard();
 };
 el('reload').onclick=load;
+addEventListener('online',()=>load());
+addEventListener('offline',()=>el('status').textContent='Offline. Scores will refresh when you reconnect.');
 const old=new URLSearchParams(location.search);
 if(old.has('player')||old.has('board'))history.replaceState(null,'',location.pathname+'#'+(old.has('player')?'player':'scores')+'?'+old);
 window.onhashchange=()=>{route();window.scrollTo(0,0);};
@@ -284,6 +298,9 @@ function resetCommunity(){
   friendSerial++;
   eventSerial++;
   friendships=[];
+  el('friendAlert').hidden=true;
+  el('friendMessage').textContent='';
+  inviteState=null;
   for(const id of ['audit','adminNote','friendList','friendNote','myProfile','friendRanks','inviteNote'])el(id).replaceChildren();
   for(const id of ['moderate','createEvent','addFriend'])el(id).reset();
   resetTournament();
@@ -344,6 +361,41 @@ function compareFriends(){
   grid('friendRanks',ranked(rows),columns,'No scores in your group for this table.');
 }
 el('friendBoard').onchange=compareFriends;
+// Only remember outbound requests and unread acceptances for this browser and handle.
+let inviteState=null;
+const inviteKey=()=> 'pinhead-invites-'+me();
+function inviteData(){
+  if(!inviteState){
+    try{inviteState=JSON.parse(localStorage.getItem(inviteKey()));}catch{}
+    if(!['sent','unread'].every(k=>Array.isArray(inviteState?.[k])))inviteState={sent:[],unread:[]};
+  }
+  return inviteState;
+}
+function saveInvites(){
+  try{localStorage.setItem(inviteKey(),JSON.stringify(inviteState));}catch{}
+}
+function observeFriends(data){
+  const state=inviteData();
+  const mutual=new Set(data.filter(r=>r.status==='friends').map(r=>r.player));
+  state.unread=[...new Set([...state.unread,...state.sent])].filter(name=>mutual.has(name));
+  state.sent=data.filter(r=>r.status==='sent').map(r=>r.player);
+  saveInvites();
+  el('friendAlert').hidden=!state.unread.length;
+  el('friendMessage').textContent=state.unread.length?state.unread.join(', ')+' accepted your friend request.':'';
+}
+el('dismissFriend').onclick=()=>{
+  inviteData().unread=[];
+  saveInvites();
+  el('friendAlert').hidden=true;
+};
+async function checkInvites(){
+  if(!me()||!accountRequest)return;
+  const serial=++friendSerial;
+  try{
+    const data=await accountRequest('/friends');
+    if(serial===friendSerial)observeFriends(data);
+  }catch{/* Retry on the next refresh. */}
+}
 async function showFriends(){
   const serial=++friendSerial;
   if(!me())return;
@@ -352,6 +404,7 @@ async function showFriends(){
     const data=await accountRequest('/friends');
     if(serial!==friendSerial)return;
     friendships=data;
+    observeFriends(data);
     const list=el('friendList');
     list.replaceChildren();
     for(const item of data){
@@ -378,6 +431,12 @@ async function changeFriend(player,action,target){
   try{
     await accountRequest('/friends','POST',{player,action});
     if(id!==session)return;
+    if(action==='request'){
+      friendSerial++;
+      const state=inviteData();
+      state.sent=[...new Set([...state.sent,player.trim().toUpperCase()])];
+      saveInvites();
+    }
     el(target).textContent={request:'Request sent.',accept:'Friend added.',remove:'Connection removed.'}[action];
     if(page()==='friends')showFriends();
   }catch{if(id===session)el(target).textContent='Check the public handle and existing requests.';}
