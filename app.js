@@ -66,8 +66,10 @@ async function get(path){
   const limit=setTimeout(()=>controller.abort(),75000);
   try{
     const res=await fetch(api+'/api/v1/'+path,{credentials:'omit',cache:'no-store',signal:controller.signal});
-    if(!res.ok)throw Error();
-    return await res.json();
+    if(!res.ok)throw Object.assign(new Error('Score request failed'),{status:res.status});
+    const data=await res.json();
+    if((path==='boards'||path==='recent')&&!Array.isArray(data))throw new SyntaxError('Invalid score response');
+    return data;
   }finally{clearTimeout(limit);}
 }
 async function showBoard(){
@@ -76,6 +78,14 @@ async function showBoard(){
   if(choice)current=choice;
   selected=scores.filter(r=>variant(r)===choice && matchesPlayer(r));
   const row=selected[0];
+  if(standingsUnavailable&&!lastStandings){
+    el('matches').textContent='Standings unavailable';
+    el('selected').textContent='Waiting for the score service';
+    el('standings').replaceChildren('Refresh to try again.');
+    el('modes').replaceChildren();
+    el('results').hidden=true;
+    return;
+  }
   el('selected').textContent=row?label(row):'No matching table';
   grid('standings',selected,columns);
   el('modes').textContent='';
@@ -200,6 +210,15 @@ function signedIn(request,handle){
   personal();
   route(false);
 }
+let lastStandings='', standingsUnavailable=false;
+function failureMessage(error){
+  if(!navigator.onLine)return 'Offline. Scores will refresh when you reconnect.';
+  if(error.status===429)return 'Too many score requests. Wait a minute before refreshing.';
+  if(error.status)return 'Score service unavailable (HTTP '+error.status+').';
+  if(error.name==='AbortError')return 'The score service took too long to respond.';
+  if(error.name==='SyntaxError')return 'The score service returned an unreadable response.';
+  return 'The browser could not reach the score service.';
+}
 async function load(){
   if(el('reload').disabled)return;
   const id=++loading;
@@ -210,16 +229,35 @@ async function load(){
   refreshOG();
   el('reload').disabled=true;
   personal();
-  const [best,recent]=await Promise.allSettled([get('boards'),get('recent')]);
+  const paths=['boards','recent'];
+  const replies=await Promise.allSettled(paths.map(path=>get(path)));
   clearTimeout(slow);
+  const retry=paths.filter((_,i)=>{
+    const r=replies[i];
+    return r.status==='rejected' && (r.reason instanceof TypeError || [502,503,504].includes(r.reason.status));
+  });
+  if(retry.length && navigator.onLine && id===loading){
+    const error=replies[paths.indexOf(retry[0])].reason;
+    el('status').textContent=failureMessage(error)+' Retrying once in 5 seconds…';
+    await new Promise(resolve=>setTimeout(resolve,5000));
+    el('status').textContent='Reconnecting to the score service…';
+    const results=await Promise.allSettled(retry.map(path=>get(path)));
+    retry.forEach((path,i)=>{replies[paths.indexOf(path)]=results[i];});
+  }
+  const [best,recent]=replies;
   if(id!==loading)return;
   el('reload').disabled=false;
   if(recent.status==='fulfilled')grid('global',recent.value,latest);
   else if(!el('global').querySelector('table'))el('global').replaceChildren('Recent scores unavailable. ',link('Browse table standings','scores'));
   if(best.status==='rejected'){
-    el('status').textContent=navigator.onLine?'Could not reach standings. Previous results may be stale. Select Refresh to retry.':'Offline. Scores will refresh when you reconnect.';
+    standingsUnavailable=true;
+    el('status').textContent=failureMessage(best.reason)+(lastStandings?' Showing standings from '+lastStandings+'.':'')+
+      (navigator.onLine && best.reason.status!==429?' Select Refresh to try again.':'');
+    if(page()==='scores')filter();
     return;
   }
+  standingsUnavailable=false;
+  lastStandings=new Date().toLocaleTimeString();
   el('apiWarning').hidden=!best.value.some(r=>!r.received);
   const grouped=new Map();
   for(const item of best.value){
@@ -231,7 +269,7 @@ async function load(){
   indexLeaders();
   paintOG();
   boards=Array.from(new Map(scores.map(r=>[variant(r),r])).values()).sort((a,b)=>label(a).localeCompare(label(b)));
-  el('status').textContent=(recent.status==='rejected'?'Recent games unavailable. ':'')+'Standings updated '+new Date().toLocaleTimeString();
+  el('status').textContent=(recent.status==='rejected'?'Recent games unavailable. ':'')+'Standings updated '+lastStandings;
   route(false);
   if(page()==='account'&&me())renderProfile(me(),true);
   if(page()==='friends'&&me())compareFriends();
