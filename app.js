@@ -196,6 +196,7 @@ async function personal(){
 }
 function signedIn(request,handle){
   session++;
+  el('gameplayPreview').replaceChildren();
   accountRequest=request;
   resetCommunity();
   resetProfile();
@@ -274,32 +275,36 @@ async function load(){
   if(page()==='account'&&me())renderProfile(me(),true);
   if(page()==='friends'&&me())compareFriends();
 }
+const eventCategory=e=>!e?'':/multi[- ]?ball/i.test(e.name)?'Multiball':e.action?'Mode':'Legacy best';
+const gameplayEventLabel=e=>e.name.replaceAll('-',' ');
+el('myTable').addEventListener('change',()=>el('gameplayPreview').replaceChildren());
 function download(rows,name){
   if(!rows.length){el('feedback').textContent='No scores for this selection.';return;}
   const quote=value=>{
     const s=String(value??'');
     return '"'+(/^[\s=+@-]/.test(s)?"'":'')+s.replaceAll('"','""')+'"';
   };
-  const lines=[['Table','ROM','Rules','Player','Country','Played','Submitted','Score','Global rank','Personal rank','Personal best','Duration (s)','Balls','Extra balls','Tilts','Mode history','Mode','Action','Mode points','Mode seconds'],
+  const lines=[['Table','ROM','Rules','Player','Country','Played','Submitted','Score','Global rank','Personal rank','Personal best','Duration (s)','Balls','Extra balls','Tilts','Mode history','Mode','Action','Mode points','Mode seconds','Slot','Category','Event order'],
     ...rows.map(r=>[title(r),rom(r),r.rules,r.player,r.country?countryName(r):'',
       r.details?.played?new Date(r.details.played).toLocaleString():'',date(r),r.score,r.rank,r.personalRank,r.personalRank===1?'Yes':'No',
       r.details?.duration,r.details?.balls,r.details?.extras,r.details?.tilts,
       r.history.map(m=>[m.name,m.action,m.score==null?'':'('+m.score+')'].filter(Boolean).join(' ')).join(' | '),
-      r.event?.name,r.event?.action,r.event?.score,r.event?.duration])];
+      r.event?.name,r.event?.action,r.event?.score,r.event?.duration,'P1',eventCategory(r.event),r.order])];
   const csv=lines.map(row=>row.map(quote).join(',')).join('\r\n');
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}));
   a.download=['pinhead',name.replace(/[^a-z0-9_-]/gi,'-'),new Date().toISOString().replace(/[:.]/g,'-'),crypto.randomUUID().slice(0,8)].join('-')+'.csv';
   a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),1000);
-  el('feedback').textContent=rows.length+' scores exported.';
+  el('feedback').textContent=rows.length+(rows[0].event?' events exported.':' scores exported.');
 }
-for(const [button,kind] of [['allCsv','games'],['bestCsv','bests'],['modeCsv','modes']]){
+for(const [button,kind] of [['allCsv','games'],['bestCsv','bests'],['modeCsv','modes'],['previewEvents','preview']]){
   el(button).onclick=async()=>{
     const id=session,key=el('myTable').value;
+    el('gameplayPreview').replaceChildren();
     try{
       const data=await accountRequest('/scores');
-      if(id!==session)return;
+      if(id!==session||key!==el('myTable').value)return;
       const best=new Set();
       let rows=data.scores.filter(r=>!key||variant(r)===key).map(r=>{
         const above=x=>variant(r)===variant(x)&&BigInt(x.score)>BigInt(r.score);
@@ -308,12 +313,18 @@ for(const [button,kind] of [['allCsv','games'],['bestCsv','bests'],['modeCsv','m
           history:r.details?.events?.length?r.details.events:r.modes||[]};
       });
       if(kind==='bests')rows=rows.filter(r=>r.personalRank===1&&!best.has(variant(r))&&best.add(variant(r)));
-      if(kind==='modes')rows=rows.flatMap(r=>r.history.map(event=>({...r,event,history:[]})));
-      if(kind==='modes'&&!rows.length){
+      if(kind==='modes'||kind==='preview')rows=rows.flatMap(r=>r.history.map((event,i)=>({...r,event,order:i+1,history:[]})));
+      if((kind==='modes'||kind==='preview')&&!rows.length){
         el('feedback').textContent='No shared attempts for this selection. Enable uploads and gameplay sharing in Settings → Players before your next P1 game. For earlier attempts use Gameplay → Export in the desktop app.';
         return;
       }
       el('feedback').textContent='';
+      if(kind==='preview'){
+        el('feedback').textContent='Showing up to 50 shared P1 events. Download mode history for all events.';
+        grid('gameplayPreview',rows.slice(0,50),{Table:title,Submitted:date,Category:r=>eventCategory(r.event),
+          Event:r=>gameplayEventLabel(r.event),Action:r=>r.event.action||'Best',Points:r=>r.event.score??'—',Seconds:r=>r.event.duration??'—'});
+        return;
+      }
       download(rows,[data.player,kind,key||'all'].join('-').slice(0,100));
     }catch{el('feedback').textContent='Export unavailable. Check your sign-in.';}
   };
