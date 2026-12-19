@@ -309,6 +309,11 @@ for(const [button,kind] of [['allCsv','games'],['bestCsv','bests'],['modeCsv','m
       });
       if(kind==='bests')rows=rows.filter(r=>r.personalRank===1&&!best.has(variant(r))&&best.add(variant(r)));
       if(kind==='modes')rows=rows.flatMap(r=>r.history.map(event=>({...r,event,history:[]})));
+      if(kind==='modes'&&!rows.length){
+        el('feedback').textContent='No shared attempts for this selection. Enable uploads and gameplay sharing in Settings → Players before your next P1 game. For earlier attempts use Gameplay → Export in the desktop app.';
+        return;
+      }
+      el('feedback').textContent='';
       download(rows,[data.player,kind,key||'all'].join('-').slice(0,100));
     }catch{el('feedback').textContent='Export unavailable. Check your sign-in.';}
   };

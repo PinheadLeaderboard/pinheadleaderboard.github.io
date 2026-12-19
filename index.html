@@ -49,7 +49,7 @@
 <section hidden id="export"><b>CSV DOWNLOADS</b><h2>Export scores</h2><a href="#account">← My Profile</a><p id="apiWarning" hidden>Some older games do not include dates or mode details. These columns may be blank until the API is updated.</p>
 <article><h3>My games</h3>
 <p class="guest"><a href="#account">Sign in and pair a cabinet</a> for your full history, including lower scores.</p>
-<div class="owner" hidden><label>My tables<select id="myTable"></select></label><button class="go" id="allCsv">Download my games</button> <button id="bestCsv">My personal bests</button> <button id="modeCsv">My mode history</button></div></article>
+<div class="owner" hidden><label>My tables<select id="myTable"></select></label><button class="go" id="allCsv">Download my games</button> <button id="bestCsv">My personal bests</button> <button id="modeCsv">My mode history</button><p>Mode history includes unfinished attempts shared with a P1 score. Turning sharing on later leaves previous uploads unchanged. Use Gameplay → Export in desktop 0.8.7.9 for local records.</p></div></article>
 <p>Only your own scores can be exported. Dates use your regional settings. Older games may only have a submission date. Enable mode sharing in the desktop app for supported tables.</p>
 <p id="feedback" role="status"></p></section>
 <section hidden id="settings"><b>PLAYER ACCOUNT</b><h2>Profile settings</h2><a href="#account">← My Profile</a>
@@ -156,15 +156,15 @@
 <li>Check that the leaderboard and original DMD work independently. Stop play before changing visibility. Live visibility changes can crash VPX.</li>
 </ol></details>
 <details><summary>4 · Pair a cabinet for online play</summary><ol>
-<li>Register in <a href="#account">My Profile</a>, confirm your email and sign in. Copy the API address into Online in the desktop app.</li>
+<li>Register in <a href="#account">My Profile</a>, confirm your email and sign in. In 0.8.7.9 use Settings → Players → Sign in and connect. Earlier versions may ask for the API address in Online.</li>
 <li>Select Get pairing code and enter the eight digits with your chosen handle on the website. Verify the handle on the cabinet and enable automatic P1 uploads.</li>
 <li>Every new completed P1 score can appear publicly, including low scores. Other slots stay local. Pause uploads in the desktop header before guest play. Paused games stay local. Use Switch account to forget the old pairing and pair the next player. Mode sharing is optional. Desktop 0.8.7 remembers it per paired cabinet. Uploaded games include play time and available ball counts for your private export. Sharing modes also includes private mode events, observed Matrix tilt counts and available ball-two scores.</li>
 </ol></details>
 <details><summary>King Pin and mode rankings</summary>
 <p>KP marks the current highest score for a table version and ruleset. Tied leaders share it. A player can hold both KP and OG. Refresh standings to see new leaders.</p>
-<p>To share mode scores, enable sharing in the desktop Online tab before playing a new P1 game. Check the exact table version and rules. Finished or completed modes with positive points qualify. Starts, failures and unscored multiballs do not qualify.</p></details>
-<details><summary>Cabinet pilot 0.8.7.6</summary><p>Choose a saved handle or Guest under Switch player. Select Add player to sign in and connect. Guest games stay local. Saved players are available to anyone signed into the same Windows account.</p>
-<p>In the 0.8.7.5 desktop pilot, open Flasher to adjust placement, choose a 12 or 24-hour header clock and enable mode alerts. Older releases keep flasher controls under Settings &amp; diagnostics.</p><p>For online mode rankings, enable mode sharing in Online. Only supported tables report mode scores.</p></details>
+<p>To share mode scores, enable sharing in Settings → Players (Online in older versions) before playing a new P1 game. Check the exact table version and rules. Finished or completed modes with positive points qualify. Starts, failures and unscored multiballs do not qualify.</p></details>
+<details><summary>Cabinet pilot 0.8.7.9</summary><p>Choose a saved handle or Guest under Switch player. Select Add player to sign in and connect. Guest games stay local. Saved players are available to anyone signed into the same Windows account.</p>
+<p>In 0.8.7.9, open Settings → Flasher display to adjust placement, choose a 12 or 24-hour header clock and enable mode alerts. Use Settings → Flasher installation for table changes and Settings → Probe installer for plugin updates.</p><p>For online mode rankings, enable uploads and sharing in Settings → Players. Only supported tables report mode scores.</p></details>
 <details><summary>5 · Add Pinhead to Android</summary><p>Open this site in Chrome on Android. From the menu choose Add to Home screen, then Install or Create shortcut. The mobile leaderboard needs internet access. Keep VPX and the score collector on Windows.</p></details>
 <details><summary>Troubleshooting missing scores</summary><p>Open <code>%TEMP%\PinheadProbe.log</code> after a game. No new session? Check which VPX installation loaded the plugin. A session without a submission can indicate an unsupported ROM or an original table with unfamiliar scoring logic. ROMless detection is experimental.</p><p>If the score was submitted, check that the desktop app is in Local history. For display issues, verify the exact flasher name and the table’s supported version. Score capture works independently of the image display.</p></details>
 </section>
