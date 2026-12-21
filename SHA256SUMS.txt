@@ -1,0 +1,2 @@
+53f272f25cf21bbf4296b2eb95b87843d130fbdc915112bdbc2595857caadcd8  Pinhead-Probe-x64.zip
+82c7adf5743815229bc2ae5c8c487aad4ed4c16030e5e270eda6eb30846509bd  PinheadLeaderboard-win-x64.zip

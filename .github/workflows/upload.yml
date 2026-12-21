@@ -1,0 +1,16 @@
+name: Upload verified Windows pilot
+on:
+  push:
+    branches: [assets-0881]
+permissions:
+  contents: write
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum -c SHA256SUMS.txt
+          gh release upload v0.8.8.1 PinheadLeaderboard-win-x64.zip Pinhead-Probe-x64.zip SHA256SUMS.txt
