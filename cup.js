@@ -52,7 +52,6 @@ function cupCard(event,staff,id){
   add('b',(event.format==='regional'?'REGIONAL QUALIFIER':'KNOCKOUT')+(event.privateEntry?' · INVITATIONAL':''));
   add('h3',event.title);
   add('p',event.table+' · Three balls · Starts '+cupDate(event.starts));
-  if(event.cancelled){add('p','Cancelled');return box;}
   add('p','Entry window · '+cupDate(event.opens)+' – '+cupDate(event.closes));
   add('p',event.divisions.map(d=>d+' '+(Object.hasOwn(event.counts,d)?event.counts[d]:0)+'/'+event.capacity).join('  •  '));
   const status=add('p','');status.setAttribute('role','status');
@@ -66,6 +65,25 @@ function cupCard(event,staff,id){
       }finally{button.disabled=false;}
     };
     return button;
+  }
+  if(event.cancelled){
+    add('strong','Cancelled ');
+    if(staff)action('Delete permanently',async()=>{
+      if(!confirm('Permanently delete “'+event.title+'” ('+event.table+', '+cupDate(event.starts)+')?\n\nThis removes the tournament, registrations and draw for everyone. It cannot be undone. Separate game scores and match history are kept.')){
+        status.textContent='Tournament retained.';
+        return;
+      }
+      try{
+        await accountRequest(path,'DELETE');
+      }catch(error){
+        if(error.status!==404){
+          status.textContent=error.status===409?'Only cancelled tournaments without final results can be deleted.':'Deletion could not be confirmed. Refresh entries and check your permissions.';
+          return;
+        }
+      }
+      if(id===cupGeneration)await loadCups('Tournament removed · '+event.title);
+    });
+    return box;
   }
   if(event.bracket){
     const current=event.bracket.current;
