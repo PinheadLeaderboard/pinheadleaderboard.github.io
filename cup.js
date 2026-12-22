@@ -1,6 +1,7 @@
 // Mounted only on the private development site. Use the existing session and API.
 let cupGeneration=0;
-const cupDate=value=>new Date(value).toLocaleString();
+const cupClock=new Intl.DateTimeFormat(undefined,{dateStyle:'short',timeStyle:'short'});
+const cupDate=value=>cupClock.format(new Date(value));
 function resetCups(){
   cupGeneration++;
   el('cupList').replaceChildren();
@@ -19,6 +20,18 @@ async function loadCups(message=''){
     const data=await accountRequest('/tournaments');
     if(id!==cupGeneration)return;
     el('cupAdmin').hidden=!data.staff;
+    if(data.staff){
+      const picker=cupForm.elements.table, selected=picker.value;
+      const games=data.tables;
+      if(!Array.isArray(games)||!games.length)throw Error('Tournament catalogue unavailable');
+      picker.replaceChildren(new Option('Select a table',''),...games.map(g=>new Option(g.title+(g.experimental?' · Experimental':''),g.id)));
+      picker.value=games.some(g=>g.id===selected)?selected:'';
+      picker.onchange=()=>{
+        const game=games.find(g=>g.id===picker.value);
+        el('cupGameNote').textContent=game?.experimental?'Cabinet test · '+game.version+' · Use the same edition on every cabinet. Test with invited players first.':'';
+      };
+      picker.onchange();
+    }
     el('cupList').replaceChildren(...data.events.map(e=>cupCard(e,data.staff,id)));
     el('cupNotice').textContent=message||(data.events.length?'':'No events available yet.');
   }catch{
@@ -108,6 +121,24 @@ function cupCard(event,staff,id){
 }
 el('cupReload').onclick=()=>loadCups();
 const cupForm=el('cupSetup');
+el('cupZone').textContent='Local time · '+cupClock.resolvedOptions().timeZone;
+for(const field of ['opens','closes','starts']){
+  const input=cupForm.elements[field], preview=document.createElement('small');
+  input.lang=navigator.language;
+  input.after(preview);
+  input.oninput=()=>{
+    const d=new Date(input.value);
+    const valid=!input.value||(!isNaN(d)&&d.getHours()===Number(input.value.slice(11,13))&&d.getMinutes()===Number(input.value.slice(14,16)));
+    input.setCustomValidity(valid?'':'This local time does not exist. Choose another time.');
+    preview.textContent=input.value&&valid?cupDate(d):'';
+  };
+}
+cupForm.onreset=()=>{
+  el('cupGameNote').textContent='';
+  for(const input of cupForm.querySelectorAll('input[type=datetime-local]')){
+    input.setCustomValidity('');input.nextElementSibling.textContent='';
+  }
+};
 const regionalList=cupForm.elements.divisions.defaultValue;
 cupForm.elements.format.onchange=()=>{
   cupForm.elements.divisions.value=cupForm.elements.format.value==='regional'?regionalList:'Open';
