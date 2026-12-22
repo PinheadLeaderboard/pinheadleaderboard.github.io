@@ -181,6 +181,7 @@ function route(navigate=true){
   if(active==='player')showPlayer(params.get('player'));
   if(active==='friends'&&navigate)showFriends();
   if((active==='account'&&me()&&(!roleChecked||el('manager').open||!navigate)))loadEvents();
+  if(active==='competitions' && navigate)loadCups();
   if(active==='scores')filter();
 
   if(active==='export')exportChoices();
@@ -204,6 +205,7 @@ function signedIn(request,handle){
   el('mine').replaceChildren();
   el('identity').textContent=handle||'';
   markPlayer(el('identity'),handle||'');
+  resetCups();
   el('feedback').textContent=el('result').textContent='';
   for(const node of document.querySelectorAll('.guest,.owner'))node.hidden=node.classList.contains('guest')?!!handle:!handle;
   exportChoices();

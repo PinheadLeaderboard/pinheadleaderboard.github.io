@@ -67,7 +67,7 @@ if (api && authOrigin && publicKey.startsWith('sb_publishable_')) {
     if(token!==original)throw Error('Session changed.');
     if (res.status===401) signOut();
     if(!res.ok)throw Object.assign(Error(res.status===409?'Check the code and choose an available handle.':'Check your sign-in and connection.'),{status:res.status});
-    if (method==='GET') return res.json();
+    if (method==='GET'||path.endsWith('/draw')) return res.json();
   }
   async function refresh() {
     const data=await account();
