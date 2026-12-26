@@ -259,3 +259,57 @@ main section > p{max-width:72ch;line-height:1.6}
 .cupMetaGrid dd{margin:0;color:#f1f3fb;font-weight:600}
 #cupList .cupTree{margin-bottom:12px}
 @media(max-width:560px){.cupMetaGrid{grid-template-columns:1fr}.cupToolbar select{max-width:100%;margin:0}.cupToolbar label{display:grid;width:100%}}
+
+/* Tournament centre */
+.ctTabs,.ctRow,#alertLine,#alertList>div,#alertTypes,.podium{display:flex;align-items:center;flex-wrap:wrap;gap:.65rem}
+.ctTabs:not(:empty){margin:1.4rem 0 .8rem;border-bottom:1px solid var(--line);padding-bottom:.7rem}
+.ctTabs a,.calendar{font-size:.92rem;padding:.55rem .85rem;border-radius:9px;background:#1c283d}
+.ctTabs a[aria-current=page]{background:var(--gold);color:#101623}
+#centreSub a[aria-current=page]{background:#244042;color:#97ffdd}
+#centreSub:not(:empty){margin-top:0}
+.ctRow{display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr;gap:.8rem;border:1px solid var(--line);background:#192335;border-radius:12px;margin:.65rem 0;padding:1rem;overflow-wrap:anywhere}
+.ctRow:hover,.ctRow:focus-visible{border-color:var(--gold)}
+.ctRow small,.ctRow span{color:#c3ccdb;font-weight:450}
+.ctRow b{text-align:right;letter-spacing:.04em}
+#centreBody .task .ctRow{background:#101623}
+#centreBody .task,#alertPrefs{margin:1rem 0}
+#centreBody button{margin:.5rem .5rem 0 0}
+#cupList article>label,#centreBody article>label,.cupToolbar label{display:grid;gap:.35rem;min-width:0}
+#cupList article>label,#centreBody article>label{margin:.75rem 0}
+#cupList article>select{margin:.4rem .6rem .4rem 0}
+#cupList article>label input,#centreBody label input,.cupToolbar input,.cupToolbar select{box-sizing:border-box;width:100%;max-width:100%;margin:0}
+.cupToolbar{align-items:end;justify-content:flex-start}
+#cupFind{flex:1 1 240px}
+#cupRegion{max-width:17rem}
+#cupReload{margin-left:auto}
+.calendar{display:inline-block;margin:.5rem 0;color:#96efda}
+.podium{align-items:stretch;margin:1rem 0}
+.podium>div{flex:1 1 125px;padding:1rem;border-radius:12px;background:#101623;display:grid;text-align:center;justify-items:center;gap:.3rem}
+.podium>div:first-child{box-shadow:inset 0 0 0 2px var(--gold)}
+.podium img{width:64px;height:64px}
+#updates{position:sticky;top:0;z-index:12;background:#1b293d;padding:.65rem 1rem;border-radius:0 0 12px 12px;border-left:4px solid var(--gold);box-shadow:0 6px 16px #0004;font-size:.92rem}
+#updates button{padding:.45rem .75rem}
+#alertLink,#alertList a{flex:1;overflow-wrap:anywhere;color:var(--gold)}
+#alertList{max-height:32vh;overflow:auto}
+#alertList>div{border-top:1px solid var(--line);padding:.65rem 0}
+#alertTypes{margin-top:.7rem}
+#alertPrefs label{display:flex;align-items:center;gap:.45rem}
+#alertPrefs input{width:1.15rem;height:1.15rem;accent-color:var(--gold)}
+#alertSaved{color:#97ffdd}
+@media(max-width:760px){
+ .ctRow{grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}
+ .ctRow span,.ctRow b{text-align:right}
+ .ctTabs{gap:.4rem}.ctTabs a{font-size:.85rem;padding:.45rem .6rem}
+ .cupToolbar label,#cupRegion{width:100%;max-width:none}
+ #alertLink{flex-basis:100%}
+ #updates{position:static}
+ #cupReload{margin-left:0}
+}
+.ctHeader{display:flex;align-items:center;flex-wrap:wrap;gap:.75rem;margin:1rem 0}
+.ctHeader h2{margin:0}
+.cupToolbar:not(:has(label:not([hidden]))){display:none}
+#updates{margin-bottom:1rem}
+#updates button{margin:0}
+#updates,#updates a{overflow-wrap:anywhere}
+#centreBody .task :is(a,input),#cupList a{scroll-margin-top:7rem}
+@media(max-width:560px){.ctHeader h2{font-size:1.6rem}#cupReload{font-size:.8rem;padding:.55rem}.ctHeader{justify-content:space-between}}

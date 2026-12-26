@@ -200,7 +200,12 @@ function route(navigate=true){
   if(active==='player')showPlayer(params.get('player'));
   if(active==='friends'&&navigate)showFriends();
   if((active==='account'&&me()&&(!roleChecked||el('manager').open||!navigate)))loadEvents();
-  if(active==='competitions' && navigate)loadCups();
+  el('status').parentElement.hidden=active==='competitions';
+  if(active==='competitions' && navigate){
+    if(!el('cupMember').hidden&&centreData&&Date.now()-lastCentre<20000&&me()===centreUser){
+      el('cupNotice').textContent='';showCentre(centreData);
+    }else loadCups();
+  }
   if(active==='scores')filter();
 
   if(active==='export')exportChoices();
@@ -513,7 +518,7 @@ function observeFriends(data){
   state.unread=[...new Set([...state.unread,...state.sent])].filter(name=>mutual.has(name));
   state.sent=data.filter(r=>r.status==='sent').map(r=>r.player);
   saveInvites();
-  el('friendAlert').hidden=!state.unread.length;
+  updateFriends(data);
   el('friendMessage').textContent=state.unread.length?state.unread.join(', ')+' accepted your friend request.':'';
 }
 el('dismissFriend').onclick=()=>{

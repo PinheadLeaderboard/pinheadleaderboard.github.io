@@ -1,11 +1,4 @@
 let drawTimer;
-function filterCups(){
-  const filter=el('cupFilter').value;
-  const cards=[...el('cupList').children];
-  for(const card of cards)card.hidden=filter!=='all' && (filter==='mine'?!card.dataset.mine:card.dataset.phase!==filter);
-  el('cupNotice').textContent=cards.some(card=>!card.hidden)?'':'No tournaments in this view.';
-}
-el('cupFilter').onchange=filterCups;
 function localInput(iso){
   const d=new Date(iso);
   return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);
@@ -57,21 +50,22 @@ function resetCups(){
   el('cupAdmin').hidden=el('cupMember').hidden=true;
   el('cupSetup').reset();
   el('cupFormNotice').textContent=el('cupNotice').textContent='';
-  if(page()==='competitions')loadCups();
+  resetCentre();
+  if(page()==='competitions')loadCups();else syncCentre();
 }
 async function loadCups(message=''){
   clearTimeout(drawTimer);
   const id=++cupGeneration, signed=!!accountRequest&&!!el('identity').textContent;
   el('cupLogin').hidden=signed;
-  el('cupMember').hidden=!signed;
+  el('cupMember').hidden=!signed;el('cupReload').hidden=!signed;
   if(!signed)return;
   el('cupNotice').textContent='Checking entries…';
   try{
     const data=await accountRequest('/tournaments');
     if(id!==cupGeneration)return;
-    el('cupAdmin').hidden=!data.staff;
+    el('cupNotice').textContent='';
     el('cupEndWarning').hidden=!!data.estimatedEndSupported;
-    if(data.staff){
+    if(data.staff||data.organiser){
       const picker=cupForm.elements.table, selected=picker.value;
       const games=data.tables;
       if(!Array.isArray(games)||!games.length)throw Error('Tournament catalogue unavailable');
@@ -83,26 +77,21 @@ async function loadCups(message=''){
       };
       picker.onchange();
     }
-    const order={live:0,upcoming:1,finished:2,cancelled:3};
-    const cards=data.events.map(e=>cupCard(e,data.staff,id,data.automaticDraw));
-    cards.sort((a,b)=>order[a.dataset.phase]-order[b.dataset.phase] ||
-      (a.dataset.start-b.dataset.start)*(a.dataset.phase==='upcoming'?1:-1));
-    el('cupList').replaceChildren(...cards);
-    filterCups();
+    showCentre(data);
     if(message)el('cupNotice').textContent=message;
     const edge=Math.min(...data.events.filter(e=>!e.cancelled&&!e.finished).flatMap(e=>[e.opens,e.closes,e.starts]).map(Date.parse).filter(t=>t>Date.now()));
     if(Number.isFinite(edge) && edge-Date.now()<2147480000){
       drawTimer=setTimeout(()=>{
         if(id!==cupGeneration || page()!=='competitions')return;
-        if(el('cupList').querySelector('form,:focus-within')||el('cupAdmin').open)
+        if(el('cupList').querySelector('form,:focus-within')||(!el('cupAdmin').hidden&&el('cupAdmin').open)||adminView()!=='events')
           el('cupNotice').textContent='Tournament times have changed. Refresh entries when ready.';
         else loadCups();
       },edge-Date.now()+1000);
     }
   }catch{
     if(id!==cupGeneration)return;
-    el('cupAdmin').hidden=true;
-    el('cupList').replaceChildren();
+    centreData=null;el('cupAdmin').hidden=true;
+    el('cupList').replaceChildren();el('centreBody').replaceChildren();
     el('cupNotice').textContent='Tournament service unavailable or updating. Select Refresh entries to retry.';
   }
 }
@@ -119,6 +108,8 @@ function cupCard(event,staff,id,automatic=false){
   const path='/tournaments/'+event.id;
   add('b',(event.format==='regional'?'REGIONAL QUALIFIER':'KNOCKOUT')+(event.privateEntry?' · INVITATIONAL':''));
   add('h3',event.title);
+  if(!staff&&phase==='upcoming')calendarLink(box,event);
+  if(!staff&&event.open&&!event.mine)add('p',event.privateEntry?'Draws and match scores are shared with entrants and organisers.':'Your handle and match scores will be visible to signed-in players after the draw.');
   add('span',({cancelled:'Cancelled',finished:'Completed',live:'In progress',upcoming:event.open?'Registration open':'Upcoming'})[phase]).className='cupPhase';
   const meta=add('dl','');meta.className='cupMetaGrid';
   function fact(label,value){
@@ -163,10 +154,11 @@ function cupCard(event,staff,id,automatic=false){
     });
     return box;
   }
+  if(!staff||adminView()==='draws'||adminView()==='matches'||adminView()==='reviews'){
   if(event.bracket){
     const current=event.bracket.current;
-    if(current.champion)add('h3','🏆 Champion · '+current.champion);
-    else add('p','Desktop 0.9.0.1 · Open Tournaments. Any group member can start the match. If a room is open, choose Join tournament. On 0.9.0, open Multiplayer and have the first player start.');
+    if(current.champion)podium(box,event);
+    else if(event.mine)add('p',matchHint(event));
     const tree=add('div','');tree.className='cupTree';
     for(const round of [...event.bracket.history,current]){
       const col=document.createElement('div');tree.append(col);
@@ -174,16 +166,22 @@ function cupCard(event,staff,id,automatic=false){
       round.heats.forEach((h,i)=>{
         const group=document.createElement('div');group.className='cupHeat';col.append(group);
         const label=document.createElement('small');label.textContent='Group '+(i+1)+(h.attempt>1?' · Replay '+h.attempt:'');group.append(label);
-        for(const player of h.players){
+        const match=centreData.matches?.[h.assignment];
+        if(match)group.append(textNode('small',match.phase+(h.winner?'':' · Ball '+match.ball)));
+        for(const [seat,player] of h.players.entries()){
           const line=document.createElement(player===h.winner?'strong':'div');
-          line.textContent=player+(player===h.winner?' · Winner':'');group.append(line);
+          line.append(profileLink(player),match?' · '+points({score:match.scores[seat]})+(match.dnf[seat]?' (DNF)':''):'',player===h.winner?' · Winner':'');
+          group.append(line);
         }
       });
     }
   }else if(automatic && !event.drawn && event.format==='knockout'){
     add('p',Date.parse(event.closes)>Date.now()?'Groups are drawn automatically when entries close.':'No draw yet. At least two eligible players are required.');
   }
-  if(event.mine){
+  }
+  if(!staff){
+  if(event.excluded)add('p','You are excluded from this tournament.');
+  else if(event.mine){
     add('strong',phase==='finished'?'Entered · '+event.mine+' ':'Registered · '+event.mine+' ');
     if(event.open)action('Withdraw',async()=>{
       if(!confirm('Withdraw from '+event.title+'?')){status.textContent='Entry retained.';return;}
@@ -204,8 +202,10 @@ function cupCard(event,staff,id,automatic=false){
     join.disabled=true;select.onchange=()=>join.disabled=!select.value;
     if(event.divisions.length===1 && !select.options[1].disabled){select.selectedIndex=1;select.hidden=true;join.disabled=false;}
   }else add('p',new Date(event.opens)>new Date()?'Opens soon':'Registration closed');
+  }
   if(staff){
-    add('h4','Organiser controls');
+    manageCup(box,event,path,id,status,action);
+    if(adminView()!=='events')return box;
     if(automatic && !event.drawn && Date.parse(event.closes)>Date.now()){
       action('Edit schedule',async()=>{
         let form=box.querySelector('form');
@@ -213,7 +213,7 @@ function cupCard(event,staff,id,automatic=false){
         form.elements.title.focus();
       });
     }
-    action('View roster',async()=>{
+    if(!event.players)action('View roster',async()=>{
       const rows=await accountRequest(path+'/roster');
       status.textContent=rows.map(r=>r.player+' ('+r.division+(r.suspended?', suspended':'')+')').join(' • ')||'No entries yet.';
     });
@@ -230,6 +230,7 @@ function cupCard(event,staff,id,automatic=false){
       await accountRequest(path+'/cancel','POST');await loadCups('Event cancelled.');
     });
   }
+  if(!staff)rosterView(box,event);
   return box;
 }
 el('cupReload').onclick=()=>loadCups();
