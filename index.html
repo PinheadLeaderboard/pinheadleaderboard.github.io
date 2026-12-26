@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#101623">
 <link rel="manifest" href="manifest.webmanifest">
 <title>Pinhead · Virtual Pinball Leaderboard</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=0813layout">
 <header><nav><a class="logo" href="#home">PIN<span>HEAD</span></a>
 <a href="#home">Latest scores</a><a href="#scores">Table leaderboards</a>
 <a href="#competitions">Tournaments</a><a href="#friends">Friends</a><a href="#account">My Profile</a>
@@ -128,23 +128,28 @@
 <div id="cupList"></div>
 <details hidden id="cupAdmin"><summary>Organise a tournament</summary>
 <form id="cupSetup">
-<label>Event name<input name="title" required maxlength="80"></label>
-<div class="filters">
-<label>Table<select name="table" required><option value="">Select a table</option></select></label>
-<p id="cupGameNote" role="status"></p>
-<label>Format<select name="format"><option value="knockout">Live knockout</option></select></label>
-<label>Places per division<input name="capacity" type="number" required min="2" max="128" value="16"></label>
-</div>
-<label>Divisions, separated by commas<input name="divisions" required value="Open" readonly></label>
-<label>Invitation list, separated by commas. Leave blank for open entry<input name="invited"></label>
-<div class="filters">
-<p id="cupZone"></p><label>Registration opens<input name="opens" required type="datetime-local"></label>
+<fieldset><legend>Event details</legend>
+<div class="cupFields">
+<label>Event name<input name="title" required maxlength="80" placeholder="e.g. Friday Night Cup"></label>
+<label>Table<select name="table" required><option value="">Select a table</option></select><small id="cupGameNote" role="status"></small></label>
+</div></fieldset>
+<fieldset><legend>Player entry</legend>
+<p class="cupMeta">Live knockout · Open division</p>
+<input type="hidden" name="format" value="knockout"><input type="hidden" name="divisions" value="Open">
+<div class="cupFields">
+<label>Player limit<input name="capacity" type="number" required min="2" max="128" value="16"><small>2 to 128 players</small></label>
+<label>Who can enter?<select id="cupAccess"><option value="open">Anyone</option><option value="private">Invited players only</option></select></label>
+<label id="cupInvites" hidden>Invited players<input name="invited" disabled><small>Enter player handles separated by commas.</small></label>
+</div></fieldset>
+<fieldset><legend>Schedule</legend>
+<p class="cupMeta" id="cupZone"></p>
+<div class="cupFields">
+<label>Registration opens<input name="opens" required type="datetime-local"></label>
 <label>Registration closes<input name="closes" required type="datetime-local"></label>
 <label>Play begins<input name="starts" required type="datetime-local"></label>
-<label id="cupEnd">Estimated end date and time (optional)<input name="ends" type="datetime-local"><small>Play continues until the final is decided.</small></label>
-<p hidden id="cupEndWarning" role="status">The tournament service cannot save end dates yet. After the server update, select Refresh entries. Your dates will stay in the form.</p>
-</div>
-<button class="go">Create event</button><p role="status" id="cupFormNotice"></p>
+<label id="cupEnd">Estimated end (optional)<input name="ends" type="datetime-local" aria-describedby="cupEndWarning"><small hidden id="cupEndWarning" role="status">End dates can’t be saved yet. Leave this blank to continue.</small></label>
+</div></fieldset>
+<div class="cupActions"><p role="status" id="cupFormNotice"></p><button class="go">Create tournament</button></div>
 </form></details></div><div hidden><p>Weekly and monthly standings are automatic. Only designated administrators can schedule tournaments or manage awards.</p><h3>Scheduled tournaments</h3>
 <label>Show<select id="eventFilter"><option value="active">Live and upcoming</option><option value="history">Previous tournaments</option><option value="cancelled">Cancelled</option></select></label>
 <select id="eventList" aria-label="Scheduled tournaments"></select>
@@ -219,4 +224,4 @@
 <li><a href="https://www.vpforums.org/">VPForums (VPF)</a> · Forums, guides and downloads</li><li><a href="https://virtualpinballspreadsheet.github.io/games">Virtual Pinball Spreadsheet</a> · Games and resources</li></ul>
 <h3>Table name credits</h3><p>Pinhead matches ROM identifiers to table names using the pinball-memory-maps database by Tom Collins and contributors. The title mapping is available under the Open Database License.</p><a href="https://github.com/tomlogic/pinball-memory-maps">Titles · Tom Collins &amp; contributors</a> <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a></section></main>
 <script src="titles.js"></script>
-<script src="app.js"></script><script src="profile.js"></script><script src="tournaments.js?v=0813end"></script><script src="cup.js?v=0813end2"></script><script src="account.js"></script><script src="feedback.js"></script></html>
+<script src="app.js"></script><script src="profile.js"></script><script src="tournaments.js?v=0813end"></script><script src="cup.js?v=0813layout"></script><script src="account.js"></script><script src="feedback.js"></script></html>

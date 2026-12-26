@@ -155,15 +155,18 @@ for(const field of ['opens','closes','starts','ends']){
     preview.textContent=input.value&&valid?cupDate(d):'';
   };
 }
+function setCupAccess(inviteOnly){
+  el('cupInvites').hidden=!inviteOnly;
+  cupForm.elements.invited.disabled=!inviteOnly;
+  cupForm.elements.invited.required=inviteOnly;
+}
+el('cupAccess').onchange=()=>setCupAccess(el('cupAccess').value==='private');
 cupForm.onreset=()=>{
+  setCupAccess(false);
   el('cupGameNote').textContent='';
   for(const input of cupForm.querySelectorAll('input[type=datetime-local]')){
     input.setCustomValidity('');input.nextElementSibling.textContent='';
   }
-};
-const regionalList=cupForm.elements.divisions.defaultValue;
-cupForm.elements.format.onchange=()=>{
-  cupForm.elements.divisions.value=cupForm.elements.format.value==='regional'?regionalList:'Open';
 };
 cupForm.onsubmit=async e=>{
   e.preventDefault();
@@ -179,14 +182,18 @@ cupForm.onsubmit=async e=>{
     notice.textContent='Close registration after opening and no later than the start of play.';return;
   }
   values.capacity=Number(values.capacity);
+  values.invited=values.invited||'';
   for(const field of ['divisions','invited'])values[field]=values[field].split(',').map(s=>s.trim()).filter(Boolean);
+  if(el('cupAccess').value==='private'&&!values.invited.length){
+    notice.textContent='Enter at least one player handle.';cupForm.elements.invited.focus();return;
+  }
   const button=cupForm.querySelector('button');button.disabled=true;notice.textContent='Creating…';
   try{
     if(values.ends){
       const current=await accountRequest('/tournaments');
       el('cupEndWarning').hidden=!!current.estimatedEndSupported;
       if(!current.estimatedEndSupported){
-        notice.textContent='Tournament not created. The API needs update 7683487 to save an end date. Your entries are still here.';
+        notice.textContent='Clear the end date to create this tournament, or try again later.';
         return;
       }
     }
