@@ -99,7 +99,7 @@ if (api && authOrigin && publicKey.startsWith('sb_publishable_')) {
     el('devices').replaceChildren();
     for(const device of data.devices) {
       const line=document.createElement('p');
-      line.textContent=(device.name||'Cabinet '+device.id.slice(0,8))+' · paired '+new Date(device.paired).toLocaleString();
+      line.textContent=(device.name||'Cabinet '+device.id.slice(0,8))+' · paired '+regional.stamp(device.paired);
       const revoke=document.createElement('button');
       revoke.textContent='Revoke';
       revoke.onclick=async()=>{

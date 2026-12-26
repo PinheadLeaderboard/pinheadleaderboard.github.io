@@ -1,3 +1,22 @@
+// Use the browser's regional conventions and local zone for all displayed dates.
+const regional=(()=>{
+  const locale=new Intl.DateTimeFormat().resolvedOptions().locale;
+  const calendar={year:'numeric',month:'2-digit',day:'2-digit'};
+  const clock={hour:'numeric',minute:'2-digit'};
+  function formatter(options){
+    const fmt=new Intl.DateTimeFormat(locale,options);
+    return value=>{
+      if(value==null||value==='')return '—';
+      // Calendar-only values must not move to the previous day west of UTC.
+      const d=new Date(/^\d{4}-\d{2}-\d{2}$/.test(value)?value+'T00:00:00':value);
+      return Number.isNaN(d.getTime())?'—':fmt.format(d);
+    };
+  }
+  return {locale,zone:new Intl.DateTimeFormat().resolvedOptions().timeZone,
+    day:formatter(calendar),schedule:formatter({...calendar,...clock}),
+    stamp:formatter({...calendar,...clock,second:'2-digit'}),
+    time:formatter({...clock,second:'2-digit'})};
+})();
 const api = 'https://pinhead-leaderboard-api.onrender.com';
 const el = id => document.getElementById(id);
 const variant = r => [r.table,r.version,r.rules].join(' / ');
@@ -24,7 +43,7 @@ for(const [id,blank] of [['country','Private'],['findCountry','All countries'],[
   el(id).replaceChildren(new Option(blank,''),...codes.map(c=>new Option(regions.of(c),c)));
 }
 const countryName=r=>r.country?regions.of(r.country):'—';
-const date=r=>!r.received?'—':new Date(r.received).toLocaleString();
+const date=r=>!r.received?'—':regional.stamp(r.received);
 const columns={Rank:r=>'#'+r.rank,Player:playerLink,Country:countryName,Date:date,Score:points};
 const latest={Rank:columns.Rank,Table:tableLink,Player:playerLink,ROM:rom,Date:date,Score:points};
 function grid(id,rows,fields,empty='No scores yet.') {
@@ -151,7 +170,7 @@ async function showContest(){
     const data=await get('competitions?'+new URLSearchParams({table,version,rules,period}));
     if(id!==contestId)return;
     const rows=ranked(data.rows.filter(r=>!country||r.country===country));
-    const day=iso=>new Date(iso).toLocaleString();
+    const day=iso=>regional.stamp(iso);
     status.textContent=day(data.start)+' · Closes '+day(data.end);
     grid('contestRows',rows,columns,'No qualifying games yet for this selection.');
   }catch{
@@ -261,7 +280,7 @@ async function load(){
     return;
   }
   standingsUnavailable=false;
-  lastStandings=new Date().toLocaleTimeString();
+  lastStandings=regional.time(new Date());
   el('apiWarning').hidden=!best.value.some(r=>!r.received);
   const grouped=new Map();
   for(const item of best.value){
@@ -331,7 +350,7 @@ function download(rows,name){
   };
   const lines=[['Table','ROM','Rules','Player','Country','Played','Submitted','Score','Global rank','Personal rank','Personal best','Duration (s)','Balls','Extra balls','Tilts','Mode history','Mode','Action','Mode points','Mode seconds','Slot','Category','Event order','Attempt outcome'],
     ...rows.map(r=>[title(r),rom(r),r.rules,r.player,r.country?countryName(r):'',
-      r.details?.played?new Date(r.details.played).toLocaleString():'',date(r),r.score,r.rank,r.personalRank,r.personalRank===1?'Yes':'No',
+      r.details?.played?regional.stamp(r.details.played):'',date(r),r.score,r.rank,r.personalRank,r.personalRank===1?'Yes':'No',
       r.details?.duration,r.details?.balls,r.details?.extras,r.details?.tilts,
       r.history.map(m=>[m.name,m.action,m.score==null?'':'('+m.score+')'].filter(Boolean).join(' ')).join(' | '),
       r.event?.name,r.event?.action,r.event?.score,r.event?.duration,'P1',eventCategory(r.event),r.order,r.event?.outcome])];
@@ -562,7 +581,7 @@ async function showEvent(){
   el('eventScores').replaceChildren();
   if(!event){el('eventInfo').textContent='No tournaments in this view.';return;}
   const state=event.cancelled?'Cancelled':Date.now()<Date.parse(event.start)?'Upcoming':Date.now()>=Date.parse(event.end)?'Ended':'Live';
-  el('eventInfo').textContent=[state,label(event),new Date(event.start).toLocaleString()+' – '+new Date(event.end).toLocaleString()].join(' · ');
+  el('eventInfo').textContent=[state,label(event),regional.stamp(event.start)+' – '+regional.stamp(event.end)].join(' · ');
   if(event.cancelled)return;
   try{
     const rows=await get('events/'+event.id);

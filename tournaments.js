@@ -9,7 +9,7 @@ function resetTournament(){
   el('moderate').hidden=true;
 }
 const periodOf=e=>e.cancelled?'cancelled':Date.parse(e.end)<=Date.now()?'history':'active';
-const eventLabel=e=>e.name+' · '+(e.cancelled?'Cancelled':periodOf(e)==='history'?'Ended':Date.parse(e.start)>Date.now()?'Upcoming':'Live')+' · '+new Date(e.start).toLocaleString()+' – '+new Date(e.end).toLocaleString();
+const eventLabel=e=>e.name+' · '+(e.cancelled?'Cancelled':periodOf(e)==='history'?'Ended':Date.parse(e.start)>Date.now()?'Upcoming':'Live')+' · '+regional.stamp(e.start)+' – '+regional.stamp(e.end);
 function filterEvents(chosen){
   const list=eventsList.filter(e=>periodOf(e)===el('eventFilter').value);
   options('eventList',list.map(e=>[eventLabel(e),e.id]),chosen);
@@ -55,7 +55,7 @@ async function selectTournament(){
   el('editEvent').disabled=!editable;
   const explanation=!Object.hasOwn(adminFeatures,'owner')?'Editing requires the updated Render API.':
     editable?'You can edit this tournament until it starts.':'Only upcoming tournaments can be edited.';
-  el('eventContext').textContent=[label(event),new Date(event.start).toLocaleString()+' – '+new Date(event.end).toLocaleString(),explanation].join('\n');
+  el('eventContext').textContent=[label(event),regional.stamp(event.start)+' – '+regional.stamp(event.end),explanation].join('\n');
   el('moderating').textContent=event.name;
   if(event.cancelled){el('eligibility').textContent='This tournament was cancelled.';return;}
   if(!adminFeatures.participantReview){

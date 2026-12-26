@@ -1,7 +1,6 @@
 // Mounted only on the private development site. Use the existing session and API.
 let cupGeneration=0;
-const cupClock=new Intl.DateTimeFormat(undefined,{dateStyle:'short',timeStyle:'short'});
-const cupDate=value=>cupClock.format(new Date(value));
+const cupDate=regional.schedule;
 function resetCups(){
   cupGeneration++;
   el('cupList').replaceChildren();
@@ -143,10 +142,10 @@ function cupCard(event,staff,id){
 }
 el('cupReload').onclick=()=>loadCups();
 const cupForm=el('cupSetup');
-el('cupZone').textContent='Local time · '+cupClock.resolvedOptions().timeZone;
+el('cupZone').textContent='Local time · '+regional.zone;
 for(const field of ['opens','closes','starts','ends']){
   const input=cupForm.elements[field], preview=document.createElement('small');
-  input.lang=navigator.language;
+  input.lang=regional.locale;
   input.after(preview);
   input.oninput=()=>{
     const d=new Date(input.value);

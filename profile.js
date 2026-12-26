@@ -44,7 +44,7 @@ function cabinet(target,wins){
     item.append(summary);
     for(const win of group){
       const entry=textNode('strong',win.name);
-      item.append(entry,textNode('p',points(win)+' · '+new Date(win.end).toLocaleDateString()));
+      item.append(entry,textNode('p',points(win)+' · '+regional.day(win.end)));
     }
     target.append(item);
   }
@@ -67,7 +67,7 @@ async function renderProfile(name,self,fill=false){
     panel.className='playerCard';
     const copy=document.createElement('div');
     copy.append(markPlayer(textNode('b',name),name),markPlayer(textNode('h3',data.name||name),name,false),
-      textNode('small',[flag(data.country),'Member since '+new Date(data.joined).toLocaleDateString()].filter(Boolean).join(' · ')));
+      textNode('small',[flag(data.country),'Member since '+regional.day(data.joined)].filter(Boolean).join(' · ')));
     const stats=document.createElement('div');
     stats.className='stats';
     for(const [value,label] of [[data.games,'Games'],[data.tables,'Tables'],[scores.filter(r=>r.player===name&&r.rank===1).length,'First places'],[data.wins.length,'Trophies'],[earned.value?.length??'—','Badges']]){
