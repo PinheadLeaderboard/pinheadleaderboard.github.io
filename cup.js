@@ -20,6 +20,8 @@ async function loadCups(message=''){
     const data=await accountRequest('/tournaments');
     if(id!==cupGeneration)return;
     el('cupAdmin').hidden=!data.staff;
+    cupForm.elements.ends.disabled=!data.estimatedEndSupported;
+    el('cupEnd').hidden=!data.estimatedEndSupported;
     if(data.staff){
       const picker=cupForm.elements.table, selected=picker.value;
       const games=data.tables;
@@ -51,7 +53,10 @@ function cupCard(event,staff,id){
   const path='/tournaments/'+event.id;
   add('b',(event.format==='regional'?'REGIONAL QUALIFIER':'KNOCKOUT')+(event.privateEntry?' · INVITATIONAL':''));
   add('h3',event.title);
-  add('p',event.table+' · Three balls · Starts '+cupDate(event.starts));
+  add('p',event.table+' · Three balls');
+  add('p','Starts · '+cupDate(event.starts));
+  if(event.ends)add('p','Estimated end · '+cupDate(event.ends));
+  else if(!event.cancelled)add('p',event.bracket?.current?.champion?'Finished · Final played':'Ends after the final · No fixed end time');
   add('p','Entry window · '+cupDate(event.opens)+' – '+cupDate(event.closes));
   add('p',event.divisions.map(d=>d+' '+(Object.hasOwn(event.counts,d)?event.counts[d]:0)+'/'+event.capacity).join('  •  '));
   const status=add('p','');status.setAttribute('role','status');
@@ -140,7 +145,7 @@ function cupCard(event,staff,id){
 el('cupReload').onclick=()=>loadCups();
 const cupForm=el('cupSetup');
 el('cupZone').textContent='Local time · '+cupClock.resolvedOptions().timeZone;
-for(const field of ['opens','closes','starts']){
+for(const field of ['opens','closes','starts','ends']){
   const input=cupForm.elements[field], preview=document.createElement('small');
   input.lang=navigator.language;
   input.after(preview);
@@ -165,6 +170,12 @@ cupForm.onsubmit=async e=>{
   e.preventDefault();
   const values=Object.fromEntries(new FormData(cupForm)),notice=el('cupFormNotice');
   for(const field of ['opens','closes','starts'])values[field]=new Date(values[field]).toISOString();
+  if(values.ends){
+    values.ends=new Date(values.ends).toISOString();
+    if(values.ends<=values.starts){
+      notice.textContent='Choose an estimated end after play begins.';return;
+    }
+  }else delete values.ends;
   if(values.opens>=values.closes||values.closes>values.starts||Date.parse(values.closes)<=Date.now()){
     notice.textContent='Close registration after opening and no later than the start of play.';return;
   }

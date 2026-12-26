@@ -9,7 +9,7 @@ function resetTournament(){
   el('moderate').hidden=true;
 }
 const periodOf=e=>e.cancelled?'cancelled':Date.parse(e.end)<=Date.now()?'history':'active';
-const eventLabel=e=>e.name+' · '+(e.cancelled?'Cancelled':periodOf(e)==='history'?'Ended':Date.parse(e.start)>Date.now()?'Upcoming':'Live')+' · '+new Date(e.start).toLocaleDateString();
+const eventLabel=e=>e.name+' · '+(e.cancelled?'Cancelled':periodOf(e)==='history'?'Ended':Date.parse(e.start)>Date.now()?'Upcoming':'Live')+' · '+new Date(e.start).toLocaleString()+' – '+new Date(e.end).toLocaleString();
 function filterEvents(chosen){
   const list=eventsList.filter(e=>periodOf(e)===el('eventFilter').value);
   options('eventList',list.map(e=>[eventLabel(e),e.id]),chosen);
