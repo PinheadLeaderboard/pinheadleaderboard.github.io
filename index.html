@@ -24,16 +24,16 @@
 </section>
 <section><b>WORLDWIDE</b><h2>Latest five scores</h2><div id="global">Loading…</div>
 <div hidden id="personal"><h2>My latest five</h2><div id="mine"></div></div>
-<p class="note">Rank is one plus the number of handles with a higher best on this table version and ruleset, including your own. Ties share a rank. Change the time zone in Settings. Scores are unverified.</p></section></div>
+<p class="note">Rank is one plus the number of handles with a higher best on this table version and ruleset, including your own. Ties share a rank. Dates use your device’s local time. Scores are unverified.</p></section></div>
 <section hidden id="scores"><b>GLOBAL STANDINGS</b><h2>Table leaderboards</h2><p>KP marks the highest score for the selected table, version and rules. Tied leaders share the badge.</p>
 <div class="filters"><label>Table or ROM<input id="search" type="search" placeholder="The Matrix or lotr"></label>
 <label>Player handle<input id="findPlayer" type="search" placeholder="Any player"></label>
 <label>Country<select id="findCountry"></select></label></div>
-<p id="matches" role="status"></p><div id="results"></div>
+<div class="filterStatus"><button id="clearStandings">Clear filters</button><p id="matches" role="status"></p></div><div id="results"></div>
 <h3>Table standings</h3><p>One best per player. Filtered results keep their global ranks.</p>
 <select id="board" aria-label="Matching tables"></select>
 <h3 id="selected"></h3><div id="standings"></div>
-<h2>Mode high scores</h2><div id="modes"></div></section>
+<h2>Mode high scores</h2><p>Only shared, scored endings appear here. Find unfinished attempts in <a href="#export">Gameplay history</a>.</p><div id="modes"></div></section>
 <section hidden id="player"><b>PLAYER PROFILE</b><h2 id="profile"></h2><a class="owner" hidden href="#account">← My Profile</a>
 <div id="publicCard"></div><p id="playerBio"></p><button hidden id="invite">Add friend</button><p id="inviteNote" role="status"></p>
 <div id="publicCups" class="cups"></div><h3>Achievements</h3><div class="badges" id="awards"></div>
@@ -49,7 +49,16 @@
 <section hidden id="export"><b>CSV DOWNLOADS</b><h2>Export scores</h2><a href="#account">← My Profile</a><p id="apiWarning" hidden>Some older games do not include dates or mode details. These columns may be blank until the API is updated.</p>
 <article><h3>My games</h3>
 <p class="guest"><a href="#account">Sign in and pair a cabinet</a> for your full history, including lower scores.</p>
-<div class="owner" hidden><label>My tables<select id="myTable"></select></label><button class="go" id="allCsv">Download my games</button> <button id="bestCsv">My personal bests</button> <button id="modeCsv">Download mode history</button> <button id="previewEvents">View gameplay</button><div id="gameplayPreview" aria-live="polite"></div><p>Mode history includes unfinished attempts shared with a P1 score. Turning sharing on later leaves previous uploads unchanged. Use Gameplay → Export in desktop 0.8.7.9 or later for local records.</p></div></article>
+<div class="owner" hidden>
+<label class="tableChoice">Table and rules<select id="myTable"></select></label>
+<div class="exportButtons"><button class="go" id="allCsv">Download games CSV</button><button id="bestCsv">Download personal bests CSV</button></div>
+<h3>Gameplay history</h3>
+<p>Includes attempts shared from P1. For other players or games you kept offline, use Gameplay in the desktop app.</p>
+<div class="exportButtons"><label>Show<select id="eventKind"><option value="">All attempts</option><option>Mode</option><option>Multiball</option><option>Legacy best</option></select></label>
+<button id="previewEvents">View gameplay</button><button id="modeCsv">Download gameplay CSV</button></div>
+<p id="attemptInfo" role="status"></p><div id="gameplayPreview"></div>
+<button hidden id="moreAttempts">Show more</button>
+</div></article>
 <p>Only your own scores can be exported. Dates use your regional settings. Older games may only have a submission date. Enable mode sharing in the desktop app for supported tables.</p>
 <p id="feedback" role="status"></p></section>
 <section hidden id="settings"><b>PLAYER ACCOUNT</b><h2>Profile settings</h2><a href="#account">← My Profile</a>
@@ -62,12 +71,12 @@
 <article><h3>On this browser</h3><p>Dates follow your regional settings.</p>
 <label>Automatic refresh<select id="interval"><option value="30">Every 30 seconds</option><option value="60">Every minute</option><option value="0">Manual only</option></select></label></article>
 <p class="guest"><a href="#account">Sign in and pair a cabinet</a> to manage online scores.</p>
-<div class="owner" hidden><h3 id="identity"></h3><label>Public country<select id="country"></select></label>
+<div class="owner" hidden><article><h3 id="identity"></h3><label>Public country<select id="country"></select></label>
 <p>Optional. Your choice appears with your handle on public standings and exports. Select “Private” to remove it.</p>
-<button id="saveCountry">Save country</button><p id="countryStatus" role="status"></p><p>One permanent handle per account. Manage paired devices in <a href="#account">My Profile</a>.</p>
-<article><h3>Delete online scores</h3><p>This permanently removes your games and mode scores across all tables. Local history stays intact. Disconnect first to stop future uploads.</p><button id="erase">Delete all my online scores</button></article></div>
+<button id="saveCountry">Save country</button><p id="countryStatus" role="status"></p><p>One permanent handle per account. Manage paired devices in <a href="#account">My Profile</a>.</p></article>
+<article class="dangerZone"><h3>Delete online scores</h3><p>This permanently removes your games and mode scores across all tables. Local history stays intact. Pause uploads first. <a href="#export">Export a copy</a> before deleting your online history.</p><button id="erase">Delete all my online scores</button></article></div>
 <p id="result" role="status"></p></section>
-<section id="account" hidden><b>PLAYER ACCOUNT · 0.8.7.6</b><h2>My Profile</h2>
+<section id="account" hidden><b>PLAYER ACCOUNT</b><h2>My Profile</h2>
 <article id="connectIntro" hidden><h3>Connect your player</h3><p>Sign in as the player you want to use. Check the handle before entering the code from your desktop.</p></article><div id="ownCard" class="owner" hidden></div>
 <div class="profileNav owner" hidden><a href="#settings">Profile settings</a><a href="#export">Export scores</a><a href="#friends">My friends</a><a id="publicLink">Public profile</a></div><p class="guest">Register with your email and confirm it before signing in. Your email stays private. Pairing and score uploads are optional.</p><form id="login"><label>Email<input required type="email" autocomplete="username" id="email"></label><label>Password<input type="password" required minlength="8" autocomplete="current-password" id="password"></label><label><input type="checkbox" id="stay"> Stay signed in on this trusted device</label><div><button class="go">Sign in</button> <button value="signup">Register</button> <button id="resetPassword" type="button">Forgot password?</button></div></form>
 <div id="member" hidden><button id="logout">Sign out</button> <button id="everywhere">Sign out everywhere</button><div class="owner" hidden>
@@ -111,7 +120,7 @@
 <section id="competitions" hidden>
 <b>MULTIPLAYER PILOT &nbsp; / &nbsp; THREE BALLS</b>
 <h2>Tournaments</h2>
-<p>Use desktop and Probe 0.8.11.1 with a multiplayer-compatible VPX build. Enter here, then open Multiplayer → Check tournaments in the desktop app. Times are local. Your group sees live scores and gameplay. The winner earns a profile trophy with the final score.</p>
+<p>Use matching desktop and Probe versions (0.8.11.1 or later) with a multiplayer-compatible VPX build. Enter here, then open Multiplayer → Check tournaments in the desktop app. Times are local. Your group sees live scores and gameplay. The winner earns a profile trophy with the final score.</p>
 <p id="cupLogin"><a href="#account">Sign in and pair your cabinet</a> to enter.</p>
 <div id="cupMember" hidden>
 <button id="cupReload">Refresh entries</button>
@@ -178,21 +187,26 @@
 <li>Open a supported table. Wait for attract mode, play through game over and let the final score settle. Compare it with Game history. Score capture requires no table edits.</li>
 </ol></details>
 <details><summary>3 · Add the optional in-game display</summary><ol>
-<li>For automatic setup, close VPX and use Settings &amp; diagnostics → Install or restore flasher in Pinhead. Choose a separate copy or Back up and replace. For manual setup, open a backup copy with the game stopped. Add a visible 16:9 rectangular flasher named <code>PinheadFlasher</code>. Position it facing the player. Height, position and rotation depend on the table.</li>
+<li>For automatic setup, close VPX and use Settings → Table installer in Pinhead. Choose a separate copy or Back up and replace. For manual setup, open a backup copy with the game stopped. Add a visible 16:9 rectangular flasher named <code>PinheadFlasher</code>. Position it facing the player. Height, position and rotation depend on the table.</li>
 <li>Use ordinary <strong>Flasher</strong> mode and Wrap alignment. Leave images A and B, lightmap and state blank. Turn additive blend and the timer off. Keep the backbox DMD and PINemHi objects unchanged.</li>
-<li>Save the copy. In Pinhead, open Settings &amp; diagnostics, enable <strong>Show PinheadFlasher</strong>, select pages and style, then save. Wait for confirmation before launching the table.</li>
+<li>Save the copy. In Pinhead, open Settings → Flasher display, enable <strong>Show PinheadFlasher</strong>, select pages and style, then save. Wait for confirmation before launching the table.</li>
 <li>Check that the leaderboard and original DMD work independently. Stop play before changing visibility. Live visibility changes can crash VPX.</li>
 </ol></details>
 <details><summary>4 · Pair a cabinet for online play</summary><ol>
-<li>Register in <a href="#account">My Profile</a>, confirm your email and sign in. In 0.8.7.9 use Settings → Players → Sign in and connect. Earlier versions may ask for the API address in Online.</li>
-<li>Select Get pairing code and enter the eight digits with your chosen handle on the website. Verify the handle on the cabinet and enable automatic P1 uploads.</li>
-<li>Every new completed P1 score can appear publicly, including low scores. Other slots stay local. Pause uploads in the desktop header before guest play. Paused games stay local. Use Switch account to forget the old pairing and pair the next player. Mode sharing is optional. Desktop 0.8.7 remembers it per paired cabinet. Uploaded games include play time and available ball counts for your private export. Sharing modes also includes private mode events, observed Matrix tilt counts and available ball-two scores.</li>
+<li>Register in <a href="#account">My Profile</a> and confirm your email. Sign in as the player who will use the cabinet.</li>
+<li>In the desktop app, choose Add player under Switch player. Name the cabinet and request a pairing code. Enter the eight digits in My Profile → My cabinets within five minutes.</li>
+<li>Check the active handle in the desktop app, then resume uploads. Every new completed P1 score can appear publicly. Use Guest for visitors. Games played with uploads paused stay local.</li>
+<li>For mode scores, also enable gameplay sharing under Settings → Players. Mode scores can appear publicly. Your export includes private attempts and available tilt and ball details. Sharing starts with new uploads.</li>
 </ol></details>
 <details><summary>King Pin and mode rankings</summary>
 <p>KP marks the current highest score for a table version and ruleset. Tied leaders share it. A player can hold both KP and OG. Refresh standings to see new leaders.</p>
 <p>To share mode scores, enable sharing in Settings → Players (Online in older versions) before playing a new P1 game. Check the exact table version and rules. Finished or completed modes with positive points qualify. Starts, failures and unscored multiballs do not qualify.</p></details>
-<details><summary>Cabinet pilot 0.8.7.10</summary><p>Open Diagnostics to see the last table, player turns, signals, local scores and sync status. Save details includes cabinet scores. Use the summary to omit names and scores. Choose a saved handle or Guest under Switch player. Select Add player to sign in and connect. Guest games stay local. Saved players are available to anyone signed into the same Windows account.</p>
-<p>In 0.8.7.9, open Settings → Flasher display to adjust placement, choose a 12 or 24-hour header clock and enable mode alerts. Use Settings → Flasher installation for table changes and Settings → Probe installer for plugin updates.</p><p>For online mode rankings, enable uploads and sharing in Settings → Players. Only supported tables report mode scores.</p></details>
+<details><summary>Read your ball and gameplay results</summary>
+<p>In desktop 0.8.13, filter Ball analytics by table and player. A dash means the reading was unavailable. The average includes only checkpoints with known points.</p>
+<p>Gameplay shows individual events. Completed means a success signal was recorded. Ended means the mode stopped without a confirmed result. No end recorded means the attempt has no closing event. A completed game can include unfinished attempts.</p>
+<p>Open <a href="#export">Export scores</a> for your shared history. Use the desktop CSV for local games and individual ball checkpoints.</p></details>
+<details><summary>Check a missing score</summary><p>Open Diagnostics to see the last table, player turns, signals, local scores and sync status. Save details includes cabinet scores. Use the summary to omit names and scores. Choose a saved handle or Guest under Switch player. Select Add player to sign in and connect. Guest games stay local. Saved players are available to anyone signed into the same Windows account.</p>
+<p>Open Settings → Flasher display to adjust placement, choose a 12 or 24-hour header clock and enable mode alerts. Use Settings → Table installer for table changes and Settings → Probe installer for plugin updates.</p><p>For online mode rankings, enable uploads and sharing in Settings → Players. Only supported tables report mode scores.</p></details>
 <details><summary>5 · Add Pinhead to Android</summary><p>Open this site in Chrome on Android. From the menu choose Add to Home screen, then Install or Create shortcut. The mobile leaderboard needs internet access. Keep VPX and the score collector on Windows.</p></details>
 <details><summary>Troubleshooting missing scores</summary><p>Open <code>%TEMP%\PinheadProbe.log</code> after a game. No new session? Check which VPX installation loaded the plugin. A session without a submission can indicate an unsupported ROM or an original table with unfamiliar scoring logic. ROMless detection is experimental.</p><p>If the score was submitted, check that the desktop app is in Local history. For display issues, verify the exact flasher name and the table’s supported version. Score capture works independently of the image display.</p></details>
 </section>

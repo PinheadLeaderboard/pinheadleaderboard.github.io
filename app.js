@@ -121,7 +121,7 @@ function filter(){
   const hits=scores.filter(r=>matchesTable(r,'search')&&matchesPlayer(r));
   const keys=new Set(hits.map(variant));
   const matches=boards.filter(r=>keys.has(variant(r)));
-  el('matches').textContent=matches.length+' table variants · '+hits.length+' player bests';
+  el('matches').textContent=matches.length?matches.length+' table variants · '+hits.length+' player bests':'No matches. Try a shorter name or clear the filters.';
   const results=el('results');
   results.hidden=!query('findPlayer')&&!el('findCountry').value;
   if(!results.hidden)grid('results',hits,{Table:r=>link(label(r),tableLink(r).hash.slice(1)),...columns},'No matching players.');
@@ -197,7 +197,8 @@ async function personal(){
 }
 function signedIn(request,handle){
   session++;
-  el('gameplayPreview').replaceChildren();
+  clearPreview();
+  el('eventKind').value='';
   accountRequest=request;
   resetCommunity();
   resetProfile();
@@ -279,19 +280,61 @@ async function load(){
 }
 const eventCategory=e=>!e?'':/multi[- ]?ball/i.test(e.name)?'Multiball':e.action?'Mode':'Legacy best';
 const gameplayEventLabel=e=>e.name.replaceAll('-',' ');
-el('myTable').addEventListener('change',()=>el('gameplayPreview').replaceChildren());
+// Each private score carries one player's ordered events for one game.
+function withOutcomes(events){
+  const pending=new Map();
+  const rows=events.map(event=>({...event,outcome:event.action?'No end recorded':'Legacy best'}));
+  for(const row of rows){
+    if(!row.action)continue;
+    if(row.action==='started'||!pending.has(row.name))pending.set(row.name,[]);
+    const attempt=pending.get(row.name);
+    attempt.push(row);
+    if(row.action==='started')continue;
+    const result=row.action==='failed'?'Failed':attempt.some(e=>e.action==='completed')?'Completed':'Ended';
+    for(const item of attempt)item.outcome=result;
+    // The server may attach the final score to the earlier completion marker.
+    if(row.action!=='completed'||row.duration!=null)pending.delete(row.name);
+  }
+  return rows;
+}
+let previewRequest=0,previewRows=[],visibleEvents=0;
+function clearPreview(){
+  previewRequest++;
+  el('feedback').textContent='';
+  previewRows=[];
+  visibleEvents=0;
+  el('attemptInfo').textContent='';
+  el('moreAttempts').hidden=true;
+  el('gameplayPreview').replaceChildren();
+}
+function showAttempts(){
+  visibleEvents=Math.min(previewRows.length,visibleEvents+50);
+  el('attemptInfo').textContent='Showing '+visibleEvents+' of '+previewRows.length+' events. An ended mode may have no confirmed result.';
+  el('moreAttempts').hidden=visibleEvents>=previewRows.length;
+  grid('gameplayPreview',previewRows.slice(0,visibleEvents),{Table:title,Submitted:date,Category:r=>eventCategory(r.event),
+    Event:r=>gameplayEventLabel(r.event),Outcome:r=>r.event.outcome,Action:r=>r.event.action==='finished'?'Ended':r.event.action||'Best',
+    Points:r=>r.event.score==null?'—':BigInt(r.event.score).toLocaleString(),Seconds:r=>r.event.duration??'—'});
+}
+el('moreAttempts').onclick=showAttempts;
+for(const id of ['myTable','eventKind'])el(id).addEventListener('change',clearPreview);
+el('clearStandings').onclick=()=>{
+  el('search').value=el('findCountry').value=el('findPlayer').value='';
+  history.replaceState(null,'','#scores');
+  filter();
+  el('search').focus();
+};
 function download(rows,name){
   if(!rows.length){el('feedback').textContent='No scores for this selection.';return;}
   const quote=value=>{
     const s=String(value??'');
     return '"'+(/^[\s=+@-]/.test(s)?"'":'')+s.replaceAll('"','""')+'"';
   };
-  const lines=[['Table','ROM','Rules','Player','Country','Played','Submitted','Score','Global rank','Personal rank','Personal best','Duration (s)','Balls','Extra balls','Tilts','Mode history','Mode','Action','Mode points','Mode seconds','Slot','Category','Event order'],
+  const lines=[['Table','ROM','Rules','Player','Country','Played','Submitted','Score','Global rank','Personal rank','Personal best','Duration (s)','Balls','Extra balls','Tilts','Mode history','Mode','Action','Mode points','Mode seconds','Slot','Category','Event order','Attempt outcome'],
     ...rows.map(r=>[title(r),rom(r),r.rules,r.player,r.country?countryName(r):'',
       r.details?.played?new Date(r.details.played).toLocaleString():'',date(r),r.score,r.rank,r.personalRank,r.personalRank===1?'Yes':'No',
       r.details?.duration,r.details?.balls,r.details?.extras,r.details?.tilts,
       r.history.map(m=>[m.name,m.action,m.score==null?'':'('+m.score+')'].filter(Boolean).join(' ')).join(' | '),
-      r.event?.name,r.event?.action,r.event?.score,r.event?.duration,'P1',eventCategory(r.event),r.order])];
+      r.event?.name,r.event?.action,r.event?.score,r.event?.duration,'P1',eventCategory(r.event),r.order,r.event?.outcome])];
   const csv=lines.map(row=>row.map(quote).join(',')).join('\r\n');
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}));
@@ -303,10 +346,14 @@ function download(rows,name){
 for(const [button,kind] of [['allCsv','games'],['bestCsv','bests'],['modeCsv','modes'],['previewEvents','preview']]){
   el(button).onclick=async()=>{
     const id=session,key=el('myTable').value;
-    el('gameplayPreview').replaceChildren();
+    clearPreview();
+    const task=previewRequest,category=el('eventKind').value;
+    el('attemptInfo').textContent='Loading your scores…';
     try{
       const data=await accountRequest('/scores');
-      if(id!==session||key!==el('myTable').value)return;
+      if(task!==previewRequest||id!==session)return;
+      if(key!==el('myTable').value){clearPreview();return;}
+      el('attemptInfo').textContent='';
       const best=new Set();
       let rows=data.scores.filter(r=>!key||variant(r)===key).map(r=>{
         const above=x=>variant(r)===variant(x)&&BigInt(x.score)>BigInt(r.score);
@@ -315,20 +362,23 @@ for(const [button,kind] of [['allCsv','games'],['bestCsv','bests'],['modeCsv','m
           history:r.details?.events?.length?r.details.events:r.modes||[]};
       });
       if(kind==='bests')rows=rows.filter(r=>r.personalRank===1&&!best.has(variant(r))&&best.add(variant(r)));
-      if(kind==='modes'||kind==='preview')rows=rows.flatMap(r=>r.history.map((event,i)=>({...r,event,order:i+1,history:[]})));
+      if(kind==='modes'||kind==='preview')rows=rows.flatMap(r=>withOutcomes(r.history).map((event,i)=>({...r,event,order:i+1,history:[]})));
       if((kind==='modes'||kind==='preview')&&!rows.length){
         el('feedback').textContent='No shared attempts for this selection. Enable uploads and gameplay sharing in Settings → Players before your next P1 game. For earlier attempts use Gameplay → Export in the desktop app.';
         return;
       }
+      if(category && (kind==='preview'||kind==='modes')){
+        rows=rows.filter(r=>eventCategory(r.event)===category);
+        if(!rows.length){el('attemptInfo').textContent='No events in this category. Choose All attempts to see the other records.';return;}
+      }
       el('feedback').textContent='';
       if(kind==='preview'){
-        el('feedback').textContent='Showing up to 50 shared P1 events. Download mode history for all events.';
-        grid('gameplayPreview',rows.slice(0,50),{Table:title,Submitted:date,Category:r=>eventCategory(r.event),
-          Event:r=>gameplayEventLabel(r.event),Action:r=>r.event.action||'Best',Points:r=>r.event.score??'—',Seconds:r=>r.event.duration??'—'});
+        previewRows=rows;
+        showAttempts();
         return;
       }
       download(rows,[data.player,kind,key||'all'].join('-').slice(0,100));
-    }catch{el('feedback').textContent='Export unavailable. Check your sign-in.';}
+    }catch{if(task===previewRequest && id===session)el('attemptInfo').textContent='Could not load your scores. Check your connection and sign-in, then try again.';}
   };
 }
 el('saveCountry').onclick=async()=>{
