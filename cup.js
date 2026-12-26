@@ -20,8 +20,7 @@ async function loadCups(message=''){
     const data=await accountRequest('/tournaments');
     if(id!==cupGeneration)return;
     el('cupAdmin').hidden=!data.staff;
-    cupForm.elements.ends.disabled=!data.estimatedEndSupported;
-    el('cupEnd').hidden=!data.estimatedEndSupported;
+    el('cupEndWarning').hidden=!!data.estimatedEndSupported;
     if(data.staff){
       const picker=cupForm.elements.table, selected=picker.value;
       const games=data.tables;
@@ -183,6 +182,14 @@ cupForm.onsubmit=async e=>{
   for(const field of ['divisions','invited'])values[field]=values[field].split(',').map(s=>s.trim()).filter(Boolean);
   const button=cupForm.querySelector('button');button.disabled=true;notice.textContent='Creating…';
   try{
+    if(values.ends){
+      const current=await accountRequest('/tournaments');
+      el('cupEndWarning').hidden=!!current.estimatedEndSupported;
+      if(!current.estimatedEndSupported){
+        notice.textContent='Tournament not created. The API needs update 7683487 to save an end date. Your entries are still here.';
+        return;
+      }
+    }
     await accountRequest('/tournaments','POST',values);cupForm.reset();
     notice.textContent='Event created.';await loadCups('Event created.');
   }catch{notice.textContent='Could not create the event. Check divisions, invitations, dates and permissions.';}
