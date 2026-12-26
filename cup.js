@@ -166,7 +166,7 @@ function cupCard(event,staff,id,automatic=false){
   if(event.bracket){
     const current=event.bracket.current;
     if(current.champion)add('h3','🏆 Champion · '+current.champion);
-    else add('p','The first player in each group opens the room in Multiplayer. Refresh entries for results.');
+    else add('p','Desktop 0.9.0.1 · Open Tournaments. Any group member can start the match. If a room is open, choose Join tournament. On 0.9.0, open Multiplayer and have the first player start.');
     const tree=add('div','');tree.className='cupTree';
     for(const round of [...event.bracket.history,current]){
       const col=document.createElement('div');tree.append(col);
