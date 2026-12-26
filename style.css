@@ -239,3 +239,23 @@ main section > p{max-width:72ch;line-height:1.6}
 #cupSetup .cupActions button{margin:0 0 4px;flex-shrink:0}
 @media(max-width:740px){#cupSetup .cupFields{grid-template-columns:minmax(0,1fr)}#cupSetup .cupActions{display:grid;grid-template-columns:100%}}
 #cupSetup #cupInvites{grid-column:1/-1}#cupSetup #cupInvites[hidden]{display:none}
+
+.cupToolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:20px}
+.cupToolbar select{margin-left:8px}
+#cupList .cupPhase{display:inline-block;color:var(--gold);font-weight:700}
+#cupList [data-phase="live"] .cupPhase{color:#80edd6}
+#cupList .cupTree,.cupEditor{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:16px}
+.cupHeat{padding:12px 16px;border:1px solid var(--line);border-radius:10px;margin-bottom:10px;background:#101623}
+.cupHeat strong{color:var(--gold)}
+.cupHeat small{display:block;margin-bottom:6px;color:#9bafcc}
+.cupEditor{align-items:end;margin-top:16px;padding:16px;background:#101623;border-radius:12px}
+.cupEditor input{display:block;width:100%;min-width:0;box-sizing:border-box;margin-top:6px}
+.cupEditor label{min-width:0}
+.cupEditor p{grid-column:1/-1;color:var(--gold)}
+#cupList article>h3{margin:8px 0 4px;color:var(--paper);font-size:1.4rem}
+#cupList article>p:empty,#cupNotice:empty{display:none}
+.cupMetaGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-block:1px solid var(--line);gap:12px 24px;padding:16px 0}
+.cupMetaGrid dt{color:#a8bcd4;font-size:.85rem}
+.cupMetaGrid dd{margin:0;color:#f1f3fb;font-weight:600}
+#cupList .cupTree{margin-bottom:12px}
+@media(max-width:560px){.cupMetaGrid{grid-template-columns:1fr}.cupToolbar select{max-width:100%;margin:0}.cupToolbar label{display:grid;width:100%}}

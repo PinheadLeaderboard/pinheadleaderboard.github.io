@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#101623">
 <link rel="manifest" href="manifest.webmanifest">
 <title>Pinhead · Virtual Pinball Leaderboard</title>
-<link rel="stylesheet" href="style.css?v=0813layout">
+<link rel="stylesheet" href="style.css?v=cup90">
 <header><nav><a class="logo" href="#home">PIN<span>HEAD</span></a>
 <a href="#home">Latest scores</a><a href="#scores">Table leaderboards</a>
 <a href="#competitions">Tournaments</a><a href="#friends">Friends</a><a href="#account">My Profile</a>
@@ -120,12 +120,19 @@
 <section id="competitions" hidden>
 <b>MULTIPLAYER PILOT &nbsp; / &nbsp; THREE BALLS</b>
 <h2>Tournaments</h2>
-<p>Use matching desktop and Probe versions (0.8.11.1 or later) with a multiplayer-compatible VPX build. Enter here, then open Multiplayer → Check tournaments in the desktop app. Times are local. Your group sees live scores and gameplay. The winner earns a profile trophy with the final score.</p>
+<p>Register here, then open <strong>Multiplayer</strong> on your paired cabinet. All times are local.</p>
+<details><summary>How to play a knockout</summary>
+<ol><li>Use matching 0.9.0 desktop and Probe versions, a multiplayer-compatible VPX build and the same table edition. Each player needs their own paired cabinet.</li>
+<li>Register before entries close. At least two eligible players are required. Your group sees your live score and gameplay.</li>
+<li>At start time the first player listed selects <strong>Join tournament</strong>. The other players join when invited. Close VPX before readying. Guests ready first.</li>
+<li>Follow the lobby prompts to play one player with three balls. Keep the table open for the results. Winners advance when all groups finish. Tied leaders replay.</li>
+<li>Close VPX between rounds. The final winner earns a profile trophy. A player who leaves during play forfeits their seat.</li></ol>
+<p>Practising alone? Choose Multiplayer → Solo practice in the app. Practice results stay offline.</p></details>
 <p id="cupLogin"><a href="#account">Sign in and pair your cabinet</a> to enter.</p>
 <div id="cupMember" hidden>
-<button id="cupReload">Refresh entries</button>
+<div class="cupToolbar"><label>Show <select id="cupFilter"><option value="all">All tournaments</option><option value="mine">My entries</option><option value="upcoming">Upcoming</option><option value="live">In progress</option><option value="finished">Completed</option><option value="cancelled">Cancelled</option></select></label><button id="cupReload">Refresh entries</button></div>
 <p id="cupNotice" role="status"></p>
-<div id="cupList"></div>
+
 <details hidden id="cupAdmin"><summary>Organise a tournament</summary>
 <form id="cupSetup">
 <fieldset><legend>Event details</legend>
@@ -150,7 +157,7 @@
 <label id="cupEnd">Estimated end (optional)<input name="ends" type="datetime-local" aria-describedby="cupEndWarning"><small hidden id="cupEndWarning" role="status">End dates can’t be saved yet. Leave this blank to continue.</small></label>
 </div></fieldset>
 <div class="cupActions"><p role="status" id="cupFormNotice"></p><button class="go">Create tournament</button></div>
-</form></details></div><div hidden><p>Weekly and monthly standings are automatic. Only designated administrators can schedule tournaments or manage awards.</p><h3>Scheduled tournaments</h3>
+</form></details><div id="cupList"></div></div><div hidden><p>Weekly and monthly standings are automatic. Only designated administrators can schedule tournaments or manage awards.</p><h3>Scheduled tournaments</h3>
 <label>Show<select id="eventFilter"><option value="active">Live and upcoming</option><option value="history">Previous tournaments</option><option value="cancelled">Cancelled</option></select></label>
 <select id="eventList" aria-label="Scheduled tournaments"></select>
 <p id="eventInfo" role="status"></p><div id="eventScores"></div>
@@ -224,4 +231,4 @@
 <li><a href="https://www.vpforums.org/">VPForums (VPF)</a> · Forums, guides and downloads</li><li><a href="https://virtualpinballspreadsheet.github.io/games">Virtual Pinball Spreadsheet</a> · Games and resources</li></ul>
 <h3>Table name credits</h3><p>Pinhead matches ROM identifiers to table names using the pinball-memory-maps database by Tom Collins and contributors. The title mapping is available under the Open Database License.</p><a href="https://github.com/tomlogic/pinball-memory-maps">Titles · Tom Collins &amp; contributors</a> <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a></section></main>
 <script src="titles.js"></script>
-<script src="app.js?v=regional1"></script><script src="profile.js?v=regional1"></script><script src="tournaments.js?v=regional1"></script><script src="cup.js?v=regional1"></script><script src="account.js?v=regional1"></script><script src="feedback.js"></script></html>
+<script src="app.js?v=regional1"></script><script src="profile.js?v=regional1"></script><script src="tournaments.js?v=regional1"></script><script src="cup.js?v=cup90"></script><script src="account.js?v=regional1"></script><script src="feedback.js"></script></html>
