@@ -73,7 +73,7 @@ async function loadCups(message=''){
       picker.value=games.some(g=>g.id===selected)?selected:'';
       picker.onchange=()=>{
         const game=games.find(g=>g.id===picker.value);
-        el('cupGameNote').textContent=game?.experimental?'Cabinet test · '+game.version+' · Use the same edition on every cabinet. Test with invited players first.':'';
+        el('cupGameNote').textContent=game?.experimental?'Edition · '+game.version+' · Use the same edition on every cabinet.':'';
       };
       picker.onchange();
     }
