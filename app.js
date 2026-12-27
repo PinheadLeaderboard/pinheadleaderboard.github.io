@@ -186,7 +186,7 @@ function exportChoices(){
 const page=()=>location.hash.slice(1).split('?')[0]||'home';
 function route(navigate=true){
   const params=new URLSearchParams(location.hash.split('?')[1]);
-  const pages=['home','downloads','scores','account','guide','settings','export','player','about','competitions','friends'];
+  const pages=['home','downloads','scores','account','guide','settings','export','player','about','competitions','friends','challenges','career'];
   const active=pages.includes(page())?page():'home';
   for(const id of pages)el(id).hidden=id!==active;
   document.querySelectorAll('nav a').forEach(a=>{
@@ -200,7 +200,7 @@ function route(navigate=true){
   if(active==='player')showPlayer(params.get('player'));
   if(active==='friends'&&navigate)showFriends();
   if((active==='account'&&me()&&(!roleChecked||el('manager').open||!navigate)))loadEvents();
-  el('status').parentElement.hidden=active==='competitions';
+  el('status').parentElement.hidden=['competitions','challenges','career'].includes(active);
   if(active==='competitions' && navigate){
     if(!el('cupMember').hidden&&centreData&&Date.now()-lastCentre<20000&&me()===centreUser){
       el('cupNotice').textContent='';showCentre(centreData);
@@ -658,3 +658,15 @@ for(const id of ['interval']){
 }
 el('manager').ontoggle=()=>{if(el('manager').open)loadEvents();};
 addEventListener('DOMContentLoaded',()=>{schedule();route();load();});
+
+async function checkSeasonFeatures(){
+  try{
+    const response=await fetch(api+'/api/v1/version',{cache:'no-store'});
+    if(!response.ok)return;
+    const features=await response.json();
+    el('challengesLink').hidden=!features.challenges;
+    el('careerLink').hidden=!features.progression;
+  }catch{/* The other navigation links work independently of the service. */}
+}
+addEventListener('DOMContentLoaded',checkSeasonFeatures);
+addEventListener('online',checkSeasonFeatures);
