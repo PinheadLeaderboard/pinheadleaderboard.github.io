@@ -446,3 +446,15 @@ summary::marker{color:var(--gold)}
 #supportedList{columns:18rem}
 @media(min-width:1000px){.hero .mascot{max-height:clamp(240px,20vw,420px)}}
 nav a[aria-current]{box-shadow:inset 4px 0 var(--gold)}
+
+.achievementPanel>h3{margin:0 0 12px;color:var(--paper)}
+.achievementPanel .awardGrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,11.8rem),1fr));gap:12px}
+.achievementPanel .awardGrid article{box-sizing:border-box;flex-wrap:nowrap;box-shadow:none;align-items:center;text-align:center;padding:14px;gap:7px;min-width:0}
+.achievementPanel .awardGrid h3{font-size:1.04rem;line-height:1.24;margin:0}
+.achievementPanel .awardGrid p{font-size:.93rem;line-height:1.4}
+.achievementPanel .awardGrid .earned{border-color:var(--gold)}
+.achievementPanel .earned .badgeState{color:var(--gold)}
+.achievementPanel .awardGrid progress{margin:0;height:9px}
+.achievementPanel .badgeArt,.achievementPanel .token{width:60px;height:60px;object-fit:contain;box-sizing:border-box}
+.achievementPanel .locked .badgeArt{filter:grayscale(1);opacity:.65}
+.achievementPanel .awardGrid small{font-size:.85rem;line-height:1.35}

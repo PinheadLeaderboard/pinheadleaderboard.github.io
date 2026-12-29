@@ -39,7 +39,6 @@ function draw(player,rival){
   el('info').textContent=p?'All years · Lifetime statistics':player?'Player unavailable or private.':'Choose a player to see career results.';
   if(!p)return;
   show(profile,'h2',p.player+'  /  '+p.games+' games · '+p.tables+' tables');
-  if(p.achievements)achievementPanel(profile,p);else show(profile,'p','Achievements · '+(p.badges.join('   /   ')||'None yet'));
   const cabinet=show(profile,'details','');
   show(cabinet,'summary','Trophy cabinet · '+p.trophies.length);
   if(!p.trophies.length)show(cabinet,'p','Finish in the top three of a challenge or win a tournament to earn your first award.');
@@ -51,6 +50,7 @@ function draw(player,rival){
     show(award,'strong',(['Champion','Gold','Silver','Bronze'][t.medal||0])+' · '+t.title);
     show(award,'span',day(t.ends));
   }
+  if(p.achievements)achievementPanel(profile,p);else show(profile,'p','Achievements · '+(p.badges.join('   /   ')||'None yet'));
   const counts=[0,0,0];
   show(history,'h2','Personal bests');
   for(const b of p.records){

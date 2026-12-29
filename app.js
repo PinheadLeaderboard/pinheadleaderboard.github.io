@@ -662,7 +662,7 @@ let timer;
 function schedule(){
   clearInterval(timer);
   const delay=Number(el('interval').value);
-  if(delay)timer=setInterval(()=>{if(!document.hidden&&!el('reload').disabled)load();},delay*1000);
+  if(delay)timer=setInterval(()=>{if(!document.hidden&&!el('reload').disabled&&!['account','player','career'].includes(page()))load();},delay*1000);
 }
 for(const id of ['interval']){
   try{
