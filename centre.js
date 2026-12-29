@@ -114,6 +114,11 @@ function summaryRow(host,e,tab){
   const phase=phaseOf(e);
   row.append(textNode('strong',e.title),textNode('span',e.table),textNode('small',cupDate(e.starts)),
     textNode('b',phase==='cancelled'?'Cancelled':champ(e)?'★ '+champ(e):phase==='finished'?'Completed':phase==='live'?'In progress':e.mine?'Registered':e.open?'Enter now':'Upcoming'));
+  if(host.id==='cupList'){
+    const action=textNode('span',phase==='finished'?'View results →':'View tournament →');
+    action.className='cupAction';
+    row.append(action);
+  }
   host.append(row);
 }
 function showCentre(data){
@@ -349,7 +354,7 @@ function paintUpdates(){
   if(!me()||me()!==centreUser)return;
   const events=centreData?.events||[],items=[];
   const recent=el('recentCups');recent.replaceChildren();
-  const finalTime=e=>Date.parse(centreData.matches?.[e.bracket.current.heats[0].assignment]?.updated||e.starts);
+  const finalTime=e=>Date.parse(centreData.matches?.[e.bracket?.current?.heats?.[0]?.assignment]?.updated||e.starts);
   const wins=events.filter(e=>champ(e)&&!e.cancelled).sort((a,b)=>finalTime(b)-finalTime(a)).slice(0,3);
   recent.hidden=!wins.length;
   if(wins.length){

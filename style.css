@@ -189,7 +189,7 @@ button.busy::after{content:"";display:inline-block;margin-left:8px;border-radius
 #friendAlert a{margin:0 12px;color:var(--gold)}
 #reviewGames{max-height:420px;overflow:auto;margin-bottom:18px}
 .hero .mascot{display:block;width:100%;max-height:420px;object-fit:contain;filter:drop-shadow(0 12px 30px #537fbd22)}
-.kp.withBadge::before{content:"KP";display:inline-block;vertical-align:middle;background:#88edce;color:#102039;font:900 10px/1.5 system-ui;letter-spacing:.04em;padding:1px 5px;border-radius:6px;margin-right:6px}
+.kp.withBadge::before{content:"";display:inline-block;width:1.15em;height:.95em;margin-right:.35em;background:#ffc449;clip-path:polygon(0 15%,27% 43%,50% 0,73% 43%,100% 15%,87% 82%,13% 82%,13% 89%,87% 89%,87% 100%,13% 100%)}
 @media(max-width:600px){
  .hero .mascot{width:36%;max-height:180px}
  .hero h1{font-size:6.2vw}
@@ -343,11 +343,11 @@ main section > p{max-width:72ch;line-height:1.6}
 /* Keep the mascot beside the heading without pushing the scores down. */
 @media(min-width:741px){
  #home{container-type:inline-size}
- .hero{position:relative;display:block;padding:6px 0 20px}
- .hero>div{width:60%}
+ .hero{display:grid;grid-template-columns:60% 40%;align-items:center;padding:4px 0 16px}
+ .hero>div{width:100%}
  .hero h1{font-size:min(4.5cqw,51px);margin:10px 0;font-weight:950}
  .hero p{max-width:none;margin:10px 0 18px}
- .hero .mascot{position:absolute;left:72%;top:-51px;transform:translateX(-50%);width:25%;max-height:335px;pointer-events:none}
+ .hero .mascot{position:static;transform:translateX(-19%);width:100%;height:clamp(225px,19vw,350px);margin-block:-40px -60px;max-height:none;pointer-events:none}
 }
 
 /* Shared reading surfaces and controls */
@@ -427,12 +427,12 @@ summary::marker{color:var(--gold)}
  main{width:92%;max-width:none}
  main section>p,.hero p,#downloads li{max-width:none}
 }
-.guideGrid,.awardGrid,.aboutGrid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr));align-items:start}
-#guide .guideGrid details,.aboutGrid article,.awardGrid article{margin:0;padding:20px;border:1px solid var(--line);background:#192234;border-radius:14px;min-width:0;overflow-wrap:anywhere}
+.awardGrid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr));align-items:start}
+#guide .guideGrid details,.awardGrid article{margin:0;padding:20px;border:1px solid var(--line);background:#192234;border-radius:14px;min-width:0;overflow-wrap:anywhere}
 #guide .guideGrid details[open]{border-color:var(--gold)}
 #guide summary span{display:block;font-size:1rem;font-weight:400;color:#d9e2ec;margin:8px 0 0}
-#guide .guideGrid p,#guide .guideGrid li,.aboutGrid article p{max-width:none}
-.aboutGrid article h3,.awardGrid h3{margin:0;color:var(--paper)}
+#guide .guideGrid p,#guide .guideGrid li{max-width:none}
+.awardGrid h3{margin:0;color:var(--paper)}
 #guide summary,#guideShortcuts button,.achievementPanel summary{cursor:pointer}
 #myBadges,#awards{display:block}
 .achievementPanel{padding:16px 0}
@@ -444,7 +444,7 @@ summary::marker{color:var(--gold)}
 .token{display:grid;place-items:center;width:50px;height:50px;font-weight:900;border-radius:50%;border:4px double currentColor}
 .earned .token{background:#ffbf42;color:#101623;box-shadow:0 0 0 2px #ffbf42}
 #supportedList{columns:18rem}
-@media(min-width:1000px){.hero .mascot{max-height:clamp(240px,20vw,420px)}}
+
 nav a[aria-current]{box-shadow:inset 4px 0 var(--gold)}
 
 .achievementPanel>h3{margin:0 0 12px;color:var(--paper)}
@@ -458,3 +458,83 @@ nav a[aria-current]{box-shadow:inset 4px 0 var(--gold)}
 .achievementPanel .badgeArt,.achievementPanel .token{width:60px;height:60px;object-fit:contain;box-sizing:border-box}
 .achievementPanel .locked .badgeArt{filter:grayscale(1);opacity:.65}
 .achievementPanel .awardGrid small{font-size:.85rem;line-height:1.35}
+:root{--accent:var(--gold);--surface:#192234;--raised:#243046;--rim:var(--line);--stroke:#52617b;--muted:#aabbd2;--copy:#c3ccdb;--deep:#101623}
+/* Two equal columns on wide screens, one column on cabinets and phones. */
+.pair,.guideGrid,#challenges-rounds{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:16px 0
+}
+.pair>*,#challenges-rounds>section{min-width:0;margin:0;overflow-wrap:anywhere}
+.pair>article,#career .pair>section:not(:empty){padding:20px;border:1px solid var(--line);background:var(--surface);border-radius:14px;margin:0}
+#scores .pair small,#career-profile>small,#challengeTitle{color:var(--accent);font-weight:800;letter-spacing:.08em}
+#scores .pair h3,#career .pair h2{margin:6px 0 15px;font-size:1.42rem}
+#scores .pair p{margin:14px 0 0}
+#scores .pair .panel{overflow:auto;max-width:100%}
+#scores .pair :is(th,td){padding:12px 9px}
+#scores .filters{grid-template-columns:2fr 1fr 1fr;align-items:start}
+#scores .filters>*{min-width:0}
+#scores .filters :is(input,select){margin:7px 0;width:100%;height:50px;box-sizing:border-box}
+#scores #selected{margin:18px 0 0;font-size:1.75rem}
+#scores #myRank{box-shadow:none;background:none;border:0;padding:0;position:static}
+.picker{position:relative}
+.picker:after{content:'▾';position:absolute;right:16px;bottom:20px;color:var(--accent);pointer-events:none}
+#scores #search{padding-right:40px}
+#tableOptions{position:absolute;top:100%;left:0;right:0;background:var(--surface);border:1px solid var(--stroke);border-radius:10px;max-height:310px;overflow:auto;padding:6px;z-index:12;box-shadow:0 14px 28px #0005}
+#tableOptions [role=option]{padding:10px 12px;white-space:normal;overflow-wrap:anywhere;cursor:pointer;border-radius:6px;font-weight:650;color:white}
+#tableOptions [aria-selected=true]{box-shadow:inset 3px 0 var(--accent)}
+#tableOptions [role=option]:is(:hover,.focused){background:var(--raised);color:var(--accent)}
+#modes:empty{display:none}
+#challenges-rounds>section{padding:16px}
+#challenges-rounds :is(h2,h3,p){margin:6px 0 12px}
+#challenges-rounds h2{font-size:1.6rem}
+#challenges-rounds .seasonTag{color:var(--accent)}
+#career-history details{padding:0;margin:0;border:none;background:none}
+.recordLine,#career-history summary{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);padding:13px 0;color:white;font-weight:700}
+#career-history summary::-webkit-details-marker{display:none}
+#career-history summary small{font-weight:400;color:var(--muted);margin-left:10px;display:inline-block}
+#career-history summary:hover strong{color:var(--accent)}
+.recordLine b,#career-history summary b{color:#ffbf42;font:750 1rem system-ui;letter-spacing:0;white-space:nowrap}
+#career-trophies .cups{grid-template-columns:1fr}
+#career-trophies .trophyTitle{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+#career-trophies .trophyTitle small{color:var(--accent)}
+#career-trophies .trophyResult{display:flex;align-items:baseline;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--line)}
+#career-trophies .trophyResult span{color:var(--copy)}
+#career-trophies .trophyResult strong{color:var(--paper)}
+#career-trophies .cups img{width:75px;height:75px;margin:0}
+#career-awards .achievementPanel{padding:0;scroll-margin:18px}
+#career-awards .achievementPanel>h3{font-size:1.35rem;display:inline-block;margin:8px 0}
+.awardFilters{float:right;display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.awardFilters button,.awardMore{margin:0;padding:9px 14px}
+.awardFilters button[aria-pressed=true]{background:var(--accent);color:var(--deep)}
+.awardMore{display:block;margin:14px auto;color:var(--accent)}
+#career-awards .awardGrid{clear:both;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px}
+#career-awards .awardGrid article{background:var(--surface);padding:14px 9px;margin:0;border-color:var(--line);box-shadow:none;overflow-wrap:anywhere}
+#career-awards .awardGrid small{font-size:.81rem;color:var(--muted)}
+#career-awards .awardGrid h3{font-size:1rem}
+#career-awards .awardGrid p{font-size:.9rem}
+#guide aside{padding:14px 16px;border-radius:8px;border-left:3px solid var(--accent);background:var(--deep)}
+#guide details[open] summary{border-bottom:1px solid var(--rim);padding-bottom:12px;margin-bottom:14px}
+#guide details strong{color:white}
+#guide li::marker{font-weight:bold;color:var(--accent)}
+#guide .topicGroup>h3{font-size:1.45rem;margin:24px 0 0}
+#guide .guideGrid{align-items:start}
+#guide .guideGrid details{box-sizing:border-box;width:100%}
+#about>p{max-width:76ch}
+@media(max-width:1570px){#career-awards .awardGrid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:1230px){#career-awards .awardGrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:1150px){
+ .pair,.guideGrid,#challenges-rounds{grid-template-columns:minmax(0,1fr)}
+ #scores .filters{grid-template-columns:1fr 1fr}
+ .picker{grid-column:1/-1}
+}
+@media(max-width:940px){#career-awards .awardGrid{grid-template-columns:repeat(3,minmax(0,1fr))}.awardFilters{float:none}}
+@media(max-width:650px){#career-awards .awardGrid{grid-template-columns:repeat(2,minmax(0,1fr))}#scores .filters{grid-template-columns:1fr}.awardFilters button{padding:8px}#career-history summary small{display:block;margin:0}.pair>article{padding:12px}}
+#career .recordLine strong,#career-history summary strong{color:var(--paper);font-weight:700}
+#career #career-history summary:hover strong{color:var(--accent)}
+#cupList:has(>.ctRow){margin-top:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#cupList:has(>.ctRow)>h3{grid-column:1/-1;margin-bottom:0}
+#cupList>.ctRow{grid-template-columns:1fr;align-content:start;gap:7px;margin:0;padding:20px;overflow-wrap:anywhere}
+#cupList>.ctRow strong{font-size:1.35rem;color:var(--paper)}
+#cupList>.ctRow :is(b,span){text-align:left}
+#cupList>.ctRow b{grid-row:1}
+#cupList .cupAction{justify-self:start;padding:9px 14px;background:var(--raised);border-radius:9px;margin-top:8px;font-weight:700;color:var(--paper)}
+@media(max-width:900px){#cupList:has(>.ctRow){grid-template-columns:1fr}}

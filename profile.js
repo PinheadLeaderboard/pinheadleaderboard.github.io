@@ -27,7 +27,7 @@ el('avatar').onchange=()=>el('iconPreview').src='art/'+el('avatar').value+'.svg'
 function flag(code){
   return code?String.fromCodePoint(...[...code].map(c=>127397+c.charCodeAt(0)))+' '+regions.of(code):'';
 }
-function cabinet(target,wins){
+function cabinet(target,wins,inline=false){
   target.replaceChildren();
   const groups=new Map();
   for(const win of wins){
@@ -38,13 +38,20 @@ function cabinet(target,wins){
   for(const group of groups.values()){
     const n=group.length;
     const tier=n>=50?'Legendary':n>=25?'Diamond':n>=10?'Platinum':n>=5?'Gold':n>=3?'Silver':'Bronze';
-    const item=document.createElement('details'),summary=document.createElement('summary');
+    const item=document.createElement(inline?'div':'details'),summary=document.createElement(inline?'div':'summary');
+    if(inline)summary.className='trophyTitle';
     summary.append(art(tier.toLowerCase(),tier+' trophy'),textNode('strong',title(group[0])),textNode('small',tier));
-    if(n>1)summary.append(textNode('b','×'+n));
+    if(n>1)summary.append(textNode(inline?'span':'b','×'+n));
     item.append(summary);
     for(const win of group){
       const entry=textNode('strong',win.name);
-      item.append(entry,textNode('p',points(win)+' · '+regional.day(win.end)));
+      const result=points(win)+' · '+regional.day(win.end);
+      if(inline){
+        const line=document.createElement('div');
+        line.className='trophyResult';
+        line.append(entry,textNode('span',result));
+        item.append(line);
+      }else item.append(entry,textNode('p',result));
     }
     target.append(item);
   }
@@ -78,7 +85,7 @@ async function renderProfile(name,self,fill=false){
     panel.append(art(data.avatar),copy,stats);
     card.append(panel);
     if(!self)el('playerBio').textContent='Trophy cabinet';
-    if(cups.dataset.snapshot!==JSON.stringify(data.wins)||!cups.childNodes.length){
+    if(!self&&(cups.dataset.snapshot!==JSON.stringify(data.wins)||!cups.childNodes.length)){
       cabinet(cups,data.wins);
       cups.dataset.snapshot=JSON.stringify(data.wins);
     }
@@ -91,7 +98,6 @@ async function renderProfile(name,self,fill=false){
     }
     if(self&&(fill||el('editProfile').hidden||!el('publicLink').hasAttribute('href'))){
       el('editProfile').hidden=false;
-      el('myCups').parentElement.hidden=false;
       el('displayName').value=data.name;
       el('avatar').value=data.avatar;
       el('avatar').onchange();
@@ -110,6 +116,7 @@ async function renderProfile(name,self,fill=false){
     card.textContent=self?'Profile unavailable. Check your connection and API version.':'Player card private or unavailable.';
   }
   list.replaceChildren();
+  if(self)return;
   if(career.value?.profile?.achievements){achievementPanel(list,career.value.profile);return;}
   if(!earned.value){list.textContent='Achievements unavailable.';return;}
   for(const [key,label,description,metric,goal] of badges){

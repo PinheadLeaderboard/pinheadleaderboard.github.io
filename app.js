@@ -109,14 +109,13 @@ async function showBoard(){
     return;
   }
   el('selected').textContent=row?label(row):'No matching table';
-  grid('standings',selected,columns);
+  grid('standings',selected,{Rank:columns.Rank,Player:playerLink,Date:r=>regional.day(r.received),Score:points});
   const all=scores.filter(r=>variant(r)===choice);
   const best=all.find(r=>r.player===me());
-  if(row&&me()){
+  if(row&&best){
     const ahead=best&&all.filter(r=>r.rank<best.rank).at(-1);
-    own.textContent=best?'Your global position · #'+best.rank+' of '+all.length+' · '+points(best)+
-      (ahead?' · '+(BigInt(ahead.score)-BigInt(best.score)+1n).toLocaleString()+' to move up':' · Table leader'):
-      'You have no published score for this table and ruleset yet.';
+    own.textContent='Your global position · #'+best.rank+' of '+all.length+' · '+points(best)+
+      (ahead?' · '+(BigInt(ahead.score)-BigInt(best.score)+1n).toLocaleString()+' to move up':' · Table leader');
     own.hidden=false;
   }
   el('modes').textContent='';
@@ -125,7 +124,9 @@ async function showBoard(){
   try{
     const data=await modeRows(row);
     if(request!==modeRequest)return;
-    grid('modes',data.filter(matchesPlayer),{Mode:r=>r.mode.replaceAll('-',' '),...columns},'No matching shared modes. Check player filters, version and rules. New P1 games need mode sharing enabled and a positive finished mode score.');
+    const shared=data.filter(matchesPlayer);
+    el('modes').replaceChildren();
+    if(shared.length)grid('modes',shared,{Mode:r=>r.mode.replaceAll('-',' '),Player:playerLink,Score:points});
   }catch{if(request===modeRequest)el('modes').textContent='Mode rankings are unavailable.';}
 }
 async function modeRows({table,version,rules}){
@@ -149,15 +150,15 @@ function options(id,choices,chosen=el(id).value){
   node.disabled=!choices.length;
 }
 function filter(){
-  const hits=scores.filter(r=>matchesTable(r,'search')&&matchesPlayer(r));
+  const hits=scores.filter(r=>matchesPlayer(r));
   const keys=new Set(hits.map(variant));
   const matches=boards.filter(r=>keys.has(variant(r)));
-  el('matches').textContent=matches.length?matches.length+' table variants · '+hits.length+' player bests':'No matches. Try a shorter name or clear the filters.';
+  el('matches').textContent=matches.length?matches.length+' tables · '+hits.length+' player bests':'No matches. Try a shorter name or clear the filters.';
   const results=el('results');
   results.hidden=!query('findPlayer')&&!el('findCountry').value;
   if(!results.hidden)grid('results',hits,{Table:r=>link(label(r),tableLink(r).hash.slice(1)),...columns},'No matching players.');
   options('board',matches.map(r=>[label(r),variant(r)]),current);
-  el('board').hidden=!matches.length;
+  syncTablePicker();
   showBoard();
 }
 let contestId=0;
@@ -212,7 +213,7 @@ function route(navigate=true){
   if(active==='player')showPlayer(params.get('player'));
   if(active==='friends'&&navigate)showFriends();
   if((active==='account'&&me()&&(!roleChecked||el('manager').open||!navigate)))loadEvents();
-  el('status').parentElement.hidden=['competitions','challenges','career'].includes(active);
+  el('status').parentElement.hidden=['competitions','challenges','career','about','guide','account','settings'].includes(active);
   if(active==='competitions' && navigate){
     if(!el('cupMember').hidden&&centreData&&Date.now()-lastCentre<20000&&me()===centreUser){
       el('cupNotice').textContent='';showCentre(centreData);
@@ -249,6 +250,7 @@ function signedIn(request,handle){
   if(handle){if(page()==='friends')showFriends();else checkInvites();}
   personal();
   route(false);
+  if(handle)dispatchEvent(new Event('playeravailable'));
 }
 let lastStandings='', standingsUnavailable=false;
 function failureMessage(error){
@@ -427,7 +429,7 @@ el('saveCountry').onclick=async()=>{
   }catch{el('countryStatus').textContent='Could not save country. Check your sign-in and API version.';}
 };
 
-for(const id of ['search','findPlayer','findCountry'])el(id).oninput=()=>{
+for(const id of ['findPlayer','findCountry'])el(id).oninput=()=>{
   history.replaceState(null,'','#scores');
   filter();
 };
@@ -662,7 +664,7 @@ let timer;
 function schedule(){
   clearInterval(timer);
   const delay=Number(el('interval').value);
-  if(delay)timer=setInterval(()=>{if(!document.hidden&&!el('reload').disabled&&!['account','player','career'].includes(page()))load();},delay*1000);
+  if(delay)timer=setInterval(()=>{if(!document.hidden&&!el('reload').disabled&&!['account','player','career','guide','about','competitions'].includes(page())&&document.activeElement!==el('search'))load();},delay*1000);
 }
 for(const id of ['interval']){
   try{
@@ -690,3 +692,62 @@ addEventListener('DOMContentLoaded',checkSeasonFeatures);
 addEventListener('online',checkSeasonFeatures);
 
 for(const entry of ['King Pin — Win a tournament.', 'Back for More — Win two tournaments entered in a row.', 'Hat Trick — Win three tournaments entered in a row.', 'Trophy Hunter — Win tournaments on five different tables.', 'Always the Bridesmaid — Finish second in five tournaments.', 'The One — Win a tournament on The Matrix.', 'My Precious — Win a tournament on The Lord of the Rings.', 'Crown Collector — Hold crowns on five different tables at once.', 'By a Whisker — Beat another player’s record by less than 0.1%.', 'Weekend Warrior — Win a weekly challenge.', 'Employee of the Month — Win a monthly challenge.', 'Double Trouble — Win weekly and monthly challenges on the same table.', 'Podium Regular — Earn ten challenge medals.', 'Going for Gold — Earn five challenge gold medals.', 'Full House — Earn gold, silver and bronze in challenges.', 'Practice Makes Perfect — Improve your personal best ten times on one table and ruleset.'])el('badgeHelp').append(Object.assign(document.createElement('li'),{textContent:entry}));
+
+// Only the title is shown and searched. The selected value keeps its ruleset.
+function syncTablePicker(){
+  const input=el('search'),select=el('board');
+  if(document.activeElement!==input||el('tableOptions').hidden)
+    input.value=select.selectedOptions[0]?.text||'';
+  else input.dispatchEvent(new Event('input'));
+}
+(()=>{
+  const input=el('search'),list=el('tableOptions'),select=el('board');
+  let cursor=-1;
+  function close(){
+    list.hidden=true;
+    input.setAttribute('aria-expanded','false');
+    input.removeAttribute('aria-activedescendant');
+    input.value=select.selectedOptions[0]?.text||'';
+  }
+  function choose(item){
+    if(!item?.dataset.value)return;
+    select.value=item.dataset.value;
+    close();
+    select.dispatchEvent(new Event('change'));
+    input.blur();
+  }
+  function open(term=''){
+    list.replaceChildren();cursor=-1;
+    input.setAttribute('aria-expanded','true');
+    input.removeAttribute('aria-activedescendant');
+    list.hidden=false;
+    const words=term.trim().toLowerCase().split(/\s+/);
+    const sorted=Array.from(select.options).sort((a,b)=>a.text.localeCompare(b.text,undefined,{numeric:true}));
+    for(const opt of sorted){
+      if(!words.every(w=>opt.text.toLowerCase().includes(w)))continue;
+      const item=document.createElement('div');
+      item.textContent=opt.text;item.dataset.value=opt.value;
+      item.role='option';item.id='tableOption'+opt.index;
+      item.setAttribute('aria-selected',opt.selected);
+      item.onclick=()=>choose(item);
+      list.append(item);
+    }
+    if(!list.children.length)list.textContent='No matching table names';
+  }
+  input.onfocus=()=>{open();input.select()};
+  input.onclick=()=>{if(list.hidden)open()};
+  input.oninput=()=>open(input.value);
+  input.onblur=close;
+  list.onmousedown=e=>e.preventDefault();
+  input.onkeydown=e=>{
+    if(e.key==='Escape'){close();input.select();return}
+    if(e.key==='Enter'&&!list.hidden){e.preventDefault();choose(list.children[Math.max(0,cursor)]);return}
+    if(!['ArrowDown','ArrowUp'].includes(e.key))return;
+    e.preventDefault();if(list.hidden)open();
+    if(!list.children.length)return;
+    cursor=Math.min(list.children.length-1,Math.max(0,cursor+(e.key==='ArrowDown'?1:-1)));
+    [...list.children].forEach((item,i)=>item.classList.toggle('focused',i===cursor));
+    input.setAttribute('aria-activedescendant',list.children[cursor].id);
+    list.children[cursor].scrollIntoView({block:'nearest'});
+  };
+})();

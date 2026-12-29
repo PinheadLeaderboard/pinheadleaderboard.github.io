@@ -9,6 +9,7 @@
       if(!section.hidden)count++;
       section.open=!!q&&!section.hidden;
     }
+    for(const g of document.querySelectorAll('.topicGroup'))g.hidden=!g.querySelector('details:not([hidden])');
     document.getElementById('guideCount').textContent=!q?'':count?count+' matching topics':'No topics found. Try a shorter search.';
   };
 })();

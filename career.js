@@ -13,7 +13,17 @@ function standings(){
   const code=el('country').value;
   const places=el('places');
   places.replaceChildren();
-  el('heading').textContent=data.year+'  /  '+(code||'Global');
+  const total=el('total'),player=data.profile?.player;
+  total.replaceChildren();
+  if(player){
+    const result=data.leaders.find(r=>r.player===player);
+    const line=show(total,'div','');
+    line.className='recordLine';
+    show(line,'strong',player+' · Season points');
+    show(line,'b',number(result?.points??0)+' pts');
+    show(total,'small',result?'Worldwide rank #'+result.global+' · '+result.rounds+' completed challenge'+(result.rounds===1?'':'s'):'Unranked · No completed challenges for this player yet.');
+  }
+  el('heading').textContent=data.year+' challenge standings · '+(code?regions.of(code):'Worldwide');
   for(const row of data.leaders.filter(x=>!code||x.country===code)){
     const line=show(places,'article','');
     show(line,'span','#'+row.global);
@@ -23,11 +33,12 @@ function standings(){
     show(line,'span',row.wins+' wins · '+row.rounds+' rounds');
     show(line,'strong',row.points+' pts');
   }
-  if(!places.children.length)show(places,'p','No completed challenge results for this season.');
+  if(!places.children.length&&(code||!player))show(places,'p',code?'No ranked players from this country yet.':'No completed challenge results for this season.');
 }
 function draw(player,rival){
   const profile=el('profile'),history=el('history');
-  profile.replaceChildren();
+  const shelf=el('trophies'),awards=el('awards');
+  for(const node of [shelf,awards,profile,history]){node.replaceChildren();node.hidden=!data.profile}
   history.replaceChildren();
   const country=el('country'), prior=country.value;
   country.replaceChildren(new Option('Global',''));
@@ -38,30 +49,49 @@ function draw(player,rival){
   const p=data.profile;
   el('info').textContent=p?'All years · Lifetime statistics':player?'Player unavailable or private.':'Choose a player to see career results.';
   if(!p)return;
-  show(profile,'h2',p.player+'  /  '+p.games+' games · '+p.tables+' tables');
-  const cabinet=show(profile,'details','');
-  show(cabinet,'summary','Trophy cabinet · '+p.trophies.length);
-  if(!p.trophies.length)show(cabinet,'p','Finish in the top three of a challenge or win a tournament to earn your first award.');
-  for(const t of p.trophies){
-    const award=show(cabinet,'div','');
-    award.className='award';
-    const badge=show(award,'span',t.medal||'★');
-    badge.className='place place'+(t.medal||1);
-    show(award,'strong',(['Champion','Gold','Silver','Bronze'][t.medal||0])+' · '+t.title);
-    show(award,'span',day(t.ends));
+  show(profile,'small','ALL-TIME RECORD');
+  show(profile,'h2',p.player);
+  function stat(parent,name,value){
+    const line=show(parent,'div','');
+    line.className='recordLine';
+    show(line,'strong',name);show(line,'b',value);
   }
-  if(p.achievements)achievementPanel(profile,p);else show(profile,'p','Achievements · '+(p.badges.join('   /   ')||'None yet'));
+  stat(profile,'Games played',p.games);
+  stat(profile,'Tables played',p.tables);
+  stat(profile,'Trophies',p.trophies.filter(t=>!t.medal).length);
+  if(p.achievements){
+    stat(profile,'Achievements earned',p.achievements.filter(a=>a.earned).length+' of '+p.achievements.length);
+    achievementPanel(awards,p);
+  }
+  show(shelf,'h2','Trophy cabinet');
+  const cups=show(shelf,'div','');cups.className='cups';
+  const ticket=serial;
+  get('profile?player='+encodeURIComponent(p.player)).then(details=>{
+    if(ticket===serial&&details?.wins)cabinet(cups,details.wins,true);
+  }).catch(()=>{});
+  for(const t of p.trophies){
+    if(!t.medal){stat(cups,t.title,day(t.ends));continue}
+    const award=show(shelf,'div','');award.className='award';
+    show(award,'span',t.medal).className='place place'+t.medal;
+    show(award,'strong',t.title);show(award,'span',day(t.ends));
+  }
+  const results=show(shelf,'a','Tournament results →');results.href='#competitions?tab=results';
   const counts=[0,0,0];
   show(history,'h2','Personal bests');
+  if(!p.records.length)show(history,'p','Your best scores will appear after your first published game.');
   for(const b of p.records){
     const d=show(history,'details','');
-    let label=[title(b),b.version,b.rules,number(b.best)].join(' · ');
+    const head=show(d,'summary','');
+    const name=show(head,'strong',title(b));
+    show(name,'small',b.games+(b.games===1?' game':' games'));
+    show(head,'b',number(b.best));
+    let label=[b.version,b.rules].join(' · ');
     if(b.other!=null){
       const diff=BigInt(b.best)-BigInt(b.other);
       counts[diff>0n?0:diff===0n?1:2]++;
       label+='  vs  '+number(b.other)+(diff===0n?' · Tied':' · '+number(diff<0n?-diff:diff)+(diff>0n?' ahead':' behind'));
     }
-    show(d,'summary',label);
+    show(d,'p',label);
     show(d,'p',b.games+' games · Record history');
     for(const mark of b.history)show(d,'p',day(mark.date)+'   ·   '+number(mark.score));
   }
@@ -103,5 +133,6 @@ el('filters').onsubmit=e=>{e.preventDefault();refresh()};
 el('country').onchange=()=>{if(data)standings()};
 el('year').onchange=refresh;
 addEventListener('hashchange',enter);
+addEventListener('playeravailable',()=>{if(!el('player').value)enter()});
 addEventListener('DOMContentLoaded',enter);
 })();

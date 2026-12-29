@@ -1,3 +1,4 @@
+let achievementObserver;
 function achievementPanel(host,p){
   const all=p.achievements,won=all.filter(a=>a.earned);
   const panel=document.createElement('div');
@@ -22,6 +23,33 @@ function achievementPanel(host,p){
     grid.append(tile);
   }
   panel.append(grid);
+  if(host.id==='career-awards'){
+    const controls=document.createElement('div'),more=textNode('button','');
+    controls.className='awardFilters';more.className='awardMore';
+    grid.id='achievementCards';more.setAttribute('aria-controls',grid.id);
+    let mode=0,expanded=false;
+    function render(){
+      const cols=getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+      let count=0;
+      [...grid.children].forEach((item,i)=>{
+        const match=!mode||(mode===1)===all[i].earned;
+        item.hidden=!match||(++count>cols&&!expanded);
+      });
+      more.hidden=count<=cols;
+      more.textContent=expanded?'⌃ Show one row':'⌄ Show all '+count+' achievements';
+      more.setAttribute('aria-expanded',expanded);
+      [...controls.children].forEach((btn,i)=>btn.setAttribute('aria-pressed',i===mode));
+    }
+    ['All '+all.length,'Earned '+won.length,'Locked '+(all.length-won.length)].forEach((label,i)=>{
+      const btn=textNode('button',label);
+      btn.onclick=()=>{mode=i;render()};controls.append(btn);
+    });
+    more.onclick=()=>{expanded=!expanded;render();if(!expanded)panel.scrollIntoView({block:'start'})};
+    panel.insertBefore(controls,grid);panel.append(more);
+    achievementObserver?.disconnect();
+    achievementObserver=new ResizeObserver(render);achievementObserver.observe(grid);
+    requestAnimationFrame(render);
+  }
   if(me()===p.player)try{
     const key='achievements:'+p.player,seen=JSON.parse(localStorage.getItem(key));
     const fresh=seen&&won.filter(a=>!seen.includes(a.id));
