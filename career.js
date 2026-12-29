@@ -1,7 +1,7 @@
 (()=>{
 const el=id=>document.getElementById('career-'+id);
 const number=s=>BigInt(s).toLocaleString();
-const day=d=>new Date(d).toISOString().slice(0,10);
+const day=d=>new Date(d).toLocaleDateString();
 const show=(parent,tag,text)=>{
   const node=document.createElement(tag);
   node.textContent=text;
@@ -36,13 +36,21 @@ function draw(player,rival){
   if(country.selectedIndex<0)country.selectedIndex=0;
   standings();
   const p=data.profile;
-  el('info').textContent=p?'Lifetime statistics':player?'Player unavailable or private.':'Choose a player to see career results.';
+  el('info').textContent=p?'All years · Lifetime statistics':player?'Player unavailable or private.':'Choose a player to see career results.';
   if(!p)return;
   show(profile,'h2',p.player+'  /  '+p.games+' games · '+p.tables+' tables');
-  show(profile,'p','Achievements · '+(p.badges.join('   /   ')||'None yet'));
+  if(p.achievements)achievementPanel(profile,p);else show(profile,'p','Achievements · '+(p.badges.join('   /   ')||'None yet'));
   const cabinet=show(profile,'details','');
   show(cabinet,'summary','Trophy cabinet · '+p.trophies.length);
-  for(const t of p.trophies)show(cabinet,'p','★ '+t.title+' · '+day(t.ends));
+  if(!p.trophies.length)show(cabinet,'p','Finish in the top three of a challenge or win a tournament to earn your first award.');
+  for(const t of p.trophies){
+    const award=show(cabinet,'div','');
+    award.className='award';
+    const badge=show(award,'span',t.medal||'★');
+    badge.className='place place'+(t.medal||1);
+    show(award,'strong',(['Champion','Gold','Silver','Bronze'][t.medal||0])+' · '+t.title);
+    show(award,'span',day(t.ends));
+  }
   const counts=[0,0,0];
   show(history,'h2','Personal bests');
   for(const b of p.records){
@@ -51,7 +59,7 @@ function draw(player,rival){
     if(b.other!=null){
       const diff=BigInt(b.best)-BigInt(b.other);
       counts[diff>0n?0:diff===0n?1:2]++;
-      label+='  vs  '+number(b.other);
+      label+='  vs  '+number(b.other)+(diff===0n?' · Tied':' · '+number(diff<0n?-diff:diff)+(diff>0n?' ahead':' behind'));
     }
     show(d,'summary',label);
     show(d,'p',b.games+' games · Record history');

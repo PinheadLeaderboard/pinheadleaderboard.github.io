@@ -56,9 +56,9 @@ async function renderProfile(name,self,fill=false){
     for(const node of [card,cups,list,el('bests')])node.replaceChildren();
     card.dataset.player=name;
   }
-  const [info,earned]=await Promise.allSettled([
+  const [info,earned,career]=await Promise.allSettled([
     self?accountRequest('/profile'):get('profile?player='+encodeURIComponent(name)),
-    get('awards?player='+encodeURIComponent(name))]);
+    get('awards?player='+encodeURIComponent(name)),get('progression?player='+encodeURIComponent(name))]);
   if(serial!==(self?ownSerial:publicSerial))return;
   const data=info.value;
   card.replaceChildren();
@@ -70,7 +70,7 @@ async function renderProfile(name,self,fill=false){
       textNode('small',[flag(data.country),'Member since '+regional.day(data.joined)].filter(Boolean).join(' · ')));
     const stats=document.createElement('div');
     stats.className='stats';
-    for(const [value,label] of [[data.games,'Games'],[data.tables,'Tables'],[scores.filter(r=>r.player===name&&r.rank===1).length,'First places'],[data.wins.length,'Trophies'],[earned.value?.length??'—','Badges']]){
+    for(const [value,label] of [[data.games,'Games'],[data.tables,'Tables'],[scores.filter(r=>r.player===name&&r.rank===1).length,'First places'],[data.wins.length,'Trophies'],[career.value?.profile?.achievements?.filter(a=>a.earned).length??earned.value?.length??'—','Badges']]){
       const stat=document.createElement('div');
       stat.append(textNode('strong',value.toLocaleString()),textNode('small',label));
       stats.append(stat);
@@ -110,6 +110,7 @@ async function renderProfile(name,self,fill=false){
     card.textContent=self?'Profile unavailable. Check your connection and API version.':'Player card private or unavailable.';
   }
   list.replaceChildren();
+  if(career.value?.profile?.achievements){achievementPanel(list,career.value.profile);return;}
   if(!earned.value){list.textContent='Achievements unavailable.';return;}
   for(const [key,label,description,metric,goal] of badges){
     const won=earned.value.includes(key);

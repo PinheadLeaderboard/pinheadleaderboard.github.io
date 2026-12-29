@@ -22,7 +22,7 @@ const el = id => document.getElementById(id);
 const variant = r => [r.table,r.version,r.rules].join(' / ');
 const title = r => Object.hasOwn(titles,r.table) ? titles[r.table] : r.table.replaceAll('-',' ');
 const rom = r => r.version.startsWith('rom-') ? r.version.slice(4) : 'ROMless';
-const label = r => [title(r),r.version,r.rules].join(' / ');
+const label = r => title(r);
 const points = r => BigInt(r.score).toLocaleString();
 const link = (name,path) => {
   const a=document.createElement('a');
@@ -61,6 +61,7 @@ function grid(id,rows,fields,empty='No scores yet.') {
   const body=table.createTBody();
   for(const row of rows){
     const line=body.insertRow();
+    if(row.player&&row.player===el('identity').textContent)line.className='ownScore';
     for(const [name,value] of Object.entries(fields)){
       const cell=line.insertCell();
       cell.dataset.label=name;
@@ -93,6 +94,8 @@ async function get(path){
 }
 async function showBoard(){
   const request=++modeRequest;
+  const own=el('myRank');
+  own.hidden=true;
   const choice=el('board').value;
   if(choice)current=choice;
   selected=scores.filter(r=>variant(r)===choice && matchesPlayer(r));
@@ -107,6 +110,15 @@ async function showBoard(){
   }
   el('selected').textContent=row?label(row):'No matching table';
   grid('standings',selected,columns);
+  const all=scores.filter(r=>variant(r)===choice);
+  const best=all.find(r=>r.player===me());
+  if(row&&me()){
+    const ahead=best&&all.filter(r=>r.rank<best.rank).at(-1);
+    own.textContent=best?'Your global position · #'+best.rank+' of '+all.length+' · '+points(best)+
+      (ahead?' · '+(BigInt(ahead.score)-BigInt(best.score)+1n).toLocaleString()+' to move up':' · Table leader'):
+      'You have no published score for this table and ruleset yet.';
+    own.hidden=false;
+  }
   el('modes').textContent='';
   if(!row || page()!=='scores')return;
   el('modes').textContent='Loading modes…';
@@ -451,20 +463,19 @@ const badges=[
   ['leader','Table leader','Reach first place on one table.'],
   ['triple','Triple crown','Lead three table variants at once.'],
   ['million','Million Club','Score at least 1,000,000 in one game.'],
-  ['billion','Billions Club','Score at least 1,000,000,000 in one game.'],
+  ['billion','The Billionaire’s Club','Score at least 1,000,000,000 in one game.'],
   ['trillion','Trillions Club','Score at least 1,000,000,000,000 in one game.'],
   ['god','God Mode','Complete every verified mode, set the highest score in each and top the global table, all in one game.'],
   ['century','Century Club','Play 100 games.','games',100],
   ['addict','Pinball Addict','Play 1,000 games.','games',1000],
   ['tour','World Tour','Play 25 tables.','tables',25],
   ['collector','Collector','Play 50 tables.','tables',50],
-  ['completionist','Completionist','Play 100 tables.','tables',100],
-  ['hat','Hat Trick','Win three scheduled tournaments.','wins',3],
+  ['completionist','Pinball Wizard','Play 100 tables.','tables',100],
+  ['hat','Career Hat Trick','Win three scheduled tournaments.','wins',3],
   ['streak','Unstoppable','Win five consecutive tournaments entered.','streak',5],
-  ['madness','Multiball Madness','Start 100 tracked multiballs.','multiballs',100],
   ['comeback','Comeback King','Beat your personal best after ball two at half that best or less in a standard three-ball game.'],
   ['flawless','Flawless','Finish three tracked balls on The Matrix with points and zero observed tilts.'],
-  ['record','Record Breaker','Beat another player’s global record.'],
+  ['record','Dethroned','Beat another player’s global record.'],
   ['friend','Friendship','Make your first mutual friend.'],
   ['debut','Tournament Debut','Finish a scheduled tournament with a qualifying score.'],
   ['og','OG','Awarded by an administrator to selected early players.']
@@ -496,7 +507,10 @@ async function showPlayer(name){
 function compareFriends(){
   const handles=new Set([me(),...friendships.filter(f=>f.status==='friends').map(f=>f.player)]);
   const rows=scores.filter(r=>variant(r)===el('friendBoard').value&&handles.has(r.player));
-  grid('friendRanks',ranked(rows),columns,'No scores in your group for this table.');
+  const group=ranked(rows);
+  grid('friendRanks',group,columns,'No scores in your group for this table.');
+  const own=group.find(s=>s.player===me());
+  if(own)el('friendRanks').prepend(textNode('p',label(own)+' · '+(own.rank===1?'You lead this group':(BigInt(group[0].score)-BigInt(own.score)+1n).toLocaleString()+' to take the lead')));
 }
 el('friendBoard').onchange=compareFriends;
 // Only remember outbound requests and unread acceptances for this browser and handle.
@@ -545,7 +559,11 @@ async function showFriends(){
     observeFriends(data);
     const list=el('friendList');
     list.replaceChildren();
-    for(const item of data){
+    for(const status of ['received','sent','friends']){
+      const items=data.filter(f=>f.status===status);
+      if(!items.length)continue;
+      list.append(textNode('h3',({received:'Incoming requests',sent:'Waiting for a reply',friends:'Friends'})[status]+' · '+items.length));
+      for(const item of items){
       const row=document.createElement('div');
       row.className='relationship';
       row.append(profileLink(item.player),{friends:'Friends',sent:'Pending',received:'Incoming request'}[item.status]);
@@ -558,6 +576,7 @@ async function showFriends(){
       if(item.status==='received')action('Accept','accept');
       action({received:'Decline',sent:'Withdraw',friends:'Remove'}[item.status],'remove');
       list.append(row);
+      }
     }
     if(!data.length)list.textContent='No requests or friends yet.';
     options('friendBoard',boards.map(r=>[label(r),variant(r)]));
@@ -664,9 +683,10 @@ async function checkSeasonFeatures(){
     const response=await fetch(api+'/api/v1/version',{cache:'no-store'});
     if(!response.ok)return;
     const features=await response.json();
-    el('challengesLink').hidden=!features.challenges;
     el('careerLink').hidden=!features.progression;
   }catch{/* The other navigation links work independently of the service. */}
 }
 addEventListener('DOMContentLoaded',checkSeasonFeatures);
 addEventListener('online',checkSeasonFeatures);
+
+for(const entry of ['King Pin — Win a tournament.', 'Back for More — Win two tournaments entered in a row.', 'Hat Trick — Win three tournaments entered in a row.', 'Trophy Hunter — Win tournaments on five different tables.', 'Always the Bridesmaid — Finish second in five tournaments.', 'The One — Win a tournament on The Matrix.', 'My Precious — Win a tournament on The Lord of the Rings.', 'Crown Collector — Hold crowns on five different tables at once.', 'By a Whisker — Beat another player’s record by less than 0.1%.', 'Weekend Warrior — Win a weekly challenge.', 'Employee of the Month — Win a monthly challenge.', 'Double Trouble — Win weekly and monthly challenges on the same table.', 'Podium Regular — Earn ten challenge medals.', 'Going for Gold — Earn five challenge gold medals.', 'Full House — Earn gold, silver and bronze in challenges.', 'Practice Makes Perfect — Improve your personal best ten times on one table and ruleset.'])el('badgeHelp').append(Object.assign(document.createElement('li'),{textContent:entry}));

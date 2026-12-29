@@ -327,3 +327,122 @@ main section > p{max-width:72ch;line-height:1.6}
 #career-filters input{width:12em;max-width:100%}
 .seasonPanel details{padding:14px;background:#192234;border-radius:8px;margin:8px 0}
 .seasonPanel summary{color:var(--gold);cursor:pointer}
+
+.hero{padding:8px 0 20px;grid-template-columns:70% 30%}
+.hero h1{font-size:clamp(1.6rem,4vw,3rem);margin:8px 0}
+.hero p{margin:8px 0 16px}
+.hero .mascot{max-height:190px}
+#challenges-rounds>section{background:#151f31;border:1px solid var(--line);padding:18px;border-radius:16px;margin:18px 0}
+#challenges-rounds .seasonTag,#challenges-rounds>section>strong{color:#ffc449}
+#challenges-rounds .myStanding,#challenges-rounds>section>p:not(.seasonTag){color:white}
+#challenges-rounds .myStanding{font-weight:750}
+#challenges button[aria-pressed=true]{border-color:#ffc449;color:#ffc449}
+@media(max-width:740px){.hero .mascot{width:26%;max-height:125px}.hero h1{font-size:5.5vw}.hero p{width:70%}}
+#challenges-rounds article strong{color:white}
+
+/* Keep the mascot beside the heading without pushing the scores down. */
+@media(min-width:741px){
+ #home{container-type:inline-size}
+ .hero{position:relative;display:block;padding:6px 0 20px}
+ .hero>div{width:60%}
+ .hero h1{font-size:min(4.5cqw,51px);margin:10px 0;font-weight:950}
+ .hero p{max-width:none;margin:10px 0 18px}
+ .hero .mascot{position:absolute;left:72%;top:-51px;transform:translateX(-50%);width:25%;max-height:335px;pointer-events:none}
+}
+
+/* Shared reading surfaces and controls */
+:where(main) :is(button,select,input,textarea):focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+main select{appearance:none;background-color:#192234;background-image:linear-gradient(45deg,transparent 50%,var(--gold) 50%),linear-gradient(135deg,var(--gold) 50%,transparent 50%);background-position:right 18px center,right 12px center;background-size:6px 6px;background-repeat:no-repeat;padding-right:35px;max-width:100%;text-overflow:ellipsis}
+#career-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr));align-items:end;gap:12px}
+#career-filters :is(input,select,button){box-sizing:border-box;width:100%;min-width:0;min-height:48px;margin:5px 0 0}
+#career-filters label{min-width:0}
+#career section:not(:empty),.modesPanel,#guide details,.adminEvent,.profileNav:not([hidden]),#friends .relationship,.nextStep,#myRank:not([hidden]){background:#192234;border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0;overflow-wrap:anywhere}
+#career section>h2{font-size:1.45rem;margin:0 0 12px}
+#career .award{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding:12px 0}
+.award span:last-child{margin-left:auto}
+#myRank:not([hidden]),.nextStep,.yourGroup{box-shadow:inset 4px 0 var(--gold);color:white}
+#myRank:not([hidden]){position:sticky;top:8px;z-index:2;max-width:none}
+#scores #board{width:100%}
+#guideSearch{display:block;width:100%;margin-top:6px;box-sizing:border-box}
+#guide summary,.modesPanel summary,.adminEvent summary,#career summary{color:var(--paper);font-weight:750;cursor:pointer}
+summary::marker{color:var(--gold)}
+#guide details[open],.adminEvent[open]{border-color:var(--gold)}
+#guide details p,#guide details li,#downloads li{max-width:74ch;line-height:1.65}
+#guide details li,#downloads li{margin-bottom:10px}
+#friends .relationship{gap:12px;flex-wrap:wrap}
+.profileNav a,.ctTabs a{min-height:28px;display:inline-flex;align-items:center}
+#cupList .yourGroup{background:#23314a;border-color:var(--gold)}
+#cupList .yourGroup small:first-child{color:var(--gold)}
+#cupList .adminEvent article{margin-bottom:0;padding:12px;border:none}
+#cupList .cupTree{scroll-snap-type:x proximity}
+#cupList .cupTree>div{scroll-snap-align:start}
+#cupList .cupHeat{overflow-wrap:anywhere}
+.challengeBoard{scroll-margin-top:18px}
+.challengeBoard h3{font-size:1.05rem;color:white;margin:16px 0 10px}
+.challengeBoard .placing{display:grid;grid-template-columns:52px minmax(0,1fr) 60px auto;align-items:center;gap:12px;padding:10px;border-top:1px solid #34445f;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.challengeBoard .placing strong{color:white;font-size:1.08rem}
+.challengeBoard .placing.yours{background:#24334b;box-shadow:inset 3px 0 var(--gold);border-radius:8px}
+.challengeBoard small{display:block;margin:14px 0 4px;color:var(--gold);font-weight:bold}
+.place{display:inline-grid;place-items:center;width:38px;height:38px;font-weight:800;font-size:1rem}
+.place:is(.place1,.place2,.place3){background:linear-gradient(135deg,var(--edge),var(--shine) 38%,var(--metal) 66%,var(--shine));color:#291b11;border:2px solid var(--edge);box-shadow:inset 0 0 0 2px var(--shine),inset 0 0 0 3px var(--edge),0 2px 4px #0005;text-shadow:0 1px 1px #fff9;border-radius:50%;font-size:20px}
+.place1{--edge:#ab7205;--shine:#fff1a6;--metal:#f8b421}
+.place2{--edge:#788597;--shine:#fff;--metal:#bac6d5}
+.place3{--edge:#a35d34;--shine:#ffdab0;--metal:#dc915c}
+.boardActions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.boardActions button{margin:0;padding:9px 13px}
+.boardActions button:first-child{color:var(--gold);margin-right:auto}
+@media(max-width:680px){
+ .challengeBoard .placing{grid-template-columns:44px 1fr auto;gap:3px 8px;padding:9px 6px}
+ .placing .place{grid-row:1/3}
+ .placing strong{grid-column:2/-1}
+ #challenges-rounds>section,#career section:not(:empty),#guide details,.adminEvent,#cupList .adminEvent article{padding:12px}
+ #myRank:not([hidden]){position:static}
+ #career-filters{grid-template-columns:100%}
+ .ctTabs{gap:6px}
+ .ctTabs a{font-size:.91rem}
+ #cupList .cupTree>div{max-width:75vw}
+ #friends .relationship a{width:100%}
+ #downloads code,#guide code,main h2,main h3{overflow-wrap:anywhere}
+}
+.ownScore{background:#24344b;box-shadow:inset 4px 0 var(--gold)}
+#scorePreview,#exportScope,#deleteCount{color:var(--paper);font-weight:700}
+#guideShortcuts{margin-bottom:18px}
+#cupList .cupTree details{padding:12px;background:#101623;border:1px solid var(--line);border-radius:10px;align-self:start}
+#cupList .cupTree summary{cursor:pointer;color:var(--gold)}
+#cupList .cupTree details[open] summary{margin-bottom:12px}
+
+#resetForm button[type=reset]{background:#192234;color:white}
+#challenges .actions{display:flex;flex-wrap:wrap;gap:10px}
+#challenges .actions button{margin:0;padding:10px 14px}
+#challenges-index{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#challenges-index button{margin:0;text-align:left;padding:12px 15px;overflow-wrap:anywhere}
+#challenges-index button small{display:block;font-size:.8rem;color:var(--gold);margin-bottom:5px}
+#challenges-index button span{color:white}
+#challenges-index button:hover{border-color:var(--gold)}
+#challenges-rounds section{scroll-margin-top:14px}
+@media(max-width:480px){#challenges-index button{padding:10px;font-size:.93rem}}
+
+@media(min-width:1500px){
+ body{max-width:none;grid-template-columns:clamp(230px,16vw,340px) minmax(0,1fr)}
+ main{width:92%;max-width:none}
+ main section>p,.hero p,#downloads li{max-width:none}
+}
+.guideGrid,.awardGrid,.aboutGrid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr));align-items:start}
+#guide .guideGrid details,.aboutGrid article,.awardGrid article{margin:0;padding:20px;border:1px solid var(--line);background:#192234;border-radius:14px;min-width:0;overflow-wrap:anywhere}
+#guide .guideGrid details[open]{border-color:var(--gold)}
+#guide summary span{display:block;font-size:1rem;font-weight:400;color:#d9e2ec;margin:8px 0 0}
+#guide .guideGrid p,#guide .guideGrid li,.aboutGrid article p{max-width:none}
+.aboutGrid article h3,.awardGrid h3{margin:0;color:var(--paper)}
+#guide summary,#guideShortcuts button,.achievementPanel summary{cursor:pointer}
+#myBadges,#awards{display:block}
+.achievementPanel{padding:16px 0}
+.achievementPanel summary{font-weight:800;color:var(--gold)}
+.awardGrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr));align-items:stretch}
+.awardGrid article{display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:10px}
+.awardGrid p{margin:0;flex:1}
+.awardGrid progress{accent-color:var(--gold);width:100%}
+.token{display:grid;place-items:center;width:50px;height:50px;font-weight:900;border-radius:50%;border:4px double currentColor}
+.earned .token{background:#ffbf42;color:#101623;box-shadow:0 0 0 2px #ffbf42}
+#supportedList{columns:18rem}
+@media(min-width:1000px){.hero .mascot{max-height:clamp(240px,20vw,420px)}}
+nav a[aria-current]{box-shadow:inset 4px 0 var(--gold)}
