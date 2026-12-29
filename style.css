@@ -538,3 +538,15 @@ nav a[aria-current]{box-shadow:inset 4px 0 var(--gold)}
 #cupList>.ctRow b{grid-row:1}
 #cupList .cupAction{justify-self:start;padding:9px 14px;background:var(--raised);border-radius:9px;margin-top:8px;font-weight:700;color:var(--paper)}
 @media(max-width:900px){#cupList:has(>.ctRow){grid-template-columns:1fr}}
+
+#scores .pair.combined{display:block}
+.tools{flex-wrap:wrap;gap:12px}
+.quickRate{margin-left:auto;display:flex;align-items:center;gap:10px}
+.quickRate select{width:auto;margin:0}
+#guide :is(strong,li::marker){color:var(--accent);font-weight:800}
+#guide summary{font-weight:800}
+#guide li+li{margin-top:.65em}
+#guide details[open] summary{border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:12px}
+#centreBody.overviewCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+#centreBody.overviewCards>*{min-width:0;margin:0}
+@media(max-width:920px){#centreBody.overviewCards{grid-template-columns:1fr}.quickRate{margin-left:0;flex-wrap:wrap}}

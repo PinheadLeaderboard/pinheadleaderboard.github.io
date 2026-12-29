@@ -98,6 +98,9 @@ async function showBoard(){
   own.hidden=true;
   const choice=el('board').value;
   if(choice)current=choice;
+  const combined=choice==='all';
+  el('modes').closest('article').hidden=combined;
+  el('standings').closest('.pair').classList.toggle('combined',combined);
   selected=scores.filter(r=>variant(r)===choice && matchesPlayer(r));
   const row=selected[0];
   if(standingsUnavailable&&!lastStandings){
@@ -106,6 +109,22 @@ async function showBoard(){
     el('standings').replaceChildren('Refresh to try again.');
     el('modes').replaceChildren();
     el('results').hidden=true;
+    return;
+  }
+  if(combined){
+    el('selected').textContent='All tables';
+    el('modes').replaceChildren();
+    const gaps=new Map(),leaders=new Map();
+    for(const r of scores.slice().sort((a,b)=>a.rank-b.rank)){
+      const key=variant(r),prev=leaders.get(key);
+      if(!prev||prev.rank!==r.rank)leaders.set(key,{rank:r.rank,score:r.score,
+        gap:prev?(BigInt(prev.score)-BigInt(r.score)+1n).toLocaleString():'—'});
+      gaps.set(r,leaders.get(key).gap);
+    }
+    selected=scores.filter(matchesPlayer);
+    grid('standings',selected,{Rank:columns.Rank,Player:playerLink,Score:points,
+      Table:r=>tableLink(r),'To pass':r=>gaps.get(r),Country:countryName,Date:date,
+      'Version / rules':r=>r.version+' / '+r.rules},'No matching scores.');
     return;
   }
   el('selected').textContent=row?label(row):'No matching table';
@@ -155,9 +174,8 @@ function filter(){
   const matches=boards.filter(r=>keys.has(variant(r)));
   el('matches').textContent=matches.length?matches.length+' tables · '+hits.length+' player bests':'No matches. Try a shorter name or clear the filters.';
   const results=el('results');
-  results.hidden=!query('findPlayer')&&!el('findCountry').value;
-  if(!results.hidden)grid('results',hits,{Table:r=>link(label(r),tableLink(r).hash.slice(1)),...columns},'No matching players.');
-  options('board',matches.map(r=>[label(r),variant(r)]),current);
+  results.hidden=true;
+  options('board',[['All tables','all'],...matches.map(r=>[label(r),variant(r)])],current||'all');
   syncTablePicker();
   showBoard();
 }
@@ -357,7 +375,7 @@ el('moreAttempts').onclick=showAttempts;
 for(const id of ['myTable','eventKind'])el(id).addEventListener('change',clearPreview);
 el('clearStandings').onclick=()=>{
   el('search').value=el('findCountry').value=el('findPlayer').value='';
-  history.replaceState(null,'','#scores');
+  current='all';history.replaceState(null,'','#scores');
   filter();
   el('search').focus();
 };
@@ -430,7 +448,7 @@ el('saveCountry').onclick=async()=>{
 };
 
 for(const id of ['findPlayer','findCountry'])el(id).oninput=()=>{
-  history.replaceState(null,'','#scores');
+  current='all';history.replaceState(null,'','#scores');
   filter();
 };
 el('board').onchange=()=>{
@@ -664,14 +682,17 @@ let timer;
 function schedule(){
   clearInterval(timer);
   const delay=Number(el('interval').value);
-  if(delay)timer=setInterval(()=>{if(!document.hidden&&!el('reload').disabled&&!['account','player','career','guide','about','competitions'].includes(page())&&document.activeElement!==el('search'))load();},delay*1000);
+  if(delay)timer=setInterval(()=>{if(!document.hidden&&!el('reload').disabled&&!['account','player','career','challenges','guide','about','competitions'].includes(page())&&document.activeElement!==el('search'))load();},delay*1000);
 }
+el('quickRate').onchange=()=>{el('interval').value=el('quickRate').value;el('interval').onchange()};
 for(const id of ['interval']){
   try{
     const value=localStorage.getItem('pinhead-'+id);
     if([...el(id).options].some(o=>o.value===value))el(id).value=value;
   }catch{}
+  el('quickRate').value=el(id).value;
   el(id).onchange=()=>{
+    el('quickRate').value=el(id).value;
     try{localStorage.setItem('pinhead-'+id,el(id).value);}catch{}
     schedule();
     load();

@@ -125,6 +125,7 @@ async function load(){
     if(token===serial)el('info').textContent='Could not refresh. Standings may be out of date. Retrying shortly.';
   }
 }
+el('refresh').onclick=load;
 el('live').onclick=()=>{expanded=null;page=null;load()};
 el('history').onclick=()=>{expanded=null;page=0;load()};
 el('next').onclick=()=>{page++;load()};
@@ -137,7 +138,8 @@ function enter(){
   let seconds=0;
   timer=setInterval(()=>{
     tick();
-    if(++seconds%30===0&&!document.hidden)load();
+    const interval=Number(document.getElementById('interval').value);
+    if(interval&&++seconds>=interval&&!document.hidden){seconds=0;load();}
   },1000);
 }
 const pageName=()=>location.hash.slice(1).split('?')[0];

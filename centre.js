@@ -135,6 +135,7 @@ function showCentre(data){
   const detail=params.get('event'),ranking=['rank','hall'].includes(tab);
   const list=el('cupList'),body=el('centreBody');
   list.replaceChildren();body.replaceChildren();
+  body.classList.toggle('overviewCards',tab==='overview'&&!detail);
   const roles=managing&&adminView()==='roles'&&data.owner;
   el('cupAdmin').hidden=!managing||adminView()!=='events';
   el('cupShow').hidden=ranking||!!detail||['results','overview'].includes(tab)||roles;
