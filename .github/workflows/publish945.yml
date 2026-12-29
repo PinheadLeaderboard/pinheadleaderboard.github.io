@@ -1,0 +1,24 @@
+name: Verify and attach Windows 0.9.4.5 to draft
+on:
+  push:
+    branches: [package/windows-945]
+    paths: ['dist945/SHA256SUMS.txt']
+permissions:
+  contents: write
+jobs:
+  attach:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify release files and upload to existing draft
+        working-directory: dist945
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          sha256sum -c SHA256SUMS.txt
+          unzip -tq PinheadLeaderboard-win-x64.zip
+          test "$(gh release view v0.9.4.5 -R "$REPO" --json isDraft --jq .isDraft)" = true
+          gh release upload v0.9.4.5 -R "$REPO" PinheadLeaderboard-win-x64.zip Pinhead-Probe-x64.zip SHA256SUMS.txt
