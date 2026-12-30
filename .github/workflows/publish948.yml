@@ -1,0 +1,24 @@
+name: Attach versioned production downloads
+on:
+  push:
+    branches: [package/windows-948]
+    paths: ['.github/workflows/publish948.yml']
+permissions:
+  contents: write
+jobs:
+  attach:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify release files and upload to release
+        working-directory: dist948
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          cat part-* > PinHead-0.9.4.8-PRODUCTION-win-x64.zip
+          sha256sum -c *SUMS.txt
+          unzip -tq PinHead-0.9.4.8-PRODUCTION-win-x64.zip
+          gh release upload v0.9.4.8 -R "$REPO" PinHead-*.zip *SUMS.txt
