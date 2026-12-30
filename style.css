@@ -497,7 +497,7 @@ nav a[aria-current]{box-shadow:inset 4px 0 var(--gold)}
 #career-trophies .trophyTitle{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 #career-trophies .trophyTitle small{color:var(--accent)}
 #career-trophies .trophyResult{display:flex;align-items:baseline;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--line)}
-#career-trophies .trophyResult span{color:var(--copy)}
+#career-trophies .trophyResult span{color:#ffbf42;font-weight:700}
 #career-trophies .trophyResult strong{color:var(--paper)}
 #career-trophies .cups img{width:75px;height:75px;margin:0}
 #career-awards .achievementPanel{padding:0;scroll-margin:18px}

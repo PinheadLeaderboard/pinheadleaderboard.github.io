@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<meta name="application-version" content="0.9.4.5">
+<meta name="application-version" content="0.9.4.8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101623">
 <link rel="manifest" href="manifest.webmanifest">
 <title>Pinhead · Virtual Pinball Leaderboard</title>
-<link rel="stylesheet" href="style.css?v=945">
+<link rel="stylesheet" href="style.css?v=948">
 <header><nav><a class="logo" href="#home">PIN<span>HEAD</span></a>
 <a href="#home">Latest scores</a><a href="#scores">Table leaderboards</a>
 <a id="challengesLink" href="#challenges">Challenges</a>
@@ -27,7 +27,6 @@
 <div class="actions"><button id="challenges-live">Live &amp; upcoming</button> <button id="challenges-history">Results</button> <button id="challenges-refresh">↻ Refresh</button>
 <button id="challenges-back" hidden>Newer</button> <button id="challenges-next" hidden>Older</button></div>
 <p id="challenges-info" role="status">Loading challenge schedule…</p><div role="group" aria-label="Challenge schedule" id="challenges-index" hidden></div><div id="challenges-rounds"></div>
-<p>Player-submitted VPX scores · Unverified<br>Times follow your device’s clock. Tied players share a rank. The arrows show how your rank changed during the last day of play.</p>
 </section>
 <section hidden class="seasonPanel" id="career">
 <p class="seasonTag">PLAYER CAREERS</p><h2>Career</h2>
@@ -44,7 +43,6 @@
 <p>Weekly and monthly challenges count towards your season ranking once they close. Players earn 25, 18, 15, 12, 10, 8, 6, 4 and 2 points for places 1–9. Every other finisher earns 1. Tied players earn the same points.</p>
 <div id="career-places"></div></section>
 </div><div id="career-awards"></div><div class="pair"><section id="career-history"></section><section id="career-trophies"></section></div>
-<p>Public profiles only · Seasons follow the international calendar year and may change a few hours before or after your local midnight · Career totals cover all seasons. Head-to-head compares personal bests on shared editions with identical rules.</p>
 </section>
 <div id="home">
 <section class="hero">
@@ -229,14 +227,14 @@
 <p>Scores are player-submitted and unverified. Scheduled tournament winners receive a table trophy after closing. Tied leaders each win. Weekly and monthly rankings are separate. Results can change after moderation or score deletion.</p></details></div>
 </section>
 <section hidden id="downloads"><h2>Downloads</h2>
-<article><b>WINDOWS x64 · UNSIGNED BUILD</b><h3>PinHead 0.9.4.5 · Probe included</h3>
-<a class="go" href="https://github.com/PinheadLeaderboard/pinheadleaderboard.github.io/releases/download/v0.9.4.5/PinHead-0.9.4.5-PRODUCTION-win-x64.zip">Download Windows App ↓</a>
+<article><b>WINDOWS x64 · UNSIGNED BUILD</b><h3>PinHead 0.9.4.8 · Probe included</h3>
+<a class="go" href="https://github.com/PinheadLeaderboard/pinheadleaderboard.github.io/releases/download/v0.9.4.8/PinHead-0.9.4.8-PRODUCTION-win-x64.zip">Download Windows App ↓</a>
 <h3>Installing or updating</h3>
 <ol><li>Close VPX and PinHead. Back up your data and plugin before updating.</li>
 <li>Extract the entire ZIP into a new folder.</li>
 <li>Run <strong>PinheadLeaderboard.exe</strong>. Open <strong>Settings → Probe installer</strong> and choose the VPX 10.9 x64 application folder containing the executable and plugins. Press <strong>F1</strong> for help.</li></ol>
 </article>
-<p>Need only Probe 0.9.0? <a href="https://github.com/PinheadLeaderboard/pinheadleaderboard.github.io/releases/download/v0.9.4.5/PinHead-Probe-0.9.0-PRODUCTION-win-x64.zip">Download Probe only</a> · <a href="https://github.com/PinheadLeaderboard/pinheadleaderboard.github.io/releases/download/v0.9.4.5/PinHead-0.9.4.5-PRODUCTION-SHA256SUMS.txt">SHA-256 checksums</a></p>
+<p>Need only Probe 0.9.0? <a href="https://github.com/PinheadLeaderboard/pinheadleaderboard.github.io/releases/download/v0.9.4.8/PinHead-Probe-0.9.0-PRODUCTION-win-x64.zip">Download Probe only</a> · <a href="https://github.com/PinheadLeaderboard/pinheadleaderboard.github.io/releases/download/v0.9.4.8/PinHead-0.9.4.8-PRODUCTION-SHA256SUMS.txt">SHA-256 checksums</a></p>
 <p>These files are unsigned. Verify the checksum before running. <a href="#guide">Installation help</a></p></section>
 <section hidden id="guide"><b>GET STARTED</b><h2>Help &amp; Guides</h2>
 <div class="boardActions" id="guideShortcuts"><button>Install PinHead</button><button>Find a missing score</button><button>Play a tournament</button></div><label>Search help<input type="search" id="guideSearch" placeholder="Try medals, friends or pairing"></label><p id="guideCount" role="status"></p>
