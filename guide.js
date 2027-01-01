@@ -45,17 +45,48 @@
 
 (()=>{
 
-  const games=[...compatibleVersions].sort((a,b)=>a.localeCompare(b,'en',{numeric:true}));
-  for(const name of games){
-
-    el('supportedList').append(textNode('li',name));
+  // Retain the complete release description for search, including ROM IDs.
+  function compactRelease(details){
+    const label=details.split(' · ')[0].replace(/\bVPMU\b/i,'').trim();
+    if(label==='Marty02 VR')return label;
+    if(label==='version unspecified')return '';
+    if(label==='Marty02 v3.2 DT-FS-VR-MR Ext2k Conversion')return 'Marty02 v3.2 · Ext2k Conversion';
+    if(label==='Beachboys VR'||label==='VR Room')return 'VR';
+    if(label==='BreakingBad v2')return 'v2';
+    if(label==='Pincredibles v0.99.0 BGFX v2')return 'Pincredibles v0.99.0';
+    if(label==='LW nFozzy DaRdog MegaVR')return 'LW · DaRdog';
+    if(label==='Baba Yaga VR Room Minimal Sphere')return 'Baba Yaga · Sphere';
+    if(label==='2021 FullDMD PuP BGFX')return '2021 FullDMD';
+    if(label==='PuP v1.0.1 PS')return 'v1.0.1 PS';
+    if(label==='VR Room v1.1')return 'v1.1';
+    if(label==='JP v4 Ext2k VR Room Music Mod')return 'JP v4 Ext2k Music Mod';
+    if(label==='DarthVito VR Room V1')return 'DarthVito v1';
+    if(label==='VP_Cooks PuPevents v1.0.14')return 'VP_Cooks v1.0.14';
+    return label.replace(/ (?:Minimal VR Room|VR Room PuP|VR Room|VR Edition|VR PuP|PuP BGFX|BGFX|PuP|VR|DT-FS-VR-MR)$/,'');
   }
-  el('supportedCount').textContent=games.length;
+  const searchKey=value=>value.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g,'');
+  const entries=supportedCatalogue.slice().sort((a,b)=>a.localeCompare(b,'en',{numeric:true})).map(name=>{
+    const [game,details='']=name.split(' — ');
+    const [,title,manufacturer,year]=game.match(/^(.+) \((.+?)(?: (\d{4}))?\)$/) || [null,game,''];
+    const item=document.createElement('li');
+    const heading=textNode('strong',title);
+    if(/\bVPMU\b/i.test(details)){
+      const badge=textNode('b','VPMU');
+      badge.className='vpmuBadge';
+      heading.prepend(badge,' ');
+    }
+    item.append(heading,textNode('span',year?manufacturer+' · '+year:manufacturer));
+    const release=compactRelease(details);
+    if(release)item.append(textNode('small',release));
+    el('supportedList').append(item);
+    return {item,key:searchKey(name)};
+  });
+  el('supportedCount').textContent=entries.length;
   el('supportSearch').oninput=e=>{
-    const needle=e.target.value.trim().toLowerCase();
+    const terms=e.target.value.trim().split(/\s+/).map(searchKey).filter(Boolean);
     let matches=0;
-    for(const item of el('supportedList').children){
-      item.hidden=!item.textContent.toLowerCase().includes(needle);
+    for(const {item,key} of entries){
+      item.hidden=!terms.every(term=>key.includes(term));
       if(!item.hidden)matches++;
     }
     el('supportEmpty').hidden=matches>0;

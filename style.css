@@ -443,7 +443,31 @@ summary::marker{color:var(--gold)}
 .awardGrid progress{accent-color:var(--gold);width:100%}
 .token{display:grid;place-items:center;width:50px;height:50px;font-weight:900;border-radius:50%;border:4px double currentColor}
 .earned .token{background:#ffbf42;color:#101623;box-shadow:0 0 0 2px #ffbf42}
-#supportedList{columns:18rem}
+#supportedPanel{padding:14px 18px;border:1px solid var(--line);border-radius:10px;margin:1rem 0;background:var(--surface)}
+#supportedPanel summary,#supportedPanel a{cursor:pointer;color:var(--gold);font-weight:700}
+#supportedList{
+  --gap:16px;
+  list-style:none;padding:0;display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(clamp(calc((100% - 3 * var(--gap)) / 4),285px,100%),1fr));
+  gap:8px var(--gap);max-height:20rem;overflow:auto}
+.supportTools{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px 20px}
+.supportTools label{display:grid;max-width:100%}
+.supportTools input{min-width:0;max-width:100%}
+.supportTools small,#supportedList small{color:#ffd65a;font-size:.9em}
+#supportedList{grid-auto-rows:1fr}
+#supportedList li{padding:5px;border-bottom:1px solid var(--line);line-height:1.4;overflow-wrap:anywhere}
+#supportedList strong{display:block;color:white;font-weight:650}
+#supportedList .vpmuBadge{
+  display:inline-flex;align-items:center;gap:.42em;vertical-align:middle;
+  font:800 .68em/1.25 system-ui;letter-spacing:.055em;
+  padding:.15em .44em;border-radius:.35em;background:var(--accent);color:var(--deep)
+}
+.vpmuBadge::before{
+  content:"";width:1em;height:1em;background:currentColor;
+  clip-path:polygon(46% 0,95% 0,60% 40%,90% 40%,20% 100%,40% 56%,10% 56%)
+}
+#supportedList span{display:block;color:#a1d3cc;font-size:.9em}
+#supportedList small{display:block}
 
 nav a[aria-current]{box-shadow:inset 4px 0 var(--gold)}
 
