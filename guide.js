@@ -45,8 +45,8 @@
 
 (()=>{
 
-  const games=Object.entries(supportedTables).sort((a,b)=>a[1].localeCompare(b[1],'en',{numeric:true}));
-  for(const [id,name] of games){
+  const games=[...compatibleVersions].sort((a,b)=>a.localeCompare(b,'en',{numeric:true}));
+  for(const name of games){
 
     el('supportedList').append(textNode('li',name));
   }
@@ -60,20 +60,4 @@
     }
     el('supportEmpty').hidden=matches>0;
   };
-})();
-
-(()=>{
-  const search=el('versionSearch'), type=el('versionType');
-  function displayVersions(){
-    const needle=search.value.trim().toLowerCase();
-    const rows=compatibleVersions.filter(name=>
-      name.toLowerCase().includes(needle) &&
-      (!type.value || /vpmu/i.test(name)===(type.value==='VPMU')));
-    el('versionCount').textContent=rows.length ? '' : 'No matches. Other versions may also work.';
-    const list=el('versionList');
-    list.replaceChildren(...rows.map(name=>textNode('li',name)));
-    list.scrollTop=0;
-  }
-  search.oninput=type.onchange=displayVersions;
-  displayVersions();
 })();
