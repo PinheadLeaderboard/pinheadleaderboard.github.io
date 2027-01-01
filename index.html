@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#101623">
 <link rel="manifest" href="manifest.webmanifest">
 <title>Pinhead · Virtual Pinball Leaderboard</title>
-<link rel="stylesheet" href="style.css?v=948">
+<link rel="stylesheet" href="style.css?v=settings1">
 <header><nav><a class="logo" href="#home">PIN<span>HEAD</span></a>
 <a href="#home">Latest scores</a><a href="#scores">Table leaderboards</a>
 <a id="challengesLink" href="#challenges">Challenges</a>
@@ -97,6 +97,7 @@
 <p>Only your own scores can be exported. Dates use your regional settings. Older games may only have a submission date. Enable mode sharing in the desktop app for supported tables.</p>
 <p id="feedback" role="status"></p></section>
 <section hidden id="settings"><b>PLAYER ACCOUNT</b><h2>Profile settings</h2><a href="#account">← My Profile</a>
+<div class="settingsGrid"><div>
 <div class="task" id="alertPrefs" hidden><h3>Website notifications</h3>
 <p>Show a banner on every page while signed in. Preferences apply to this player in this browser.</p>
 <label><input type="checkbox" id="notifyAll"> Show notifications</label>
@@ -111,6 +112,7 @@
 <p>Public scores, handle, shared country and achievement badges remain visible.</p>
 <label><input type="checkbox" id="acceptRequests"> Accept friend requests</label>
 <button class="go">Save profile</button><p id="profileNote" role="status"></p></form>
+</div><div>
 <article><h3>On this browser</h3><p>Dates follow your regional settings.</p>
 <label>Automatic refresh<select id="interval"><option value="30">Every 30 seconds</option><option value="60">Every minute</option><option value="120">Every 2 minutes</option><option value="300">Every 5 minutes</option><option value="0">Manual only</option></select></label></article>
 <p class="guest"><a href="#account">Sign in and pair a cabinet</a> to manage online scores.</p>
@@ -123,7 +125,7 @@
 <div id="eraseReview" hidden><p id="eraseWarning" role="status"></p>
 <div class="boardActions"><button id="eraseConfirm" aria-describedby="eraseWarning" hidden>Confirm deletion</button></div>
 </div></article></div>
-<p id="result" role="status"></p></section>
+<p id="result" role="status"></p></div></div></section>
 <section id="account" hidden><b>PLAYER ACCOUNT</b><h2>My Profile</h2>
 <article id="connectIntro" hidden><h3>Connect your player</h3><p>Sign in as the player you want to use. Check the handle before entering the code from your desktop.</p></article><div id="ownCard" class="owner" hidden></div>
 <div class="profileNav owner" hidden><a href="#settings">Profile settings</a><a href="#career">Career &amp; achievements</a><a href="#export">Export scores</a><a href="#friends">My friends</a><a id="publicLink">Public profile</a></div><p class="guest">Register with your email and confirm it before signing in. Your email stays private. Pairing and score uploads are optional.</p><form id="login"><label>Email<input required type="email" autocomplete="username" id="email"></label><label>Password<input type="password" required minlength="8" autocomplete="current-password" id="password"></label><label><input type="checkbox" id="stay"> Stay signed in on this trusted device</label><div><button class="go">Sign in</button> <button value="signup">Register</button> <button id="resetPassword" type="button">Forgot password?</button></div></form>
