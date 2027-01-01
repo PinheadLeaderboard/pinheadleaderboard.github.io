@@ -46,6 +46,7 @@ if (api && authOrigin && publicKey.startsWith('sb_publishable_')) {
   }
   const signOut = () => {
     generation++;
+    closeErase();
     clearTimeout(timer);
     token=renewal=null;
     persist=false;
@@ -145,12 +146,39 @@ if (api && authOrigin && publicKey.startsWith('sb_publishable_')) {
     try{await account('/profile','DELETE');signOut();notice('Account deleted.');await load();}
     catch{notice('Deletion failed. Check admin status and database permissions before retrying.');}
   };
-  el('erase').onclick=async()=>{
+  let pendingErase=null;
+  function closeErase(){
+    pendingErase=null;
+    el('eraseOptions').hidden=el('eraseReview').hidden=el('eraseConfirm').hidden=true;
+    el('erase').setAttribute('aria-expanded','false');
+    el('eraseWarning').textContent='';
+  }
+  addEventListener('hashchange',closeErase);
+  el('erase').onclick=()=>{
+    if(!el('eraseOptions').hidden)return closeErase();
+    if(!me() || !token)return;
+    el('result').textContent='';
+    el('eraseOptions').hidden=false;
+    el('erase').setAttribute('aria-expanded','true');
+    el('scoresOnly').focus();
+  };
+  function reviewErase(reset){
     const handle=me();
-    if(!handle || !token || el('erase').disabled)return;
-    const choice=prompt('Permanent online deletion for '+handle+'\n\nType SCORES to delete online scores only.\nType RESET to delete scores and reset gameplay achievements.\n\nPause uploads first. Local history is unchanged. Cancel to keep everything.');
-    if(choice!=='RESET' && choice!=='SCORES')return;
-    const reset=choice==='RESET';
+    if(!handle || !token)return closeErase();
+    pendingErase={handle,reset,generation};
+    const scope=reset?'delete all online scores and reset gameplay achievements':'delete all online scores and keep gameplay achievements';
+    el('eraseWarning').textContent='For '+handle+', this will '+scope+'. This cannot be undone.';
+    el('eraseConfirm').textContent=reset?'Delete scores and reset achievements':'Delete scores only';
+    el('eraseReview').hidden=el('eraseConfirm').hidden=false;
+    el('eraseCancel').focus();
+  }
+  el('scoresOnly').onclick=()=>reviewErase(false);
+  el('scoresAndBadges').onclick=()=>reviewErase(true);
+  el('eraseCancel').onclick=()=>{closeErase();el('erase').focus();};
+  el('eraseConfirm').onclick=async()=>{
+    if(!pendingErase || pendingErase.handle!==me() || pendingErase.generation!==generation || !token || page()!=='settings')return closeErase();
+    const {handle,reset}=pendingErase;
+    closeErase();
     el('erase').disabled=true;
     try {
       await account(reset?'/scores-and-achievements':'/scores','DELETE');
@@ -187,6 +215,7 @@ if (api && authOrigin && publicKey.startsWith('sb_publishable_')) {
       if(signup && !result.access_token) return notice('Check your email to confirm registration, then sign in.');
       if(!result.access_token) throw Error('Sign-in failed.');
       generation++;
+    closeErase();
       persist=el('stay').checked;
       remember(result);
       await refresh();
