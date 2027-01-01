@@ -200,10 +200,10 @@ button.busy::after{content:"";display:inline-block;margin-left:8px;border-radius
 
 /* Consistent groups and keyboard focus for account, search and help. */
 main section > h3{margin-top:2rem;border-top:1px solid #32415a;padding-top:1.2rem}
-main section > form,#settings #editProfile, #settings fieldset, #account details > form{background:#162238;border:1px solid #34455f;border-radius:12px;padding:1rem;margin-block:1rem;min-width:0}
+main section > form, #settings fieldset, #account details > form{background:#162238;border:1px solid #34455f;border-radius:12px;padding:1rem;margin-block:1rem;min-width:0}
 main section > p{max-width:72ch;line-height:1.6}
 :where(a,button,summary,input,select):focus-visible{outline:3px solid #ffc14b;outline-offset:3px}
-@media(max-width:600px){main section > form,#settings #editProfile,#account details > form{padding:.75rem}main section :is(input,select,button){max-width:100%}}
+@media(max-width:600px){main section > form,#account details > form{padding:.75rem}main section :is(input,select,button){max-width:100%}}
 #cupList article{margin:18px 0;overflow-wrap:anywhere}
 #cupList h4{border-top:1px solid var(--line);padding-top:16px}
 #cupList button,#cupSetup button{margin:8px 8px 0 0}
@@ -551,8 +551,23 @@ nav a[aria-current]{box-shadow:inset 4px 0 var(--gold)}
 #centreBody.overviewCards>*{min-width:0;margin:0}
 @media(max-width:920px){#centreBody.overviewCards{grid-template-columns:1fr}.quickRate{margin-left:0;flex-wrap:wrap}}
 
-.settingsGrid > div{min-width:0;overflow-wrap:anywhere}
+#settings .settingsGrid>article{margin:0;padding:16px;border-radius:16px}
+#settings .settingsGrid>article>h3,#settings #editProfile h3{margin:0 0 12px}
 .settingsGrid :is(button,select){max-width:100%;white-space:normal}
-@media(min-width:960px){
-  .settingsGrid:has(#editProfile:not([hidden])){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.settingsGrid .dangerZone,.settingsGrid:not(:has(#alertPrefs:not([hidden])))>article:nth-child(2){grid-column:1/-1}
+#settings .dangerZone{border-color:#a65550}
+.settingsGrid .profilePanel:has(form[hidden]){display:none}
+#settings :is(.countryPanel,#editProfile):not([hidden]){display:flex;flex-direction:column;align-items:stretch}
+#settings #editProfile{height:100%}
+#settings :is(#saveCountry,#editProfile button){align-self:start;margin-top:auto}
+#settings p:empty{display:none}
+#settings #editProfile label{margin:0 0 10px}
+#settings #editProfile label:has(input[type=checkbox]){display:flex;align-items:center;gap:.45rem}
+#settings #editProfile input[type=checkbox]{width:1.15rem;height:1.15rem;margin:0;flex:none}
+#settings #displayName{width:100%;box-sizing:border-box;margin-top:.5rem}
+#settings #iconPreview{max-width:100%;align-self:center;grid-area:1/2/3/3}
+#settings #editProfile p{margin:0 0 12px}
+@media(min-width:540px){
+ .profileFields{display:grid;grid-template-columns:minmax(0,1fr) 88px;column-gap:16px}
+ #settings #alertTypes:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 }

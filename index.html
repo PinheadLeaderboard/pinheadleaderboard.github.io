@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#101623">
 <link rel="manifest" href="manifest.webmanifest">
 <title>Pinhead · Virtual Pinball Leaderboard</title>
-<link rel="stylesheet" href="style.css?v=settings1">
+<link rel="stylesheet" href="style.css?v=settings2">
 <header><nav><a class="logo" href="#home">PIN<span>HEAD</span></a>
 <a href="#home">Latest scores</a><a href="#scores">Table leaderboards</a>
 <a id="challengesLink" href="#challenges">Challenges</a>
@@ -97,35 +97,35 @@
 <p>Only your own scores can be exported. Dates use your regional settings. Older games may only have a submission date. Enable mode sharing in the desktop app for supported tables.</p>
 <p id="feedback" role="status"></p></section>
 <section hidden id="settings"><b>PLAYER ACCOUNT</b><h2>Profile settings</h2><a href="#account">← My Profile</a>
-<div class="settingsGrid"><div>
-<div class="task" id="alertPrefs" hidden><h3>Website notifications</h3>
+<div class="settingsGrid pair">
+<article class="task" id="alertPrefs" hidden><h3>Website notifications</h3>
 <p>Show a banner on every page while signed in. Preferences apply to this player in this browser.</p>
 <label><input type="checkbox" id="notifyAll"> Show notifications</label>
 <div id="alertTypes"><label><input type="checkbox" id="notifyFriends"> Friends</label>
 <label><input type="checkbox" id="notifyEntry"> Invitations and registrations</label>
 <label><input type="checkbox" id="notifyPlay"> Match reminders and readiness</label>
 <label><input type="checkbox" id="notifyResult"> Results and cancellations</label></div>
-<small role="status" id="alertSaved"></small></div>
-<form class="owner" id="editProfile" hidden><label>Display name<input maxlength="32" id="displayName"></label>
-<label>Profile picture<select id="avatar"></select></label><img alt="Selected profile picture" id="iconPreview">
-<label><input type="checkbox" id="hiddenCard"> Hide player card and trophy cabinet</label>
-<p>Public scores, handle, shared country and achievement badges remain visible.</p>
-<label><input type="checkbox" id="acceptRequests"> Accept friend requests</label>
-<button class="go">Save profile</button><p id="profileNote" role="status"></p></form>
-</div><div>
+<small role="status" id="alertSaved"></small></article>
 <article><h3>On this browser</h3><p>Dates follow your regional settings.</p>
 <label>Automatic refresh<select id="interval"><option value="30">Every 30 seconds</option><option value="60">Every minute</option><option value="120">Every 2 minutes</option><option value="300">Every 5 minutes</option><option value="0">Manual only</option></select></label></article>
 <p class="guest"><a href="#account">Sign in and pair a cabinet</a> to manage online scores.</p>
-<div class="owner" hidden><article><h3 id="identity"></h3><label>Public country<select id="country"></select></label>
+<article class="profilePanel"><form class="owner" id="editProfile" hidden><h3>Player profile</h3><div class="profileFields"><label>Display name<input maxlength="32" id="displayName"></label>
+<label>Profile picture<select id="avatar"></select></label><img alt="Selected profile picture" id="iconPreview"></div>
+<label><input type="checkbox" id="hiddenCard"> Hide player card and trophy cabinet</label>
+<p>Public scores, handle, shared country and achievement badges remain visible.</p>
+<label><input type="checkbox" id="acceptRequests"> Accept friend requests</label>
+<button class="go">Save profile</button><p id="profileNote" role="status"></p></form></article>
+<article class="owner countryPanel" hidden><h3 id="identity"></h3><label>Public country<select id="country"></select></label>
 <p>Optional. Your choice appears with your handle on public standings and exports. Select “Private” to remove it.</p>
-<button id="saveCountry">Save country</button><p id="countryStatus" role="status"></p><p>One permanent handle per account. Manage paired devices in <a href="#account">My Profile</a>.</p></article>
-<article class="dangerZone"><h3>Delete online scores</h3><p id="deleteCount"></p><p>Delete your online scores across all tables. You can also reset gameplay achievements, even if your scores are already gone. Local history, friendships and manually granted badges are kept. Pause uploads first. <a href="#export">Export a copy</a> before deleting your online history.</p><div class="boardActions"><button id="erase" style="margin-right:0" aria-expanded="false" aria-controls="eraseOptions">Choose what to delete</button>
+<p>One permanent handle per account. Manage paired devices in <a href="#account">My Profile</a>.</p><button id="saveCountry">Save country</button><p id="countryStatus" role="status"></p></article>
+<article class="owner dangerZone" hidden><h3>Delete online scores</h3><p id="deleteCount"></p><p>Delete your online scores across all tables. You can also reset gameplay achievements, even if your scores are already gone. Local history, friendships and manually granted badges are kept. Pause uploads first. <a href="#export">Export a copy</a> before deleting your online history.</p><div class="boardActions"><button id="erase" style="margin-right:0" aria-expanded="false" aria-controls="eraseOptions">Choose what to delete</button>
 <div id="eraseOptions" hidden>
 <div class="boardActions" style="margin-top:0"><button id="scoresOnly">Scores only</button><button id="scoresAndBadges">Scores and gameplay achievements</button><button id="eraseCancel">Cancel</button></div></div></div>
 <div id="eraseReview" hidden><p id="eraseWarning" role="status"></p>
 <div class="boardActions"><button id="eraseConfirm" aria-describedby="eraseWarning" hidden>Confirm deletion</button></div>
-</div></article></div>
-<p id="result" role="status"></p></div></div></section>
+</div></article>
+ </div>
+<p id="result" role="status"></p></section>
 <section id="account" hidden><b>PLAYER ACCOUNT</b><h2>My Profile</h2>
 <article id="connectIntro" hidden><h3>Connect your player</h3><p>Sign in as the player you want to use. Check the handle before entering the code from your desktop.</p></article><div id="ownCard" class="owner" hidden></div>
 <div class="profileNav owner" hidden><a href="#settings">Profile settings</a><a href="#career">Career &amp; achievements</a><a href="#export">Export scores</a><a href="#friends">My friends</a><a id="publicLink">Public profile</a></div><p class="guest">Register with your email and confirm it before signing in. Your email stays private. Pairing and score uploads are optional.</p><form id="login"><label>Email<input required type="email" autocomplete="username" id="email"></label><label>Password<input type="password" required minlength="8" autocomplete="current-password" id="password"></label><label><input type="checkbox" id="stay"> Stay signed in on this trusted device</label><div><button class="go">Sign in</button> <button value="signup">Register</button> <button id="resetPassword" type="button">Forgot password?</button></div></form>
