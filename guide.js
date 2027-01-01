@@ -61,3 +61,26 @@
     el('supportEmpty').hidden=matches>0;
   };
 })();
+
+(()=>{
+  const search=el('versionSearch'), status=el('versionStatus'), type=el('versionType');
+  function displayVersions(){
+    const needle=search.value.trim().toLowerCase();
+    const rows=cabinetTests.filter(([name,result,,vpmu])=>
+      name.toLowerCase().includes(needle) && (!status.value || result===status.value) &&
+      (!type.value || vpmu===(type.value==='VPMU')));
+    el('versionCount').textContent=rows.length ? rows.length+' of '+cabinetTests.length+' versions' : 'No matches. Try a shorter title or clear the filters.';
+    const list=el('versionList');
+    list.replaceChildren(...rows.map(([name,result,note,vpmu])=>{
+      const li=document.createElement('li');
+      const label=document.createElement('strong');
+      label.textContent=result;
+      li.style.marginBottom='0.7rem';
+      li.append(label,' — '+name+(vpmu && !/vpmu/i.test(name)?' (VPMU)':'')+(note?' · '+note:''));
+      return li;
+    }));
+    list.scrollTop=0;
+  }
+  search.oninput=status.onchange=type.onchange=displayVersions;
+  displayVersions();
+})();
