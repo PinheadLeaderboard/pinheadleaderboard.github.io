@@ -1,0 +1,17 @@
+name: Upload verified Windows downloads
+on:
+  push:
+    branches: [package/0.9.5.14]
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "ee8e9fe94c4741366a8c06ca6a585d3a00d5413fa3e038bba13155744e1b4eb8  PinHead-0.9.5.14-PRODUCTION-SHA256SUMS.txt" | sha256sum -c -
+          sha256sum -c PinHead-0.9.5.14-PRODUCTION-SHA256SUMS.txt
+          gh release upload v0.9.5.14 PinHead*.zip PinHead*SHA256SUMS.txt
