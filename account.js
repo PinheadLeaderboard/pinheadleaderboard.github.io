@@ -146,9 +146,22 @@ if (api && authOrigin && publicKey.startsWith('sb_publishable_')) {
     catch{notice('Deletion failed. Check admin status and database permissions before retrying.');}
   };
   el('erase').onclick=async()=>{
-    if(!confirm('Permanently delete all your online scores? Local history stays intact. Disconnect cabinets first to prevent more uploads.')) return;
-    try { await account('/scores','DELETE'); el('result').textContent='Online scores deleted.'; el('mine').replaceChildren(); await load(); }
-    catch(e){el('result').textContent=e.message;}
+    const handle=me();
+    if(!handle || !token || el('erase').disabled)return;
+    const choice=prompt('Permanent online deletion for '+handle+'\n\nType SCORES to delete online scores only.\nType RESET to delete scores and reset gameplay achievements.\n\nPause uploads first. Local history is unchanged. Cancel to keep everything.');
+    if(choice!=='RESET' && choice!=='SCORES')return;
+    const reset=choice==='RESET';
+    el('erase').disabled=true;
+    try {
+      await account(reset?'/scores-and-achievements':'/scores','DELETE');
+      el('result').textContent=reset?'Online scores and gameplay achievements reset.':'Online scores deleted.';
+      el('mine').replaceChildren();
+      el('deleteCount').textContent='0 online games';
+      clearPreview();
+      renderProfile(handle,true,false);
+      await load();
+    }catch(e){el('result').textContent=e.message;}
+    finally{el('erase').disabled=false;}
   };
   el('logout').onclick=el('everywhere').onclick=async e=>{
     const scope=e.currentTarget.id==='logout'?'local':'global';
