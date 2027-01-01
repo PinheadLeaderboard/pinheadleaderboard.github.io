@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<meta name="application-version" content="0.9.4.8">
+<meta name="application-version" content="0.9.5.13">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101623">
 <link rel="manifest" href="manifest.webmanifest">
@@ -166,7 +166,7 @@
 <div class="ctHeader"><h2>Tournaments</h2><button id="cupReload">↻ Refresh entries</button></div>
 <p>Register here, then open <strong>Tournaments</strong> on your paired cabinet. All times are local.</p>
 <details><summary>How to play a knockout</summary>
-<ol><li>Use desktop 0.9.0.1 or later with Probe 0.9.0, a compatible VPX build and the same table edition. Each player needs their own paired cabinet.</li>
+<ol><li>Use the current Windows app with its bundled Probe, a compatible VPX build and the same table edition. Each player needs their own paired cabinet.</li>
 <li>Register before entries close. At least two eligible players are required. Players in your group share gameplay. Signed-in members can see the draw and scores for open tournaments. Invitational brackets are limited to entrants and organisers.</li>
 <li>From the start time, anyone in your group can select <strong>Start tournament match</strong>. Once the room is open, the others select <strong>Join tournament</strong>. Close VPX before readying. Guests ready first.</li>
 <li>Follow the lobby prompts to play one player with three balls. Keep the table open for the results. Winners advance when all groups finish. Tied leaders replay.</li>
@@ -223,21 +223,23 @@
 <div id="contestRows"></div>
 <details><summary>How rankings work</summary>
 <p>Weeks start Monday and months start on the first day, both at midnight UTC. The server counts games when they arrive. A delayed upload can land in the next period.</p>
-<p>Each table version and ruleset has separate standings. Ties share a rank. Choose a country for local ranks based on players’ current public country. Set yours in . Private profiles still compete worldwide.</p>
+<p>Each table version and ruleset has separate standings. Ties share a rank. Choose a country for local ranks based on players’ current public country. Set yours in My Profile. Private profiles still compete worldwide.</p>
 <p>Scores are player-submitted and unverified. Scheduled tournament winners receive a table trophy after closing. Tied leaders each win. Weekly and monthly rankings are separate. Results can change after moderation or score deletion.</p></details></div>
 </section>
 <section hidden id="downloads"><h2>Downloads</h2>
-<article><b>WINDOWS x64 · UNSIGNED BUILD</b><h3>PinHead 0.9.4.8 · Probe included</h3>
-<a class="go" href="https://github.com/PinheadLeaderboard/pinheadleaderboard.github.io/releases/download/v0.9.4.8/PinHead-0.9.4.8-PRODUCTION-win-x64.zip">Download Windows App ↓</a>
+<article><b>WINDOWS x64 · UNSIGNED BUILD</b><h3>PinHead 0.9.5.13 · Probe included</h3>
+<a class="go" href="https://github.com/PinheadLeaderboard/pinheadleaderboard.github.io/releases/download/v0.9.5.13/PinHead-0.9.5.13-PRODUCTION-win-x64.zip">Download Windows App ↓</a>
+<p>Play The Matrix 0.99 with up to three friends. The flasher keeps everyone’s scores visible and shows the current ball and reported modes below. No video or audio sharing is required.</p>
+<p>The red plunger opens the navy and gold app. Minimize to the system tray and hover over the icon to check your last game. This version also adds SPIKE highlights for supported tables and local LCD diagnostics.</p>
 <h3>Installing or updating</h3>
 <ol><li>Close VPX and PinHead. Back up your data and plugin before updating.</li>
 <li>Extract the entire ZIP into a new folder.</li>
 <li>Run <strong>PinheadLeaderboard.exe</strong>. Open <strong>Settings → Probe installer</strong> and choose the VPX 10.9 x64 application folder containing the executable and plugins. Press <strong>F1</strong> for help.</li></ol>
 </article>
-<p>Need only Probe 0.9.0? <a href="https://github.com/PinheadLeaderboard/pinheadleaderboard.github.io/releases/download/v0.9.4.8/PinHead-Probe-0.9.0-PRODUCTION-win-x64.zip">Download Probe only</a> · <a href="https://github.com/PinheadLeaderboard/pinheadleaderboard.github.io/releases/download/v0.9.4.8/PinHead-0.9.4.8-PRODUCTION-SHA256SUMS.txt">SHA-256 checksums</a></p>
+<p>Need only Probe 0.9.5.13? <a href="https://github.com/PinheadLeaderboard/pinheadleaderboard.github.io/releases/download/v0.9.5.13/PinHead-Probe-0.9.5.13-PRODUCTION-win-x64.zip">Download Probe only</a> · <a href="https://github.com/PinheadLeaderboard/pinheadleaderboard.github.io/releases/download/v0.9.5.13/PinHead-0.9.5.13-PRODUCTION-SHA256SUMS.txt">SHA-256 checksums</a></p>
 <p>These files are unsigned. Verify the checksum before running. <a href="#guide">Installation help</a></p></section>
 <section hidden id="guide"><b>GET STARTED</b><h2>Help &amp; Guides</h2>
-<div class="boardActions" id="guideShortcuts"><button>Install PinHead</button><button>Find a missing score</button><button>Play a tournament</button></div><label>Search help<input type="search" id="guideSearch" placeholder="Try medals, friends or pairing"></label><p id="guideCount" role="status"></p>
+<div class="boardActions" id="guideShortcuts"><button>Install PinHead</button><button>Find a missing score</button><button>Play a tournament</button><button>Set up multiplayer</button></div><label>Search help<input type="search" id="guideSearch" placeholder="Try medals, friends or pairing"></label><p id="guideCount" role="status"></p>
 <div class="topicGroup"><h3>Getting started</h3><div class="guideGrid"><details><summary>1 · Install the local leaderboard<span>Keep a history of your games on this PC, even offline.</span></summary><aside><strong>Requirements</strong><br>Windows x64 and compatible VPX 10.9 x64. Local scorekeeping works offline without an account or a flasher.</aside><ol>
 <li>Close VPX and Pinhead. If upgrading, back up the current plugin and your local data folder first.</li>
 <li>Get the <a href="#downloads">Windows bundle</a>.</li>
@@ -245,7 +247,7 @@
 <li>Run <code>PinheadLeaderboard.exe</code>. Select a player or Guest. After completing a game, open <strong>Game history</strong> to check the final score.</li>
 </ol></details>
 <details><summary>2 · Install Pinhead Probe in VPX<span>Connect VPX to PinHead so finished games appear automatically.</span></summary><ol>
-<li>With VPX closed, open Settings → Probe installer. Choose the folder containing VPinballX and plugins, for example <code>E:\VPinballX_BGFX\Application</code> if that is where your VPX executable lives. Check the destination before confirming. When verified, you should see “All three installed files match the bundled Probe.” For manual installation instead, extract <code>PinHead-Probe-0.9.0-PRODUCTION-win-x64.zip</code>. Copy the entire <code>PinheadProbe</code> folder into the plugins folder of the VPX installation you actually launch.</li>
+<li>With VPX closed, open Settings → Probe installer. Choose the folder containing VPinballX and plugins, for example <code>E:\VPinballX_BGFX\Application</code> if that is where your VPX executable lives. Check the destination before confirming. When verified, you should see “All three files verified.” For manual installation instead, extract <code>PinHead-Probe-0.9.5.13-PRODUCTION-win-x64.zip</code>. Copy the entire <code>PinheadProbe</code> folder into the plugins folder of the VPX installation you actually launch.</li>
 <li>Check that <code>plugins\PinheadProbe\plugin.cfg</code> and the plugin DLL are together. Avoid an extra nested PinheadProbe folder.</li>
 <li>Enable Pinhead Probe in VPX’s plugin settings and restart VPX. Leave the leaderboard running in Local history.</li>
 <li>Open a supported table. Wait for attract mode, play through game over and let the final score settle. Compare it with Game history. Score capture requires no table edits.</li>
@@ -264,6 +266,15 @@
 </ol></details>
 <details><summary>5 · Add Pinhead to Android<span>Put a shortcut to the leaderboard on your phone.</span></summary><p>Open this site in Chrome on Android. From the menu choose Add to Home screen, then Install or Create shortcut. The mobile leaderboard needs internet access. Keep VPX and the score collector on Windows.</p></details>
 <details><summary>Supported tables<span>Find a tested game or request an investigation.</span></summary><p>Open <a href="#scores">Table leaderboards</a> and choose <strong>Supported tables</strong>. Search by title. If a game is missing, follow the investigation link and include its title, manufacturer and year.</p></details></div></div>
+<div class="topicGroup"><h3>Multiplayer</h3><div class="guideGrid">
+<details><summary>Play The Matrix with friends<span>Two to four cabinets, one player per cabinet.</span></summary>
+<aside>Each player needs The Matrix 0.99, a paired cabinet, A86 with LocalTurn support and the <a href="#downloads">current app and matching Probe</a>. Everyone in the group must be friends.</aside>
+<ol><li>Close VPX. Open <strong>Multiplayer</strong> in PinHead. The host invites the other players. Guests accept and select <strong>Ready</strong>.</li>
+<li>Once everyone is ready, the host starts the match. Wait for the lobby prompt before opening the table. Start a single-player game with three balls on each cabinet.</li>
+<li>Use VPX Pause to resume only when you see <strong>YOUR TURN</strong>. If a cabinet disconnects, wait for the lobby to reconnect.</li>
+<li>Keep the table open until the results appear. The PinheadFlasher shows the standings, active player and ball. The bottom strip shows points earned this ball when available and any mode the table reports.</li></ol>
+<p>Windows simulation passed. Testing on separate physical cabinets is still pending.</p></details>
+<details><summary>Keep PinHead in the system tray<span>Check your last score without opening the dashboard.</span></summary><p>In Settings → System, enable the tray option. Hover over the red plunger to see the last game. Click it to restore the window. Closing the app stops score collection.</p></details></div></div>
 <div class="topicGroup"><h3>Tournaments</h3><div class="guideGrid"><details><summary>My tournament group and the next ball<span>Find your opponents and know when it’s safe to play.</span></summary><ol>
 <li>Go to <strong>Tournaments → My tournaments</strong> and select your event.</li>
 <li>After the draw, open <strong>Your group</strong> to see your opponents.</li>
@@ -302,7 +313,7 @@
 <li><a href="https://vpuniverse.com/">VPUniverse (VPU)</a> · Tables, resources and community</li>
 <li><a href="https://www.vpforums.org/">VPForums (VPF)</a> · Forums, guides and downloads</li><li><a href="https://virtualpinballspreadsheet.github.io/games">Virtual Pinball Spreadsheet</a> · Games and resources</li></ul>
 <h3>Table name credits</h3><p>Pinhead matches ROM identifiers to table names using the pinball-memory-maps database by Tom Collins and contributors. The title mapping is available under the Open Database License.</p><a href="https://github.com/tomlogic/pinball-memory-maps">Titles · Tom Collins &amp; contributors</a> <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a></section></main>
-<script defer src="guide.js?v=945"></script><script defer src="challenges.js?v=945"></script>
+<script defer src="guide.js?v=9513"></script><script defer src="challenges.js?v=945"></script>
 <script defer src="career.js?v=945"></script>
 <script src="titles.js"></script><script src="supported.js"></script>
 <script src="achievements.js?v=945"></script><script src="app.js?v=945"></script><script src="profile.js?v=945"></script><script src="tournaments.js?v=945"></script><script src="cup.js?v=945"></script><script src="centre.js?v=945"></script><script src="account.js?v=945"></script><script src="feedback.js"></script></html>

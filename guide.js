@@ -14,7 +14,7 @@
   };
 })();
 (()=>{
-  const shortcuts=['Install the local leaderboard','Check a missing score','My tournament group'];
+  const shortcuts=['Install the local leaderboard','Check a missing score','My tournament group','Play The Matrix with friends'];
   document.querySelectorAll('#guideShortcuts button').forEach((button,i)=>{
     button.onclick=()=>{
       const search=document.getElementById('guideSearch');
