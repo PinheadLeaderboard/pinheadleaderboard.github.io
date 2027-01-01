@@ -63,24 +63,17 @@
 })();
 
 (()=>{
-  const search=el('versionSearch'), status=el('versionStatus'), type=el('versionType');
+  const search=el('versionSearch'), type=el('versionType');
   function displayVersions(){
     const needle=search.value.trim().toLowerCase();
-    const rows=cabinetTests.filter(([name,result,,vpmu])=>
-      name.toLowerCase().includes(needle) && (!status.value || result===status.value) &&
-      (!type.value || vpmu===(type.value==='VPMU')));
+    const rows=compatibleVersions.filter(name=>
+      name.toLowerCase().includes(needle) &&
+      (!type.value || /vpmu/i.test(name)===(type.value==='VPMU')));
     el('versionCount').textContent=rows.length ? '' : 'No matches. Other versions may also work.';
     const list=el('versionList');
-    list.replaceChildren(...rows.map(([name,result,note,vpmu])=>{
-      const li=document.createElement('li');
-      const label=document.createElement('strong');
-      label.textContent=result;
-      li.style.marginBottom='0.7rem';
-      li.append(label,' — '+name+(vpmu && !/vpmu/i.test(name)?' (VPMU)':'')+(note?' · '+note:''));
-      return li;
-    }));
+    list.replaceChildren(...rows.map(name=>textNode('li',name)));
     list.scrollTop=0;
   }
-  search.oninput=status.onchange=type.onchange=displayVersions;
+  search.oninput=type.onchange=displayVersions;
   displayVersions();
 })();
