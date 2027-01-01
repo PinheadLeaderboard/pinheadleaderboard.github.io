@@ -69,7 +69,7 @@
     const rows=cabinetTests.filter(([name,result,,vpmu])=>
       name.toLowerCase().includes(needle) && (!status.value || result===status.value) &&
       (!type.value || vpmu===(type.value==='VPMU')));
-    el('versionCount').textContent=rows.length ? rows.length+' of '+cabinetTests.length+' versions' : 'No matches. Try a shorter title or clear the filters.';
+    el('versionCount').textContent=rows.length ? '' : 'No matches. Other versions may also work.';
     const list=el('versionList');
     list.replaceChildren(...rows.map(([name,result,note,vpmu])=>{
       const li=document.createElement('li');
