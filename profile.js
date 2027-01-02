@@ -77,14 +77,17 @@ async function renderProfile(name,self,fill=false){
       textNode('small',[flag(data.country),'Member since '+regional.day(data.joined)].filter(Boolean).join(' · ')));
     const stats=document.createElement('div');
     stats.className='stats';
-    for(const [value,label] of [[data.games,'Games'],[data.tables,'Tables'],[scores.filter(r=>r.player===name&&r.rank===1).length,'First places'],[data.wins.length,'Trophies'],[career.value?.profile?.achievements?.filter(a=>a.earned).length??earned.value?.length??'—','Badges']]){
+    const metrics=[[data.games,'Games'],[data.tables,'Tables'],[scores.filter(r=>r.player===name&&r.rank===1).length,'First places'],[data.wins.length,self?'Trophies':'Tournaments won'],[career.value?.profile?.achievements?.filter(a=>a.earned).length??earned.value?.length??'—','Badges']];
+    if(!self)metrics.push([new Set(data.wins.map(win=>win.table)).size,'Tables won on'],
+      [data.streak??0,'Best win streak'],[data.multiballs??'—','Multiballs']);
+    for(const [value,label] of metrics){
       const stat=document.createElement('div');
       stat.append(textNode('strong',value.toLocaleString()),textNode('small',label));
       stats.append(stat);
     }
     panel.append(art(data.avatar),copy,stats);
     card.append(panel);
-    if(!self)el('playerBio').textContent='Trophy cabinet';
+    if(!self){el('playerBio').textContent='';el('trophyPanel').hidden=false;}
     if(!self&&(cups.dataset.snapshot!==JSON.stringify(data.wins)||!cups.childNodes.length)){
       cabinet(cups,data.wins);
       cups.dataset.snapshot=JSON.stringify(data.wins);
@@ -107,6 +110,7 @@ async function renderProfile(name,self,fill=false){
     }
     if(!self&&!data.requests)el('invite').hidden=true;
   }else{
+    if(!self)el('trophyPanel').hidden=true;
     cups.replaceChildren();
     if(self){
       el('editProfile').hidden=true;

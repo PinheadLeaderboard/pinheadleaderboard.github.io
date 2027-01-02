@@ -1,4 +1,4 @@
-let achievementObserver;
+const achievementObservers=new WeakMap();
 function achievementPanel(host,p){
   const all=p.achievements,won=all.filter(a=>a.earned);
   const panel=document.createElement('div');
@@ -23,10 +23,10 @@ function achievementPanel(host,p){
     grid.append(tile);
   }
   panel.append(grid);
-  if(host.id==='career-awards'){
+  if(host.id==='career-awards'||host.id==='awards'){
     const controls=document.createElement('div'),more=textNode('button','');
     controls.className='awardFilters';more.className='awardMore';
-    grid.id='achievementCards';more.setAttribute('aria-controls',grid.id);
+    grid.id=host.id+'-cards';more.setAttribute('aria-controls',grid.id);
     let mode=0,expanded=false;
     function render(){
       const cols=getComputedStyle(grid).gridTemplateColumns.split(' ').length;
@@ -46,8 +46,10 @@ function achievementPanel(host,p){
     });
     more.onclick=()=>{expanded=!expanded;render();if(!expanded)panel.scrollIntoView({block:'start'})};
     panel.insertBefore(controls,grid);panel.append(more);
-    achievementObserver?.disconnect();
-    achievementObserver=new ResizeObserver(render);achievementObserver.observe(grid);
+    achievementObservers.get(host)?.disconnect();
+    const observer=new ResizeObserver(render);
+    achievementObservers.set(host,observer);
+    observer.observe(grid);
     requestAnimationFrame(render);
   }
   if(me()===p.player)try{

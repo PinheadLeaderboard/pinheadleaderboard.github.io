@@ -219,7 +219,13 @@ function route(navigate=true){
   const params=new URLSearchParams(location.hash.split('?')[1]);
   const pages=['home','downloads','scores','account','guide','settings','export','player','about','competitions','friends','challenges','career'];
   const active=pages.includes(page())?page():'home';
-  for(const id of pages)el(id).hidden=id!==active;
+  for(const id of pages){
+    const section=el(id);
+    if(id!==active&&!section.hidden){
+      for(const panel of section.querySelectorAll("details[open]"))panel.open=false;
+    }
+    section.hidden=id!==active;
+  }
   document.querySelectorAll('nav a').forEach(a=>{
     if(a.hash==='#'+active || (a.hash==='#account' && ['settings','export'].includes(active)))a.setAttribute('aria-current','page');
     else a.removeAttribute('aria-current');
@@ -474,6 +480,7 @@ function resetCommunity(){
   for(const id of ['audit','adminNote','friendList','friendNote','myProfile','friendRanks','inviteNote'])el(id).replaceChildren();
   for(const id of ['moderate','createEvent','addFriend'])el(id).reset();
   resetTournament();
+  el('adminToggle').hidden=true;
   el('manager').hidden=true;
   el('manager').open=false;
 }
@@ -521,6 +528,7 @@ async function showPlayer(name){
   el('playerBio').textContent=[bests[0]?.country?countryName(bests[0]):'',count+' tables',wins+' first places'].filter(Boolean).join(' · ');
   el('invite').hidden=!me()||name===me()||!bests.length;
   el('invite').onclick=withFeedback(()=>changeFriend(name,'request','inviteNote'));
+  el('trophyPanel').hidden=el('publicCard').dataset.player!==name||!el('publicCups').childNodes.length;
   renderProfile(name,false);
   grid('bests',bests,{Table:r=>link(label(r),tableLink(r).hash.slice(1)),Rank:columns.Rank,Date:date,Score:points});
 }
@@ -641,7 +649,9 @@ async function loadEvents(selectName){
       access=await accountRequest('/management');
       if(seq!==eventSerial)return;
       roleChecked=true;
+      el('adminToggle').hidden=!access.admin;
       el('manager').hidden=!access.admin;
+      if(!access.admin)el('manager').open=false;
       if(!access.admin||!el('manager').open)return;
       const updated=Object.hasOwn(access,'owner');
       el('editEvent').disabled=true;
@@ -684,21 +694,119 @@ function schedule(){
   const delay=Number(el('interval').value);
   if(delay)timer=setInterval(()=>{if(!document.hidden&&!el('reload').disabled&&!['account','player','career','challenges','guide','about','competitions'].includes(page())&&document.activeElement!==el('search'))load();},delay*1000);
 }
-el('quickRate').onchange=()=>{el('interval').value=el('quickRate').value;el('interval').onchange()};
-for(const id of ['interval']){
-  try{
-    const value=localStorage.getItem('pinhead-'+id);
-    if([...el(id).options].some(o=>o.value===value))el(id).value=value;
-  }catch{}
-  el('quickRate').value=el(id).value;
-  el(id).onchange=()=>{
-    el('quickRate').value=el(id).value;
-    try{localStorage.setItem('pinhead-'+id,el(id).value);}catch{}
-    schedule();
-    load();
-  };
+const rateSelect=el('interval'),quickSelect=el('quickRate'),rateEditor=el('rateEditor');
+const rateLimit=3,rateKey='pinhead-custom-minutes';
+const presetRates=new Set([...quickSelect.options].map(option=>option.value));
+const savedRates=new Set();
+function isCustom(minutes){
+  return Number.isInteger(minutes)&&minutes>=1&&minutes<=1440&&!presetRates.has(String(minutes*60));
 }
-el('manager').ontoggle=()=>{if(el('manager').open)loadEvents();};
+function renderRates(){
+  const active=quickSelect.value;
+  const list=el('savedRates');
+  list.replaceChildren();
+  el('rateCount').textContent='Custom times · '+savedRates.size+'/'+rateLimit;
+  rateSelect.querySelector('[value="custom"]').disabled=savedRates.size>=rateLimit;
+  for(const select of [rateSelect,quickSelect]){
+    select.querySelectorAll('[data-custom]').forEach(option=>option.remove());
+    for(const minutes of savedRates){
+      const option=new Option('Every '+minutes+' minutes',String(minutes*60));
+      option.dataset.custom='';
+      select.add(option,select.querySelector('[value="0"]'));
+    }
+    select.value=active;
+  }
+  for(const minutes of savedRates){
+    const button=document.createElement('button');
+    button.type='button';
+    const chip=document.createElement('span');
+    chip.dataset.seconds=String(minutes*60);
+    chip.textContent=minutes+' min';
+    button.textContent='×';
+    button.title='Remove '+minutes+' minutes';
+    button.setAttribute('aria-label',button.title);
+    button.onclick=()=>{
+      const current=quickSelect.value;
+      savedRates.delete(minutes);
+      renderRates();
+      rateEditor.hidden=true;
+      el('rateStatus').textContent='';
+      if(current===String(minutes*60)){
+        applyRate('0');
+        if(!el('rateStatus').textContent)el('rateStatus').textContent='Automatic refresh is now set to Manual only.';
+      }
+      storeRates();
+      rateSelect.focus();
+    };
+    chip.append(button);
+    list.append(chip);
+  }
+  highlightRate();
+}
+function highlightRate(){
+  for(const chip of el('savedRates').children)
+    chip.classList.toggle('active',chip.dataset.seconds===quickSelect.value);
+}
+function storeRates(){
+  try{localStorage.setItem(rateKey,JSON.stringify([...savedRates]));}
+  catch{el('rateStatus').textContent='This browser could not save your custom times.';}
+}
+try{
+  // Earlier builds stored one number.
+  const stored=JSON.parse(localStorage.getItem(rateKey));
+  for(const minutes of Array.isArray(stored)?stored:[stored]){
+    if(isCustom(minutes))savedRates.add(minutes);
+    if(savedRates.size===rateLimit)break;
+  }
+}catch{}
+renderRates();
+try{
+  const saved=localStorage.getItem('pinhead-interval');
+  if([...quickSelect.options].some(option=>option.value===saved))quickSelect.value=rateSelect.value=saved;
+}catch{}
+highlightRate();
+function applyRate(value){
+  rateEditor.hidden=true;
+  quickSelect.value=rateSelect.value=value;
+  highlightRate();
+  el('rateStatus').textContent='';
+  try{localStorage.setItem('pinhead-interval',value);}
+  catch{el('rateStatus').textContent='This browser could not save your preference.';}
+  schedule();
+  load();
+}
+quickSelect.onchange=()=>applyRate(quickSelect.value);
+rateSelect.onchange=()=>{
+  if(rateSelect.value!=='custom')return applyRate(rateSelect.value);
+  rateSelect.value=quickSelect.value;
+  rateEditor.hidden=false;
+  el('rateMinutes').focus();
+};
+el('rateCancel').onclick=()=>{rateEditor.hidden=true;rateSelect.focus();};
+rateEditor.onsubmit=event=>{
+  event.preventDefault();
+  const minutes=el('rateMinutes').valueAsNumber;
+  const value=String(minutes*60);
+  if(!presetRates.has(value)&&!savedRates.has(minutes)){
+    if(!isCustom(minutes)||savedRates.size>=rateLimit)return;
+    savedRates.add(minutes);
+    renderRates();
+  }
+  applyRate(value);
+  storeRates();
+  rateEditor.reset();
+  rateSelect.focus();
+};
+el('adminToggle').onclick=()=>{
+  const manager=el('manager');
+  if(manager.hidden)return;
+  manager.open=!manager.open;
+  if(manager.open)manager.querySelector('summary').focus();
+};
+el('manager').ontoggle=()=>{
+  el('adminToggle').setAttribute('aria-expanded',String(el('manager').open));
+  if(el('manager').open)loadEvents();
+};
 addEventListener('DOMContentLoaded',()=>{schedule();route();load();});
 
 async function checkSeasonFeatures(){
@@ -771,4 +879,23 @@ function syncTablePicker(){
     input.setAttribute('aria-activedescendant',list.children[cursor].id);
     list.children[cursor].scrollIntoView({block:'nearest'});
   };
+})();
+
+// Count visible browser sessions and paired cabinets once per player.
+(()=>{
+  const label=el('activity');
+  let sequence=0;
+  async function update(){
+    if(document.hidden)return;
+    const ticket=++sequence;
+    try{
+      const counts=await (me()&&accountRequest?accountRequest('/activity'):get('account/activity'));
+      if(ticket!==sequence)return;
+      label.textContent=counts.online+' online now · '+counts.recent+' scored in the last 30 min';
+    }catch{if(ticket===sequence)label.textContent='';}
+  }
+  addEventListener('playeravailable',update);
+  document.addEventListener('visibilitychange',update);
+  setInterval(update,60000);
+  update();
 })();

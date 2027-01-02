@@ -7,7 +7,7 @@
     for(const section of topics){
       section.hidden=!section.textContent.toLowerCase().includes(q);
       if(!section.hidden)count++;
-      section.open=!!q&&!section.hidden;
+      if(section.hidden)section.open=false;
     }
     for(const g of document.querySelectorAll('.topicGroup'))g.hidden=!g.querySelector('details:not([hidden])');
     document.getElementById('guideCount').textContent=!q?'':count?count+' matching topics':'No topics found. Try a shorter search.';
@@ -35,7 +35,7 @@
       const key=page()==='export'?el('myTable').value:'';
       const rows=data.scores.filter(r=>!key||variant(r)===key);
       const dates=rows.map(r=>r.received).filter(Boolean).sort();
-      host.textContent=rows.length+' online games'+(dates.length?' · '+new Date(dates[0]).toLocaleDateString()+' – '+new Date(dates.at(-1)).toLocaleDateString():'');
+      host.textContent=rows.length+(rows.length===1?' online game':' online games')+(dates.length?' · '+new Date(dates[0]).toLocaleDateString()+' – '+new Date(dates.at(-1)).toLocaleDateString():'');
     }catch{if(ticket===version)host.textContent='Game count unavailable. Refresh to try again.'}
   }
   el('myTable').addEventListener('change',scope);

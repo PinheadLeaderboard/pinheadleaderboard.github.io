@@ -96,8 +96,8 @@ summary:hover,details[open] summary{color:var(--gold)}
 #manager td{overflow-wrap:anywhere}
 #inviteNote,#friendNote,#adminNote{color:var(--gold)}
 .profileNav,.stats{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0 24px}
-.profileNav a{background:#202f47;color:#fff5dc;padding:10px 16px;border-radius:9px}
-.profileNav a:hover{color:var(--gold)}
+.profileNav :is(a,#adminToggle){background:#202f47;color:#fff5dc;padding:10px 16px;border-radius:9px}
+.profileNav :is(a,#adminToggle):hover{color:var(--gold)}
 .playerCard{background:radial-gradient(ellipse at 90% 0,#394058,transparent 65%),#192234;display:grid;grid-template-columns:min(24%,112px) minmax(0,1fr);align-items:center;gap:20px;padding:24px;overflow-wrap:anywhere}
 .playerCard h3{margin:4px 0;color:var(--paper);font-size:1.55rem}
 .stats{grid-column:1/-1;margin:0;border-top:1px solid #ffffff24;padding-top:16px}
@@ -145,8 +145,9 @@ input[type=checkbox]{width:auto!important;accent-color:var(--gold)}
 #member>details:not([open]){padding-bottom:0}
 #member>details>summary{padding:18px 0}
 #member>details[open]>summary{border-bottom:1px solid #40516d;margin-bottom:18px}
-#manager .task{background:#111b2c;border:1px solid #35445e;border-left:4px solid #647ea3;border-radius:12px;margin:20px 0;padding:clamp(14px,2.4vw,28px)}
-#manager .task:focus-within{border-left-color:var(--gold)}
+#manager .task{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin:20px 0;padding:20px}
+#manager .adminPair .task{margin:0}
+#manager .task:focus-within{border-color:var(--gold)}
 #manager .task h3{margin:0 0 12px;color:var(--paper);font-size:1.25rem}
 #account #manager form,#account #claim,#account #passwordChange,#account #login,#devices p{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
 #account #manager label,#account #claim label,#account #login label{flex:1 1 220px;min-width:0;max-width:100%}
@@ -524,17 +525,17 @@ nav a[aria-current]{box-shadow:inset 4px 0 var(--gold)}
 #career-trophies .trophyResult span{color:#ffbf42;font-weight:700}
 #career-trophies .trophyResult strong{color:var(--paper)}
 #career-trophies .cups img{width:75px;height:75px;margin:0}
-#career-awards .achievementPanel{padding:0;scroll-margin:18px}
-#career-awards .achievementPanel>h3{font-size:1.35rem;display:inline-block;margin:8px 0}
+:is(#career-awards,#awards) .achievementPanel{padding:0;scroll-margin:18px}
+:is(#career-awards,#awards) .achievementPanel>h3{font-size:1.35rem;display:inline-block;margin:8px 0}
 .awardFilters{float:right;display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .awardFilters button,.awardMore{margin:0;padding:9px 14px}
 .awardFilters button[aria-pressed=true]{background:var(--accent);color:var(--deep)}
 .awardMore{display:block;margin:14px auto;color:var(--accent)}
-#career-awards .awardGrid{clear:both;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px}
-#career-awards .awardGrid article{background:var(--surface);padding:14px 9px;margin:0;border-color:var(--line);box-shadow:none;overflow-wrap:anywhere}
-#career-awards .awardGrid small{font-size:.81rem;color:var(--muted)}
-#career-awards .awardGrid h3{font-size:1rem}
-#career-awards .awardGrid p{font-size:.9rem}
+:is(#career-awards,#awards) .awardGrid{clear:both;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px}
+:is(#career-awards,#awards) .awardGrid article{background:var(--surface);padding:14px 9px;margin:0;border-color:var(--line);box-shadow:none;overflow-wrap:anywhere}
+:is(#career-awards,#awards) .awardGrid small{font-size:.81rem;color:var(--muted)}
+:is(#career-awards,#awards) .awardGrid h3{font-size:1rem}
+:is(#career-awards,#awards) .awardGrid p{font-size:.9rem}
 #guide aside{padding:14px 16px;border-radius:8px;border-left:3px solid var(--accent);background:var(--deep)}
 #guide details[open] summary{border-bottom:1px solid var(--rim);padding-bottom:12px;margin-bottom:14px}
 #guide details strong{color:white}
@@ -543,15 +544,15 @@ nav a[aria-current]{box-shadow:inset 4px 0 var(--gold)}
 #guide .guideGrid{align-items:start}
 #guide .guideGrid details{box-sizing:border-box;width:100%}
 #about>p{max-width:76ch}
-@media(max-width:1570px){#career-awards .awardGrid{grid-template-columns:repeat(5,minmax(0,1fr))}}
-@media(max-width:1230px){#career-awards .awardGrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:1570px){:is(#career-awards,#awards) .awardGrid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:1230px){:is(#career-awards,#awards) .awardGrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:1150px){
  .pair,.guideGrid,#challenges-rounds{grid-template-columns:minmax(0,1fr)}
  #scores .filters{grid-template-columns:1fr 1fr}
  .picker{grid-column:1/-1}
 }
-@media(max-width:940px){#career-awards .awardGrid{grid-template-columns:repeat(3,minmax(0,1fr))}.awardFilters{float:none}}
-@media(max-width:650px){#career-awards .awardGrid{grid-template-columns:repeat(2,minmax(0,1fr))}#scores .filters{grid-template-columns:1fr}.awardFilters button{padding:8px}#career-history summary small{display:block;margin:0}.pair>article{padding:12px}}
+@media(max-width:940px){:is(#career-awards,#awards) .awardGrid{grid-template-columns:repeat(3,minmax(0,1fr))}.awardFilters{float:none}}
+@media(max-width:650px){:is(#career-awards,#awards) .awardGrid{grid-template-columns:repeat(2,minmax(0,1fr))}#scores .filters{grid-template-columns:1fr}.awardFilters button{padding:8px}#career-history summary small{display:block;margin:0}.pair>article{padding:12px}}
 #career .recordLine strong,#career-history summary strong{color:var(--paper);font-weight:700}
 #career #career-history summary:hover strong{color:var(--accent)}
 #cupList:has(>.ctRow){margin-top:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
@@ -578,7 +579,7 @@ nav a[aria-current]{box-shadow:inset 4px 0 var(--gold)}
 #settings .settingsGrid>article{margin:0;padding:16px;border-radius:16px}
 #settings .settingsGrid>article>h3,#settings #editProfile h3{margin:0 0 12px}
 .settingsGrid :is(button,select){max-width:100%;white-space:normal}
-.settingsGrid .dangerZone,.settingsGrid:not(:has(#alertPrefs:not([hidden])))>article:nth-child(2){grid-column:1/-1}
+.settingsGrid:not(:has(#alertPrefs:not([hidden])))>article:nth-child(2){grid-column:1/-1}
 #settings .dangerZone{border-color:#a65550}
 .settingsGrid .profilePanel:has(form[hidden]){display:none}
 #settings :is(.countryPanel,#editProfile):not([hidden]){display:flex;flex-direction:column;align-items:stretch}
@@ -595,3 +596,67 @@ nav a[aria-current]{box-shadow:inset 4px 0 var(--gold)}
  .profileFields{display:grid;grid-template-columns:minmax(0,1fr) 88px;column-gap:16px}
  #settings #alertTypes:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+#settings .settingsGrid :is(.exportPanel,.dangerZone):not([hidden]){display:flex;flex-direction:column;align-items:start}
+#settings .exportPanel a,#settings .dangerZone>.boardActions{margin-top:auto}
+#export .exportButtons :is(button,select){margin:0;box-sizing:border-box;min-height:3rem}
+
+#activity{color:var(--accent);font-weight:700}
+.accountPair #ownCard,.accountPair .playerCard{display:grid;margin:0}
+.accountPair .profileNav:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0;align-items:stretch}
+.accountPair #publicLink:has(+ [hidden]){grid-column:1/-1}
+#account :is(form,.adminPair) label,#friends #addFriend label{display:grid;gap:6px;min-width:0;flex:1 1 12rem}
+#account #member form,#friends #addFriend{display:flex;align-items:end;flex-wrap:wrap;gap:12px}
+#account #member form :is(input,select,button),#friends #addFriend :is(input,button),#export .exportPair :is(select,button),#friends #friendBoard{
+  margin:0;box-sizing:border-box;min-height:3rem;min-width:0;max-width:100%
+}
+#account #member label :is(input,select),#friends #otherPlayer,#friends #friendBoard{width:100%}
+.adminPair:not(:has(#reviewPanel:not([hidden])))>.task:last-child{grid-column:1/-1}
+#friends .friendPair h3:first-child,#export .exportPair h3{margin:0 0 14px}
+#friends .relationship{margin:10px 0;overflow-wrap:anywhere}
+#friends #friendRanks{overflow:auto}
+#export .exportPair article{display:flex;flex-direction:column;margin:0}
+#export .exportButtons{margin:auto 0 0;align-items:stretch}
+#export .exportButtons button{flex:1 1 auto;white-space:normal}
+@media(min-width:1151px) and (max-width:1580px){
+ #export .exportButtons{flex-direction:column}
+}
+@media(max-width:550px){.accountPair .profileNav:not([hidden]){grid-template-columns:1fr}}
+#account #manager:not([open]){display:none}
+.profileNav #adminToggle{border:0;box-shadow:none;text-align:left;font:inherit;font-weight:700}
+.profileNav #adminToggle[aria-expanded=true]{color:var(--gold)}
+.publicPair>article:only-child,.publicPair>article:first-child:has(+ [hidden]){grid-column:1/-1}
+.publicPair h3{margin:0 0 15px}
+.publicPair .panel{overflow:auto;max-width:100%}
+.publicPair :is(th,td){padding:12px 9px}
+#publicCard .stats{display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}
+@media(max-width:1350px){#publicCard .stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:600px){#publicCard .stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+:is(#career-awards,#awards) article.earned{border:1px solid #ffbf42}
+#publicCups>details{margin:0}
+#rateEditor{display:flex;align-items:end;flex-wrap:wrap;gap:10px}
+#rateEditor label{display:grid;flex:1 1 10rem;min-width:0}
+#rateEditor input{width:100%;min-width:0;margin:0}
+#downloads code{overflow-wrap:anywhere}
+
+#rateRow,#savedRates{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#rateRow{gap:8px 16px}
+#rateCount{color:var(--muted)}
+#savedRates>span{display:inline-flex;align-items:center;gap:4px;padding-left:12px;font-size:.88rem;font-weight:600;border:1px solid var(--rim);border-radius:20px}
+#savedRates>span.active{background:var(--raised);color:var(--accent);border-color:currentColor}
+#settings #savedRates button{display:grid;place-items:center;width:32px;height:32px;min-height:0;min-width:0;padding:0;margin:0;border:0;border-radius:50%;background:transparent;color:inherit;font-size:1.2rem;line-height:1;box-shadow:none}
+#settings #savedRates button:is(:hover,:focus-visible){background:var(--deep);color:#ff998d}
+
+@media (width > 900px){
+ body{min-height:100vh;min-height:100dvh;grid-template-rows:1fr}
+ body>header{border-bottom:0;align-self:stretch}
+}
+
+nav>small{margin:12px 10px 2px;color:var(--gold);font:bold .75rem monospace;letter-spacing:.12em;text-transform:uppercase}
+#member .memberPair>details{margin:0;padding:16px;align-self:start}
+#member .memberPair:has(>details[open]+details[open])>details{align-self:stretch}
+#member .memberPair{margin-top:18px}
+#devices p{align-items:center;overflow-wrap:anywhere}
+#downloads .pair h3{margin:12px 0 16px}
+#downloads li{margin-bottom:10px}
+@media(max-width:900px){nav>small{display:none}}
